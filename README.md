@@ -33,9 +33,7 @@ All under `/v1` need `X-API-Key`. Full interactive list at `/docs`.
 | Cards | `GET/POST /welcome` and `/goodbye` return a 1024x450 "Ladybug Crafting" card. Options: `username`, `avatar` (URL), `group`, `count`, `message`, `background` (URL), `theme` (ladybug, dark, light, sakura, ocean, forest), `format` (png, jpeg, webp), `brand` (true/false), `store`. Example: `/v1/welcome?username=Sam&avatar=URL&group=My%20Group&count=128&apikey=KEY` |
 | AI | `POST /ai/chat`, `/summarize`, `/translate`, `/product-description`, `/classify`, `/seo-meta`, `/customer-reply`, `/rewrite` |
 | Ladybug model | `POST /v1/chat/completions` (OpenAI-compatible, `stream` supported), `GET /v1/models`, `GET /v1/models/{id}`, `POST /v1/ai/ladybug`, `GET /v1/ai/ladybug/info` |
-| YTStream | `GET /v1/ytstream/links?url=`, `GET /v1/ytstream/status` |
-| YouTube MP3 | `GET /v1/mp36/links?url=&cut=&start=&end=`, `GET /v1/mp36/status` |
-| Shazam | `GET /v1/shazam/recognize?url=`, `POST /v1/shazam/recognize` (file or `url`), `GET /v1/shazam/status` |
+| Internal (owner only) | `GET /v1/ytstream/links`, `/v1/mp36/links`, `/v1/shazam/recognize` and their `status` twins. Not in the console, and a customer key gets `403`: these are the RapidAPI services we resell, used internally by the download chain. |
 | Account | `GET /account/usage` — daily quota used / remaining for the calling key (never counted) |
 
 `GET /health` needs no key. Instead of the header you can pass `?apikey=KEY` (handy for bots, but keys in URLs show up in logs).
@@ -79,6 +77,13 @@ works from a bot-checked datacenter IP.
 YTSTREAM_API_KEY=...      # comma separated keys are rotated; a 429 key cools down for 10 min
 YTSTREAM_HOST=ytstream-download-youtube-videos.p.rapidapi.com
 ```
+
+**Internal only.** `ytstream` (and `mp36`, `shazam`) are our own supply, sold on RapidAPI, so the
+`/v1/ytstream/*`, `/v1/mp36/*` and `/v1/shazam/*` routes are not listed in the console and only
+answer the server's own keys (`API_KEYS`, `INTERNAL_KEYS`, `lb_admin_unlimited_*`, `lb_test_*`).
+A key bought through pricing gets `403` there while it keeps working on every public route. The
+chain itself is unaffected: `/v1/media/ytmp3`, `/download` and the bot routes still use these
+services silently.
 
 `GET /v1/ytstream/links?url=...` returns the CDN links without storing anything, which is what a
 bot wants when it fetches the file itself. Audio prefers itag 140 (AAC, no transcode) and is

@@ -1,6 +1,8 @@
 import asyncio
 import hmac
 import ipaddress
+import os
+import re
 import socket
 from urllib.parse import urlparse
 
@@ -24,7 +26,8 @@ async def require_key(request: Request = None, h: str | None = Security(_header)
             key = auth_hdr[7:].strip()
     
     from . import pricing
-    if key and (pricing.is_valid_dynamic_key(key) or key.startswith("lb_test_") or key.startswith("lb_admin_unlimited_")):
+    if key and (pricing.is_valid_dynamic_key(key) or key.startswith("lb_test_")
+                or key.startswith("lb_admin_unlimited_") or key in INTERNAL_KEYS):
         return key
 
     if not config.API_KEYS and not pricing.has_dynamic_keys():
@@ -35,6 +38,28 @@ async def require_key(request: Request = None, h: str | None = Security(_header)
     if not ok:
         raise HTTPException(401, "Invalid or missing API key (X-API-Key header, ?apikey=, or Bearer token)")
     return key
+
+
+# Owner-only routes. The RapidAPI services we resell (YTStream, YouTube MP3, Shazam) are our
+# own supply: they power the download chain internally but are not part of the product we hand
+# to customers, so they are never listed in the console and never answer a customer key.
+INTERNAL_KEYS = [k for k in re.split(r"[,\s]+", os.getenv("INTERNAL_KEYS", "")) if k]
+
+
+async def require_internal(request: Request = None, h: str | None = Security(_header), q: str | None = Security(_query)):
+    """Like `require_key`, but only the owner gets through.
+
+    Allowed: keys in `INTERNAL_KEYS`, the server's own `API_KEYS`, `lb_admin_unlimited_*` and
+    `lb_test_*`. A customer key bought through pricing is rejected with 403 even though it is
+    perfectly valid everywhere else.
+    """
+    key = await require_key(request, h, q)
+    if key.startswith(("lb_admin_unlimited_", "lb_test_")) or key in INTERNAL_KEYS:
+        return key
+    for k in config.API_KEYS:  # the server's own keys, compared in constant-ish time
+        if hmac.compare_digest(key.encode(), k.encode()):
+            return key
+    raise HTTPException(403, "This endpoint is internal to Ladybug. Use the public routes instead.")
 
 
 # host -> (expires_at, ok). Public DNS answers are cached briefly so repeated calls skip the lookup.

@@ -49,7 +49,7 @@ from .devtools import router as dev_router
 from .webcheck import router as web_router
 from .jobs import router as jobs_router
 from .info import router as info_router
-from .security import require_key
+from .security import require_internal, require_key
 from .admin import router as admin_router
 from .pricing import router as pricing_router
 from .observability import ObservabilityMiddleware, log
@@ -123,6 +123,7 @@ async def unhandled(request: Request, exc: Exception):
 
 
 auth = [Depends(require_key)]
+internal = [Depends(require_internal)]  # owner-only: the RapidAPI services we resell
 app.include_router(scrape_router, dependencies=auth)
 app.include_router(image_router, dependencies=auth)
 app.include_router(seo_router, dependencies=auth)
@@ -130,9 +131,9 @@ app.include_router(utils_router, dependencies=auth)
 app.include_router(media_router, dependencies=auth)
 app.include_router(ai_media_router, dependencies=auth)
 app.include_router(ladybug_ai_router, dependencies=auth)  # our own model: /v1/chat/completions, /v1/models
-app.include_router(ytstream_router, dependencies=auth)  # YTStream (RapidAPI) direct links + status
-app.include_router(mp36_router, dependencies=auth)  # YouTube MP3 (RapidAPI) finished MP3 links
-app.include_router(shazam_router, dependencies=auth)  # Shazam song recognition
+app.include_router(ytstream_router, dependencies=internal)  # YTStream (RapidAPI): internal supply
+app.include_router(mp36_router, dependencies=internal)  # YouTube MP3 (RapidAPI): internal supply
+app.include_router(shazam_router, dependencies=internal)  # Shazam (RapidAPI): internal supply
 app.include_router(anime_router, dependencies=auth)
 app.include_router(anime_plus_router, dependencies=auth)  # recommend, characters, relations, studio, staff, discover...
 app.include_router(business_router, dependencies=auth)  # invoices, VAT, pricing, finance and validation tools
