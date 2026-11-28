@@ -1,5 +1,5 @@
 """Provider-agnostic text completion with automatic fallback.
-Order: AI_PROVIDER (if set) -> Groq (fastest) -> Gemini -> OpenAI -> Anthropic -> Pollinations (keyless, rate limited).
+Order: AI_PROVIDER (if set) -> OpenRouter -> Groq (fastest) -> Gemini -> OpenAI -> Anthropic -> Pollinations (keyless).
 If a provider errors or times out, the next configured one is tried, so one bad key does not break every AI endpoint."""
 import hashlib
 
@@ -28,6 +28,7 @@ def _model(provider: str, default: str) -> str:
 
 
 _KEYS = {
+    "openrouter": lambda: config.OPENROUTER_API_KEY,
     "groq": lambda: config.GROQ_API_KEY,
     "gemini": lambda: config.GEMINI_API_KEY,
     "openai": lambda: config.OPENAI_API_KEY,
@@ -35,16 +36,43 @@ _KEYS = {
 }
 
 
-async def _openai_style(name: str, url: str, key: str, model: str, prompt, system, max_tokens, temperature) -> dict:
+def openrouter_headers() -> dict:
+    """OpenRouter asks for these two headers so usage shows up on the right app in their dashboard."""
+    return {
+        "Authorization": f"Bearer {config.OPENROUTER_API_KEY}",
+        "HTTP-Referer": config.OPENROUTER_SITE,
+        "X-Title": config.OPENROUTER_APP_NAME,
+        "Content-Type": "application/json",
+    }
+
+
+async def _openai_style(name: str, url: str, key: str, model: str, prompt, system, max_tokens, temperature,
+                        extra_headers: dict | None = None) -> dict:
     msgs = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
     body = {"model": model, "messages": msgs, "max_tokens": max_tokens, "temperature": temperature}
-    r = await client().post(url, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=60)
+    headers = {"Authorization": f"Bearer {key}", **(extra_headers or {})}
+    r = await client().post(url, headers=headers, json=body, timeout=60)
     if r.status_code >= 400 and name == "openai" and "max_tokens" in r.text:  # newer OpenAI models
         body["max_completion_tokens"] = body.pop("max_tokens")
-        r = await client().post(url, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=60)
+        r = await client().post(url, headers=headers, json=body, timeout=60)
     if r.status_code >= 400:
         raise _err(name, r)
     return {"text": (r.json()["choices"][0]["message"].get("content") or "").strip(), "model": model, "provider": name}
+
+
+async def _openrouter(prompt, system, mt, temp):
+    model = _model("openrouter", config.OPENROUTER_MODEL)
+    try:
+        return await _openai_style("openrouter", "https://openrouter.ai/api/v1/chat/completions",
+                                   config.OPENROUTER_API_KEY, model, prompt, system, mt, temp,
+                                   extra_headers={"HTTP-Referer": config.OPENROUTER_SITE,
+                                                  "X-Title": config.OPENROUTER_APP_NAME})
+    except HTTPException as e:
+        # 402 means the account is out of credit: say so plainly instead of a raw provider dump.
+        if "402" in str(e.detail):
+            raise HTTPException(402, "OpenRouter credit is used up. Top up at openrouter.ai/credits, "
+                                     "or set OPENROUTER_MODEL to a ':free' model.") from None
+        raise
 
 
 async def _groq(prompt, system, mt, temp):
@@ -133,11 +161,11 @@ async def _pollinations(prompt, system, mt, temp):
     return {"text": (r.json()["choices"][0]["message"].get("content") or "").strip(), "model": "openai", "provider": "pollinations"}
 
 
-_IMPL = {"groq": _groq, "gemini": _gemini, "openai": _openai, "anthropic": _anthropic}
+_IMPL = {"openrouter": _openrouter, "groq": _groq, "gemini": _gemini, "openai": _openai, "anthropic": _anthropic}
 
 
 def _chain() -> list[str]:
-    order = ["groq", "gemini", "openai", "anthropic"]
+    order = ["openrouter", "groq", "gemini", "openai", "anthropic"]
     if config.AI_PROVIDER in order:
         order.remove(config.AI_PROVIDER)
         order.insert(0, config.AI_PROVIDER)

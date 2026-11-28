@@ -40,7 +40,17 @@ YT_429_BACKOFF = float(os.getenv("YT_429_BACKOFF", "6"))  # seconds parked befor
 YT_PO_TOKEN = os.getenv("YT_PO_TOKEN", "")  # optional: manual PO token(s), e.g. "web.gvs+TOKEN" (comma separated)
 YT_POT_PROVIDER_URL = os.getenv("YT_POT_PROVIDER_URL", "")  # optional: bgutil PO-token provider server, e.g. http://host:4416
 
-AI_PROVIDER = os.getenv("AI_PROVIDER", "").strip().lower()  # optional: groq | gemini | openai | anthropic | pollinations
+AI_PROVIDER = os.getenv("AI_PROVIDER", "").strip().lower()  # optional: openrouter | groq | gemini | openai | anthropic | pollinations
+
+# OpenRouter: one key in front of hundreds of models (and free ones such as "meta-llama/llama-3.3-70b-instruct:free").
+# It powers our own branded model, "ladybug-1", served at /v1/chat/completions.
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+OPENROUTER_MODEL = os.getenv("OPENROUTER_MODEL", "openai/gpt-4o-mini")
+OPENROUTER_MINI_MODEL = os.getenv("OPENROUTER_MINI_MODEL", "openai/gpt-4o-mini")
+OPENROUTER_VISION_MODEL = os.getenv("OPENROUTER_VISION_MODEL", "openai/gpt-4o-mini")
+OPENROUTER_SITE = os.getenv("OPENROUTER_SITE", "https://ladybug-api-3omo.onrender.com")
+OPENROUTER_APP_NAME = os.getenv("OPENROUTER_APP_NAME", "Ladybug API")
+LADYBUG_MODEL_NAME = os.getenv("LADYBUG_MODEL_NAME", "ladybug-1")
 POLLINATIONS_KEY = os.getenv("POLLINATIONS_API_KEY", "")     # optional; without it the keyless tier is used (1 request / 45s / IP)
 SELF_PING = os.getenv("SELF_PING", "1") != "0"               # keep a free Render instance awake
 

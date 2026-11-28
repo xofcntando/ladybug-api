@@ -23,6 +23,8 @@ from .seo import router as seo_router
 from .utils import router as utils_router
 from .media import router as media_router
 from .ai_media import router as ai_media_router
+from .ladybug_ai import router as ladybug_ai_router
+from .ytstream import router as ytstream_router
 from .anime import router as anime_router
 from .anime_plus import router as anime_plus_router
 from .business import router as business_router
@@ -125,6 +127,8 @@ app.include_router(seo_router, dependencies=auth)
 app.include_router(utils_router, dependencies=auth)
 app.include_router(media_router, dependencies=auth)
 app.include_router(ai_media_router, dependencies=auth)
+app.include_router(ladybug_ai_router, dependencies=auth)  # our own model: /v1/chat/completions, /v1/models
+app.include_router(ytstream_router, dependencies=auth)  # YTStream (RapidAPI) direct links + status
 app.include_router(anime_router, dependencies=auth)
 app.include_router(anime_plus_router, dependencies=auth)  # recommend, characters, relations, studio, staff, discover...
 app.include_router(business_router, dependencies=auth)  # invoices, VAT, pricing, finance and validation tools

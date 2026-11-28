@@ -32,9 +32,56 @@ All under `/v1` need `X-API-Key`. Full interactive list at `/docs`.
 | Anime | `GET /anime/search?q=`, `/info?q=` or `?id=`, `/top?by=score|popularity|trending`, `/random`, `/season`, `/airing`, `/character?q=`, `/quote`, `/image?category=waifu|neko|husbando|kitsune`, `/react?action=hug|pat|kiss|...`, `/actions`, `/trace?url=` (screenshot -> anime). `raw=true` on image/react returns the file itself. SFW only. Plus: `/anime/recommend?q=|id=` (people who liked X also liked), `/anime/characters?q=|id=&language=JAPANESE` (cast + voice actors), `/anime/relations?q=|id=` (sequels, prequels, source manga, spin-offs), `/anime/schedule?q=|id=` (upcoming episode air dates), `/anime/studio?q=`, `/anime/staff?q=` (directors, mangaka, voice actors), `/anime/birthdays` (characters born today), `/anime/genres`, `/anime/tags?category=`, `/anime/discover?genre=Romance,Comedy&tag=&year=&format=&status=&min_score=&sort=&page=` (filtered catalogue), `/anime/compare?a=&b=`. |
 | Cards | `GET/POST /welcome` and `/goodbye` return a 1024x450 "Ladybug Crafting" card. Options: `username`, `avatar` (URL), `group`, `count`, `message`, `background` (URL), `theme` (ladybug, dark, light, sakura, ocean, forest), `format` (png, jpeg, webp), `brand` (true/false), `store`. Example: `/v1/welcome?username=Sam&avatar=URL&group=My%20Group&count=128&apikey=KEY` |
 | AI | `POST /ai/chat`, `/summarize`, `/translate`, `/product-description`, `/classify`, `/seo-meta`, `/customer-reply`, `/rewrite` |
+| Ladybug model | `POST /v1/chat/completions` (OpenAI-compatible, `stream` supported), `GET /v1/models`, `GET /v1/models/{id}`, `POST /v1/ai/ladybug`, `GET /v1/ai/ladybug/info` |
+| YTStream | `GET /v1/ytstream/links?url=`, `GET /v1/ytstream/status` |
 | Account | `GET /account/usage` — daily quota used / remaining for the calling key (never counted) |
 
 `GET /health` needs no key. Instead of the header you can pass `?apikey=KEY` (handy for bots, but keys in URLs show up in logs).
+
+### Our own model: `ladybug-1`
+
+`ladybug-1` is a versioned product in front of OpenRouter, not a model we trained. The persona, the
+model behind it, the token limits and the error messages live in `app/ladybug_ai.py`, so a client
+never has to change when the brain changes. Set one key:
+
+```
+OPENROUTER_API_KEY=sk-or-v1-...
+OPENROUTER_MODEL=openai/gpt-4o-mini        # or any OpenRouter id, including ":free" models
+```
+
+It speaks the OpenAI protocol, so the official SDK, LangChain, n8n, Cursor or plain curl all work:
+
+```python
+from openai import OpenAI
+c = OpenAI(base_url="https://ladybug-api-3omo.onrender.com/v1", api_key="YOUR_LADYBUG_KEY")
+print(c.chat.completions.create(model="ladybug-1",
+      messages=[{"role": "user", "content": "Summarise this in one line: ..."}]).choices[0].message.content)
+```
+
+Three aliases are published: `ladybug-1` (best quality), `ladybug-1-mini` (cheaper, faster) and
+`ladybug-1-vision` (reads images). Any full OpenRouter id is also accepted, so a new model needs no
+release. Without `OPENROUTER_API_KEY` the same endpoint keeps working through the normal provider
+chain (Groq, Gemini, OpenAI, Anthropic, then keyless Pollinations) and reports `live: false`.
+
+### YTStream (RapidAPI) as a download backend
+
+RapidAPI hands out an MCP block for AI clients (`npx mcp-remote ... x-api-host: ytstream-...`).
+That wrapper is not something the bot can call: the service itself is plain REST at
+`https://<host>/dl?id=<videoId>` with `X-RapidAPI-Key` and `X-RapidAPI-Host`. `app/ytstream.py`
+calls it directly and registers `ytstream` in the engine chain, after our own yt-dlp, Cobalt and
+Vid Kraken, and before the per-request VDA key and the shared KnightBot key. So `/v1/media/ytmp3`,
+`/ytmp4`, `/download`, `/v1/yt/play` and the KnightBot-compatible routes all gain a fallback that
+works from a bot-checked datacenter IP.
+
+```
+YTSTREAM_API_KEY=...      # comma separated keys are rotated; a 429 key cools down for 10 min
+YTSTREAM_HOST=ytstream-download-youtube-videos.p.rapidapi.com
+```
+
+`GET /v1/ytstream/links?url=...` returns the CDN links without storing anything, which is what a
+bot wants when it fetches the file itself. Audio prefers itag 140 (AAC, no transcode) and is
+re-encoded to MP3 only when you ask for `mp3`; video prefers a muxed MP4 so no ffmpeg merge is
+needed on a small instance.
 
 ### Stock video/images and official YouTube metadata
 `GET /v1/stock/search?q=ocean&kind=video|image`, `/v1/stock/info?id=`, `/v1/stock/download?id=video:12345&quality=medium` use the official Pixabay API (`PIXABAY_API_KEY`, free). Free for commercial use, results cached 24 h as Pixabay requires.

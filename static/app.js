@@ -494,6 +494,7 @@ const TOOLS = [
     fields: [T('query', 'Search', { ph: 'lofi hip hop' }), S('type', 'Type', [['all', 'All'], ['video', 'Videos'], ['channel', 'Channels'], ['playlist', 'Playlists']]),
       S('sort_by', 'Sort', [['relevance', 'Relevance'], ['date', 'Newest'], ['views', 'Views'], ['rating', 'Rating']]), { k: 'limit', label: 'How many', type: 'number', def: 10 }],
     submit: 'Search', run: get('/v1/supadata/search') },
+  { g: 'YouTube', id: 'yts-links', name: 'YTStream direct links', desc: 'Audio and video CDN links from YTStream, nothing stored on this server.', fields: [URL_F()], submit: 'Get links', run: get('/v1/ytstream/links') },
   { g: 'YouTube', id: 'sd-transcript', name: 'Transcript, any platform (Supadata)', desc: 'Transcript of a YouTube, TikTok, Instagram, X or Facebook video. mode=generate uses AI speech-to-text when there are no captions.',
     fields: [T('url', 'Video URL', { ph: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }), T('lang', 'Language (blank = first available)', { ph: 'en' }),
       S('mode', 'Mode', [['auto', 'Auto'], ['native', 'Existing captions only'], ['generate', 'AI speech-to-text']])],
@@ -546,6 +547,8 @@ const TOOLS = [
   { g: 'SEO', id: 'audit', name: 'Page audit', desc: 'Checks title, description, headings, canonical, alt text, social tags and structured data. Gives a score and a fix list.', fields: [URL_F()], submit: 'Run audit', run: post('/v1/seo/audit', v => v, 'audit') },
   { g: 'SEO', id: 'links', name: 'Broken links', desc: 'Checks the links on a page and lists the ones that fail.', fields: [URL_F(), { k: 'max_links', label: 'Links to check', type: 'number', def: 30 }], submit: 'Check links', run: post('/v1/seo/links-check', v => ({ url: v.url, max_links: +v.max_links }), 'links') },
 
+  { g: 'AI', id: 'ladybug', name: 'Ladybug (our model)', desc: 'Ladybug 1, our own assistant. Same persona everywhere, backed by OpenRouter.', fields: [{ k: 'message', label: 'Message', type: 'textarea', ph: 'Explain what this API does in two lines' }, T('system', 'Instructions (optional)')], submit: 'Ask Ladybug', run: post('/v1/ai/ladybug', v => ({ message: v.message, system: v.system || '' }), 'text') },
+  { g: 'AI', id: 'ladybug-info', name: 'Ladybug model info', desc: 'Which brain backs ladybug-1 right now, and whether a key is configured.', fields: [], submit: 'Show', run: get('/v1/ai/ladybug/info') },
   { g: 'AI', id: 'chat', name: 'Ask AI', desc: 'Send any prompt.', fields: [{ k: 'prompt', label: 'Prompt', type: 'textarea' }, T('system', 'Instructions (optional)', { ph: 'You are a helpful shop assistant' })], submit: 'Ask', run: post('/v1/ai/chat', v => v, 'text') },
   { g: 'AI', id: 'ask', name: 'Quick question', desc: 'Short one-shot question (800 characters max). Handy for bots.', fields: [T('q', 'Question'), T('system', 'Instructions (optional)')], submit: 'Ask', run: get('/v1/ai/ask', 'text') },
   { g: 'AI', id: 'aiimg', name: 'AI image', desc: 'Generate an image from a description.', fields: [{ k: 'prompt', label: 'Describe the image', type: 'textarea', ph: 'A ceramic mug on a sunlit wooden table, product photo' }, S('size', 'Shape', [['1024x1024', 'Square'], ['1536x1024', 'Landscape'], ['1024x1536', 'Portrait']])], submit: 'Generate',
