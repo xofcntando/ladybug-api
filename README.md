@@ -34,6 +34,8 @@ All under `/v1` need `X-API-Key`. Full interactive list at `/docs`.
 | AI | `POST /ai/chat`, `/summarize`, `/translate`, `/product-description`, `/classify`, `/seo-meta`, `/customer-reply`, `/rewrite` |
 | Ladybug model | `POST /v1/chat/completions` (OpenAI-compatible, `stream` supported), `GET /v1/models`, `GET /v1/models/{id}`, `POST /v1/ai/ladybug`, `GET /v1/ai/ladybug/info` |
 | YTStream | `GET /v1/ytstream/links?url=`, `GET /v1/ytstream/status` |
+| YouTube MP3 | `GET /v1/mp36/links?url=&cut=&start=&end=`, `GET /v1/mp36/status` |
+| Shazam | `GET /v1/shazam/recognize?url=`, `POST /v1/shazam/recognize` (file or `url`), `GET /v1/shazam/status` |
 | Account | `GET /account/usage` — daily quota used / remaining for the calling key (never counted) |
 
 `GET /health` needs no key. Instead of the header you can pass `?apikey=KEY` (handy for bots, but keys in URLs show up in logs).
@@ -82,6 +84,49 @@ YTSTREAM_HOST=ytstream-download-youtube-videos.p.rapidapi.com
 bot wants when it fetches the file itself. Audio prefers itag 140 (AAC, no transcode) and is
 re-encoded to MP3 only when you ask for `mp3`; video prefers a muxed MP4 so no ffmpeg merge is
 needed on a small instance.
+
+### YouTube MP3 (RapidAPI): finished MP3s without ffmpeg
+
+`app/mp36.py` talks to `https://youtube-mp36.p.rapidapi.com/dl?id=<videoId>` and registers
+`mp36` in the engine chain right after `ytstream`, so the audio routes get one more fallback
+that returns a ready 128 kbps MP3. The service does the encoding itself, which means no ffmpeg
+pass and no m4a fallback: whatever it hands back is already an MP3.
+
+```
+MP36_API_KEY=...          # comma separated keys are rotated; a 429 key cools down for 10 min
+MP36_HOST=youtube-mp36.p.rapidapi.com
+MP36_TIMEOUT=120          # how long to wait for a conversion (it polls every 3 s)
+```
+
+`GET /v1/mp36/links?url=...` returns `{title, duration, filesize, url}` and stores nothing.
+Add `cut=true&start=00:00:30&end=00:00:45` to have the service trim the file before you download
+it, which is also the cheapest way to use it (RapidAPI bills per minute of MP3).
+
+### Shazam: what song is this?
+
+`app/shazam.py` wraps `shazam-song-recognition-api.p.rapidapi.com`. The documented paths are
+`GET /recognize/url?url=<audio link>` and `POST /recognize/file` (multipart field `file`); the
+`/songs/v2/detect` style paths that float around in blog posts return 404 on this provider.
+
+```
+SHAZAM_API_KEY=...
+SHAZAM_HOST=shazam-song-recognition-api.p.rapidapi.com
+SHAZAM_MAX_MB=12
+```
+
+```
+curl -X POST https://ladybug-api-3omo.onrender.com/v1/shazam/recognize \
+  -H "X-API-Key: KEY" -F "file=@clip.mp3"
+
+curl "https://ladybug-api-3omo.onrender.com/v1/shazam/recognize?url=https://example.com/clip.m4a&apikey=KEY"
+```
+
+The answer is flattened to what an app shows: `matched`, `title`, `artist`, `album`, `label`,
+`released`, `genre`, `cover`, `shazam_url`, `apple_music`, `isrc`, plus `matches` and `tagid`.
+No match is not an error: the provider answers `matches: []` with a `retryms` hint (usually
+because the clip opens with silence), so the endpoint waits that long and asks once more before
+returning `matched: false`. Ten to fifteen seconds of audio with the music already playing works
+best.
 
 ### Stock video/images and official YouTube metadata
 `GET /v1/stock/search?q=ocean&kind=video|image`, `/v1/stock/info?id=`, `/v1/stock/download?id=video:12345&quality=medium` use the official Pixabay API (`PIXABAY_API_KEY`, free). Free for commercial use, results cached 24 h as Pixabay requires.

@@ -17,7 +17,7 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
-from . import config, proxies, db, knight, ytfallback, ytdlp_update, vidkraken, supadata, ysa, ytstream
+from . import config, proxies, db, knight, ytfallback, ytdlp_update, vidkraken, supadata, ysa, ytstream, mp36
 from .cache import TTLCache, singleflight
 from .security import assert_public_url
 from .storage import meta_path, save_path
@@ -524,13 +524,15 @@ def _backend_order(url: str) -> list[str]:
     # provider / cookies / proxy when configured), then an own Cobalt instance, then the hosted
     # Vid Kraken API (bandwidth billed), then a paid per-request VDA key. KnightBot's default key is shared by every user of that service (3000/day in
     # total), so it is the *last* resort and never used while a self-hosted path can work.
-    order = ["ytdlp", "cobalt", "vidkraken", "ytstream", "vda", "knight"]
+    order = ["ytdlp", "cobalt", "vidkraken", "ytstream", "mp36", "vda", "knight"]
     if not ytfallback.cobalt_enabled():
         order.remove("cobalt")
     if not vidkraken.enabled():
         order.remove("vidkraken")
     if not ytstream.enabled():
         order.remove("ytstream")
+    if not mp36.enabled():
+        order.remove("mp36")
     if not ytfallback.vda_enabled():
         order.remove("vda")
     if knight.BACKEND == "ytdlp":
@@ -574,6 +576,8 @@ async def _run(url: str, kind: str, quality: int, stream: bool, kbps: int | None
                     info, path, _ = await vidkraken.fetch(url, kind, quality, config.MEDIA_MAX_MINUTES, container)
                 elif backend == "ytstream":
                     info, path, _ = await ytstream.fetch(url, kind, quality, config.MEDIA_MAX_MINUTES, container)
+                elif backend == "mp36":
+                    info, path, _ = await mp36.fetch(url, kind, quality, config.MEDIA_MAX_MINUTES, container)
                 elif backend == "vda":
                     info, path, _ = await ytfallback.vda_fetch(url, kind, quality, config.MEDIA_MAX_MINUTES)
                 elif backend == "cobalt":
