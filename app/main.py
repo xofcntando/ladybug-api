@@ -33,6 +33,8 @@ from .rapid import router as rapid_router
 from .chatgpt42 import router as chatgpt42_router
 from .genius import router as genius_router
 from .movies import router as movies_router
+from .imdb import router as imdb_router
+from .deepseek import router as deepseek_router
 from .anime import router as anime_router
 from .anime_plus import router as anime_plus_router
 from .business import router as business_router
@@ -147,6 +149,8 @@ app.include_router(chatgpt42_router, dependencies=internal)  # ChatGPT-42 (Rapid
 app.include_router(genius_router, dependencies=internal)  # Genius lyrics (RapidAPI): internal supply
 # Movies / TV streaming availability (RapidAPI). Owner-only like the other resold services; set MOVIES_PUBLIC=1 to open it to every API key.
 app.include_router(movies_router, dependencies=auth if os.getenv("MOVIES_PUBLIC", "").strip().lower() in ("1", "true", "yes") else internal)
+app.include_router(imdb_router, dependencies=internal)  # IMDb (RapidAPI): owner-only
+app.include_router(deepseek_router, dependencies=internal)  # DeepSeek V3 (RapidAPI): owner-only
 app.include_router(anime_router, dependencies=auth)
 app.include_router(anime_plus_router, dependencies=auth)  # recommend, characters, relations, studio, staff, discover...
 app.include_router(business_router, dependencies=auth)  # invoices, VAT, pricing, finance and validation tools

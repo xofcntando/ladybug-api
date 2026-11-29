@@ -107,5 +107,11 @@ services:
         sync: false
       - key: MOVIES_PUBLIC       # 1 = every API key may call /v1/movies/* (default: owner only)
         value: "0"
+      - key: IMDB_API_KEY        # RapidAPI "IMDb" (imdb232): /v1/imdb/* search, title pages, cast, reviews, charts. Several keys: comma separated
+        sync: false
+      - key: DEEPSEEK_API_KEY    # RapidAPI "DeepSeek V3": /v1/deepseek/* (small token plan). Several keys: comma separated
+        sync: false
+      - key: SHAZAM_API_KEY      # RapidAPI "Shazam Song Recognition API": /v1/shazam/* identify a song from audio or a link
+        sync: false
       - key: YT_BACKEND          # ytdlp (default) = self-hosted only; 'knight' allows KnightBot as a last resort
         value: "ytdlp"

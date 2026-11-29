@@ -16,6 +16,7 @@ falls back to `RAPIDAPI_KEY`, so one RapidAPI key can power all of them. Rebuild
 scripts/build_rapid_catalog.py.
 """
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -61,8 +62,36 @@ def _tool(provider: str, tool: str) -> tuple[dict, dict]:
     raise HTTPException(404, f"Unknown tool {tool!r} for {provider}. See GET /v1/rapid")
 
 
+# The social downloader validates `lang` against two-letter codes and answers a 400 ZodError for
+# anything else, so "English " (the console's free-text box) has to become "en" before it leaves.
+LANG_NAMES = {
+    "english": "en", "spanish": "es", "espanol": "es", "french": "fr", "francais": "fr", "german": "de",
+    "deutsch": "de", "italian": "it", "portuguese": "pt", "portugues": "pt", "russian": "ru", "arabic": "ar",
+    "hindi": "hi", "bengali": "bn", "urdu": "ur", "persian": "fa", "farsi": "fa", "pashto": "ps",
+    "catalan": "ca", "turkish": "tr", "dutch": "nl", "polish": "pl", "ukrainian": "uk", "greek": "el",
+    "hebrew": "iw", "swedish": "sv", "norwegian": "no", "danish": "da", "finnish": "fi", "czech": "cs",
+    "hungarian": "hu", "romanian": "ro", "bulgarian": "bg", "serbian": "sr", "croatian": "hr",
+    "slovak": "sk", "indonesian": "id", "malay": "ms", "thai": "th", "vietnamese": "vi", "japanese": "ja",
+    "korean": "ko", "chinese": "zh", "mandarin": "zh", "swahili": "sw", "tamil": "ta", "telugu": "te",
+    "marathi": "mr", "punjabi": "pa", "gujarati": "gu", "afrikaans": "af", "shona": "sn", "zulu": "zu",
+}
+
+
+def normalize_lang(raw: str) -> str:
+    """'English ' / 'EN' / 'en-US' -> 'en'. Unknown words pass through so the provider can say why."""
+    text = str(raw).strip().lower().replace("+", " ").strip()
+    if text in LANG_NAMES:
+        return LANG_NAMES[text]
+    base = re.split(r"[-_]", text)[0]
+    return LANG_NAMES.get(base, base) if len(base) in (2, 3) or base in LANG_NAMES else text
+
+
 def _coerce(param: dict, raw: Any) -> Any:
     kind = param["type"]
+    if isinstance(raw, str):
+        raw = raw.strip()  # a stray trailing space/plus from the console must not reach the provider
+        if param["k"] == "lang" and raw:
+            raw = normalize_lang(raw)
     if raw is None or raw == "":
         return None
     if kind == "number":

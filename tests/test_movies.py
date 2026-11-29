@@ -204,3 +204,16 @@ async def test_monthly_quota_message_and_key_rotation(monkeypatch):
     with pytest.raises(HTTPException) as err:
         await chatgpt42.ask(prompt="hi", model="gpt-4o")
     assert err.value.status_code == 429 and "monthly quota" in err.value.detail
+
+
+def test_rapid_lang_names_become_codes():
+    from app import rapid
+    assert rapid.normalize_lang("English ") == "en"
+    assert rapid.normalize_lang("English+") == "en"
+    assert rapid.normalize_lang("EN") == "en"
+    assert rapid.normalize_lang("pt-BR") == "pt"
+    assert rapid.normalize_lang("Persian") == "fa"
+    tool = {"method": "GET", "params": [{"k": "query", "type": "text", "in": "query", "required": True},
+                                        {"k": "lang", "type": "text", "in": "query"}]}
+    q, _ = rapid.build_request(tool, {"query": " man of steel ", "lang": "English "}, {})
+    assert q == {"query": "man of steel", "lang": "en"}

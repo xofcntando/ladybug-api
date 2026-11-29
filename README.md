@@ -390,3 +390,19 @@ Results are cached (a day for catalogue data, an hour for top/new lists) because
 ## ChatGPT-42 (`/v1/chatgpt42`) notes
 
 Set `CHATGPT42_API_KEY`. Unknown model names now return 400 (they used to silently run gpt-4o); a failing route falls back to the next working one (`fallback=false` disables it); several comma-separated keys are rotated; a spent monthly RapidAPI quota is reported as such instead of a generic error.
+
+## IMDb API (`/v1/imdb`)
+
+Set `IMDB_API_KEY`. Owner-only. `GET /search?q=`, `GET /title/{tt}` (slim summary, `raw=true` for IMDb's full document), `GET /title/{tt}/{section}` (cast, full-cast, reviews, trivia, quotes, awards, box-office, similar, parents-guide, episodes?season=1 ... see `GET /sections`), `GET /name/{nm}` and `/name/{nm}/{section}`, `GET /charts/top250`, `/popular`, `/popular-people`, `/coming-soon`, `/news`. Answers are cached for a day (the plan is about 500 calls a month). The provider's own `/api/search` is broken (`PersistedQueryNotFound`), so search uses IMDb autocomplete.
+
+## DeepSeek V3 (`/v1/deepseek`)
+
+Set `DEEPSEEK_API_KEY`. Owner-only. `POST /chat` (form: prompt, system, temperature, max_tokens) and `POST /completions` (OpenAI body). The RapidAPI plan is only 1,000 tokens, so treat it as a backup model.
+
+## Shazam (`/v1/shazam`)
+
+Already built; only needs `SHAZAM_API_KEY` set on Render (now listed in `render.yaml`).
+
+## Social downloader `lang`
+
+`lang` accepts a code or a language name ("English", "en-US", "Persian"); it is normalised to the two-letter code the provider requires.
