@@ -28,6 +28,7 @@ from .ytstream import router as ytstream_router
 from .mp36 import router as mp36_router
 from .shazam import router as shazam_router
 from .bible import router as bible_router
+from .aidetector import router as aidetect_router
 from .chatgpt42 import router as chatgpt42_router
 from .genius import router as genius_router
 from .anime import router as anime_router
@@ -138,6 +139,7 @@ app.include_router(ytstream_router, dependencies=internal)  # YTStream (RapidAPI
 app.include_router(mp36_router, dependencies=internal)  # YouTube MP3 (RapidAPI): internal supply
 app.include_router(shazam_router, dependencies=internal)  # Shazam (RapidAPI): internal supply
 app.include_router(bible_router, dependencies=internal)  # NIV Bible (RapidAPI): internal supply
+app.include_router(aidetect_router, dependencies=internal)  # AI Content Detector (RapidAPI): owner-only
 app.include_router(chatgpt42_router, dependencies=internal)  # ChatGPT-42 (RapidAPI): internal supply
 app.include_router(genius_router, dependencies=internal)  # Genius lyrics (RapidAPI): internal supply
 app.include_router(anime_router, dependencies=auth)

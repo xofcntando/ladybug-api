@@ -75,6 +75,9 @@ const R = {
   image: ({ blob, name }) => { const u = URL.createObjectURL(blob); return el('div', { class: 'card pic' }, el('div', { class: 'bar' }, el('span', {}, `${bytes(blob.size)}`), el('button', { class: 'sm', onclick: () => saveBlob(blob, name) }, 'Save image')), el('img', { src: u, alt: 'Result' })); },
   c42image: d => { const src = d.url || (d.base64 ? (d.base64.startsWith('data:') ? d.base64 : 'data:image/png;base64,' + d.base64) : ''); return el('div', { class: 'card pic' }, el('div', { class: 'bar' }, el('span', {}, `${d.width || ''}x${d.height || ''}`), src.startsWith('http') ? el('a', { class: 'sm', href: src, target: '_blank', rel: 'noopener' }, 'Open image') : ''), el('img', { src, alt: 'Result' })); },
   c42audio: d => { const src = d.is_url ? d.audio : (d.audio.startsWith('data:') ? d.audio : 'data:audio/mpeg;base64,' + d.audio); return el('div', { class: 'card' }, el('audio', { src, controls: '', style: 'width:100%' })); },
+  aidetect: d => el('div', { class: 'card' }, copyBar(d.verdict, `${d.ai_percent}% AI · ${d.human_percent}% human`),
+    el('div', { class: 'text' }, el('b', {}, `${d.ai_percent}% AI-written`), ` · ${d.human_percent}% human · ${d.words} words · verdict: ${d.verdict}`, d.note ? el('div', { class: 'meta', style: 'margin-top:8px' }, d.note) : ''),
+    d.sentences && d.sentences.length ? el('ol', { style: 'margin-top:12px;padding-left:20px' }, d.sentences.map(x => el('li', {}, x))) : ''),
   ascii: d => el('div', { class: 'card' }, copyBar('ASCII', d.ascii), el('pre', { class: 'json', style: 'line-height:1;font-size:8px' }, d.ascii)),
   audio: ({ blob, name }) => { const u = URL.createObjectURL(blob); return el('div', { class: 'card' }, el('audio', { src: u, controls: '', style: 'width:100%' }), el('div', { class: 'actions', style: 'margin-top:12px' }, el('button', { class: 'go', onclick: () => saveBlob(blob, name) }, 'Save MP3'))); },
   colors: d => el('div', { class: 'card' }, el('div', { class: 'swatches' }, d.colors.map(c => el('div', { class: 'sw' }, el('div', { style: `background:${c.hex}` }), el('div', {}, c.hex, el('br'), c.percent + '%'))))),
@@ -736,6 +739,10 @@ const TOOLS = [
     submit: 'Get MP3 link', run: get('/v1/mp36/links') },
   { g: 'Owner only', id: 'mp36-status', name: 'YouTube MP3 status', desc: 'Key pool and RapidAPI quota for the YouTube MP3 service. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/mp36/status') },
   { g: 'Owner only', id: 'yts-status', name: 'YTStream status', desc: 'Key pool and quota for YTStream. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/ytstream/status') },
+  /* ---- AI Content Detector (owner only) ---- */
+  { g: 'AI detector', id: 'aid-text', name: 'AI content detector (owner only)', desc: 'Paste a text and see how much of it reads as written by ChatGPT, GPT-4 or Gemini. Longer text (a few paragraphs) scores more accurately.', fields: [{ k: 'text', label: 'Text to check', type: 'textarea', ph: 'Paste at least a few sentences' }], submit: 'Check text',
+    run: async v => ({ kind: 'aidetect', data: await api('/v1/aidetect/text', { method: 'POST', json: { text: v.text || '' } }) }) },
+  { g: 'AI detector', id: 'aid-status', name: 'AI detector status', desc: 'Key pool and quota for the detector. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/aidetect/status') },
 ];
 
 /* keep each group together in the sidebar, in order of first appearance */
@@ -802,6 +809,7 @@ const GROUP_INFO = {
   'YouTube Scraper API': 'Search, videos, transcripts, channels, playlists and comments as JSON',
   Bible: 'NIV verses, chapters and random verse', Genius: 'Lyrics, songs, artists, albums and charts (owner only)', 'ChatGPT-42': 'Chat, images, speech, transcription and humanize (owner only)',
   'Owner only': 'Shazam song recognition, YTStream and YouTube MP3 (owner key required)',
+  'AI detector': 'How much of a text reads as ChatGPT, GPT-4 or Gemini (owner only)',
   'Music info': 'Deezer + iTunes metadata, covers and 30-second previews',
 };
 const FEATURED = new Set(['Media', 'YouTube', 'YouTube Scraper API', 'Free media', 'AI', 'Music info', 'Business', 'Anime']);
