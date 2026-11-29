@@ -152,6 +152,48 @@ chapter verse by verse (there is no chapter route upstream), pacing itself under
 plan's per-second cap and caching each verse for a day. `GET /v1/bible/books` lists the 66 books
 with chapter counts, and `GET /v1/bible/random` returns a verse for a daily quote.
 
+### ChatGPT-42: many models, one RapidAPI subscription
+
+`app/chatgpt42.py` wraps `chatgpt-42.p.rapidapi.com`, whose routes were read off the provider's
+MCP tool list. One key reaches GPT-4o, GPT-5, GPT-4, DeepSeek R1, Llama 3.3 70B, the MATA-G
+chat bots, DALL·E-style images, TTS and Whisper:
+
+```
+CHATGPT42_API_KEY=...
+CHATGPT42_HOST=chatgpt-42.p.rapidapi.com
+CHATGPT42_MODEL=gpt-4o
+CHATGPT42_TIMEOUT=120
+```
+
+`POST /v1/chatgpt42/chat?prompt=...&model=gpt-4o` (form fields, optional `system`,
+`temperature`, `max_tokens`, `web_access`) returns `{model, provider_path, text, raw}`.
+`POST /v1/chatgpt42/completions` takes an OpenAI body and answers with an OpenAI
+`chat.completion`, so any OpenAI SDK can point at it by changing only the base URL.
+`GET /v1/chatgpt42/models` lists the aliases, `POST /image?prompt=&width=&height=&fast=` returns
+`{url}` or `{base64}`, `POST /speech?text=&voice=&speed=` returns `{audio, is_url}`, and
+`POST /transcribe` (multipart `file`) runs Whisper v3. The routes disagree about their JSON shape
+(`/chat` speaks OpenAI, the older ones answer `{"result": "..."}`), so `text_of()` walks every
+shape and callers always get a plain `text`.
+
+### Genius: lyrics, search, artists, albums, charts
+
+`app/genius.py` wraps `genius-song-lyrics1.p.rapidapi.com` — Genius' public JSON API, every route
+a trailing-slash GET.
+
+```
+GENIUS_API_KEY=...
+GENIUS_HOST=genius-song-lyrics1.p.rapidapi.com
+GENIUS_CACHE_MINUTES=720
+```
+
+`GET /v1/genius/lyrics?id=3228&text_format=plain|html|both` returns `{title, artist, url, plain,
+html}`; pass `q=artist title` instead of `id` and the endpoint searches first, reporting
+`resolved_from: "search"`. `GET /v1/genius/search?q=&per_page=&page=` returns trimmed songs,
+`/song?id=`, `/artist?id=&songs=true`, `/album?id=`, `/chart?time_period=day|week|month|all_time`
+and `/recommendations?id=` cover the rest. Lyrics and searches are cached (they never change and
+the plan is metered per request), and `lyrics_of()` flattens the provider's doubly nested
+`{"lyrics": {"lyrics": {"body": {...}}}}` document.
+
 ### Stock video/images and official YouTube metadata
 `GET /v1/stock/search?q=ocean&kind=video|image`, `/v1/stock/info?id=`, `/v1/stock/download?id=video:12345&quality=medium` use the official Pixabay API (`PIXABAY_API_KEY`, free). Free for commercial use, results cached 24 h as Pixabay requires.
 `GET /v1/youtube/search|video|channel|channel/videos|playlist|comments|quota` answer from the official YouTube Data API v3 (`YOUTUBE_API_KEY`, or several in `YOUTUBE_API_KEYS`). Metadata only, cached `YT_API_CACHE_MINUTES` (60), search costs 100 of the 10,000 daily units, everything else 1.
