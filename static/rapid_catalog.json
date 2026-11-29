@@ -1,0 +1,4389 @@
+{
+ "openai": {
+  "host": "open-ai21.p.rapidapi.com",
+  "group": "OpenAI",
+  "env": "OPENAI21_API_KEY",
+  "blurb": "ChatGPT, Claude, Llama, summaries, Q&A, images, speech and background removal",
+  "tools": [
+   {
+    "id": "ping-test",
+    "name": "Ping test",
+    "desc": "ping",
+    "method": "GET",
+    "path": "/",
+    "params": []
+   },
+   {
+    "id": "claude-3",
+    "name": "Claude 3",
+    "desc": "Use Claude 3",
+    "method": "POST",
+    "path": "/claude3",
+    "params": [
+     {
+      "k": "messages",
+      "type": "json",
+      "in": "body",
+      "required": false,
+      "example": "[{\"content\": \"hi\", \"role\": \"user\"}]"
+     },
+     {
+      "k": "web_access",
+      "type": "boolean",
+      "in": "body",
+      "required": false,
+      "example": "False"
+     }
+    ]
+   },
+   {
+    "id": "chat",
+    "name": "Chat",
+    "desc": "select a bot from https://prlabsapi.com/assistants?red=rapidapi\nget bot id from website and paste here to use the chatbot\nNote : user id is required for private bots\navailable models : 'matag2.1','mat",
+    "method": "POST",
+    "path": "/chatbotapi",
+    "params": [
+     {
+      "k": "bot_id",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "OEXJ8qFp5E5AwRwymfPts90vrHnmr8yZgNE171101852010w2S0bCtN3THp448W7kDSfyTf3OpW5TUVefz"
+     },
+     {
+      "k": "max_tokens",
+      "type": "number",
+      "in": "body",
+      "required": false,
+      "example": "256"
+     },
+     {
+      "k": "messages",
+      "type": "json",
+      "in": "body",
+      "required": false,
+      "example": "[{\"content\": \"hello\", \"role\": \"user\"}]"
+     },
+     {
+      "k": "model",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "gpt 3.5"
+     },
+     {
+      "k": "temperature",
+      "type": "number",
+      "in": "body",
+      "required": false,
+      "example": "0.9"
+     },
+     {
+      "k": "top_k",
+      "type": "number",
+      "in": "body",
+      "required": false,
+      "example": "5"
+     },
+     {
+      "k": "top_p",
+      "type": "number",
+      "in": "body",
+      "required": false,
+      "example": "0.9"
+     },
+     {
+      "k": "user_id",
+      "type": "text",
+      "in": "body",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "summarization-chatgpt",
+    "name": "Summarization ChatGPT",
+    "desc": "Our Summarization API is a powerful tool designed to provide comprehensive and condensed summaries of lengthy documents. Using advanced natural language processing algorithms, our API extracts the mos",
+    "method": "POST",
+    "path": "/summary",
+    "params": [
+     {
+      "k": "text",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "ohannes Gutenberg (1398 – 1468) was a German goldsmith and publisher who introduced printing to Europe. His introduction of mechanical movable type printing to Europe started the Printing Revolution and is widely regarded as the most important event of the modern period. It played a key role in the scientific revolution and laid the basis for the modern knowledge-based economy and the spread of learning to the masses."
+     }
+    ]
+   },
+   {
+    "id": "get-bot-details",
+    "name": "Get BOT DETAILS",
+    "desc": "GET BOT DETAILS",
+    "method": "POST",
+    "path": "/getbotdetails",
+    "params": [
+     {
+      "k": "bot_id",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "OEXJ8qFp5E5AwRwymfPts90vrHnmr8yZgNE171101852010w2S0bCtN3THp448W7kDSfyTf3OpW5TUVefz"
+     }
+    ]
+   },
+   {
+    "id": "image-background-remover",
+    "name": "IMAGE BACKGROUND REMOVER",
+    "desc": "IMAGE BACKGROUND REMOVER",
+    "method": "POST",
+    "path": "/bgremover",
+    "params": [
+     {
+      "k": "img_url",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "https://raw.githubusercontent.com/rphrp1985/mycodes/main/matagimage.png"
+     }
+    ]
+   },
+   {
+    "id": "text-to-image-fast-and-high-quality",
+    "name": "Text To Image Fast and High Quality",
+    "desc": "Stable and upgraded Version of Text To image.\nHigh Quality AI Image Generation at https://rapidapi.com/rphrp1985/api/chatgpt-42",
+    "method": "POST",
+    "path": "/texttoimage2",
+    "params": [
+     {
+      "k": "text",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "dog"
+     }
+    ]
+   },
+   {
+    "id": "text-to-speech",
+    "name": "Text to speech",
+    "desc": "Convert text into speech",
+    "method": "POST",
+    "path": "/texttospeech",
+    "params": [
+     {
+      "k": "text",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "hello everyone. this a test run"
+     }
+    ]
+   },
+   {
+    "id": "question-answer",
+    "name": "Question Answer",
+    "desc": "Our Context-Based Question Answering API provides a robust solution for answering questions based on given contexts or passages. By utilizing advanced natural language processing techniques, our API c",
+    "method": "POST",
+    "path": "/qa",
+    "params": [
+     {
+      "k": "context",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "The cheetah (Acinonyx jubatus) is a large cat native to Africa, central Iran and India (where it was reintroduced in 2022 after becoming extinct in the country in the 1950s). The cheetah is the fastest land animal, capable of running at 80 to 98 km/h (50 to 61 mph); as such, it has evolved specialized adaptations for speed, including a light build, long thin legs and a long tail. It typically reaches 67 to 94 cm (26 to 37 in) at the shoulder, and the head-and-body length is between 1.1 and 1.5 m (3 ft 7 in and 4 ft 11 in). Adults weigh between 21 and 72 kg (46 and 159 lb). Its head is small and rounded, with a short snout and black tear-like facial streaks. The coat is typically tawny to creamy white or pale buff and is mostly covered with evenly spaced, solid black spots. Four subspecies are recognised. This photograph, taken in the Okavango Delta in Botswana, shows two young cheetah brothers grooming each other after feeding."
+     },
+     {
+      "k": "question",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "tell body length of cheetah"
+     }
+    ]
+   },
+   {
+    "id": "conversation-llama-33-70b",
+    "name": "Conversation Llama 33 70b",
+    "desc": "talk to Llama 3",
+    "method": "POST",
+    "path": "/conversationllama",
+    "params": [
+     {
+      "k": "messages",
+      "type": "json",
+      "in": "body",
+      "required": false,
+      "example": "[{\"content\": \"hello\", \"role\": \"user\"}]"
+     },
+     {
+      "k": "web_access",
+      "type": "boolean",
+      "in": "body",
+      "required": false,
+      "example": "False"
+     }
+    ]
+   },
+   {
+    "id": "chatgpt-gpt-35-powerful-and-accurate",
+    "name": "ChatGPT GPT 35 Powerful and accurate",
+    "desc": "Enjoy ChatGPT API at most affordable rate.",
+    "method": "POST",
+    "path": "/chatgpt",
+    "params": [
+     {
+      "k": "messages",
+      "type": "json",
+      "in": "body",
+      "required": false,
+      "example": "[{\"content\": \"hello\", \"role\": \"user\"}]"
+     },
+     {
+      "k": "web_access",
+      "type": "boolean",
+      "in": "body",
+      "required": false,
+      "example": "False"
+     }
+    ]
+   },
+   {
+    "id": "gpt-35-based-chatbot-fast-and-reliable-mata-g",
+    "name": "GPT 35 based ChatBot Fast and reliable MATA G",
+    "desc": "Try MATA G AI",
+    "method": "POST",
+    "path": "/conversationgpt35",
+    "params": [
+     {
+      "k": "max_tokens",
+      "type": "number",
+      "in": "body",
+      "required": false,
+      "example": "256"
+     },
+     {
+      "k": "messages",
+      "type": "json",
+      "in": "body",
+      "required": false,
+      "example": "[{\"content\": \"hello\", \"role\": \"user\"}]"
+     },
+     {
+      "k": "system_prompt",
+      "type": "text",
+      "in": "body",
+      "required": false
+     },
+     {
+      "k": "temperature",
+      "type": "number",
+      "in": "body",
+      "required": false,
+      "example": "0.9"
+     },
+     {
+      "k": "top_k",
+      "type": "number",
+      "in": "body",
+      "required": false,
+      "example": "5"
+     },
+     {
+      "k": "top_p",
+      "type": "number",
+      "in": "body",
+      "required": false,
+      "example": "0.9"
+     },
+     {
+      "k": "web_access",
+      "type": "boolean",
+      "in": "body",
+      "required": false,
+      "example": "False"
+     }
+    ]
+   }
+  ]
+ },
+ "flux": {
+  "host": "ai-text-to-image-generator-flux-free-api.p.rapidapi.com",
+  "group": "Flux images",
+  "env": "FLUX_API_KEY",
+  "blurb": "Text to image (Flux, Ghibli and quick styles)",
+  "tools": [
+   {
+    "id": "example-response",
+    "name": "Example response",
+    "desc": "Generate Image  \nImage Size: \n1-1\n16-9\n3-2\n4-3\n5-4\n9-16\n2-3\n3-4\n4-5",
+    "method": "POST",
+    "path": "/aaaaaaaaaaaaaaaaaiimagegenerator/cornjobs/aitexttoimage.php",
+    "params": [
+     {
+      "k": "prompt",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "iron man and spider man"
+     },
+     {
+      "k": "size",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "1-1"
+     },
+     {
+      "k": "style_id",
+      "type": "number",
+      "in": "body",
+      "required": false,
+      "example": "4"
+     }
+    ]
+   },
+   {
+    "id": "generate-ghibli-image",
+    "name": "Generate Ghibli image",
+    "desc": "Ghibli image generator",
+    "method": "POST",
+    "path": "/aaaaaaaaaaaaaaaaaiimagegenerator/ghibli/generateghibhliimage.php",
+    "params": [
+     {
+      "k": "prompt",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "make ghibhli image"
+     },
+     {
+      "k": "refImage",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "https://pub-static.aiease.ai/ai-storage/2025/09/02/dd9808737f694e25bb3f380508ad262f.jpeg"
+     },
+     {
+      "k": "refWeight",
+      "type": "number",
+      "in": "body",
+      "required": false,
+      "example": "1"
+     },
+     {
+      "k": "size",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "1-1"
+     }
+    ]
+   },
+   {
+    "id": "text-to-image-generator-flux-free-api",
+    "name": "Text to image Generator Flux Free Api",
+    "desc": "Text to image Generator Flux Free Api",
+    "method": "POST",
+    "path": "/aaaaaaaaaaaaaaaaaiimagegenerator/fluximagegenerate/generateimage.php",
+    "params": [
+     {
+      "k": "height",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "1024"
+     },
+     {
+      "k": "model",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "flux"
+     },
+     {
+      "k": "prompt",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "A cyberpunk city at night, illuminated by neon signs and holographic billboards. A lone figure in a futuristic trench coat walks through the rain-soaked streets, their face partially hidden by a glowing visor. The environment is filled with flying cars, robotic street vendors, and digital graffiti on skyscrapers. The wet pavement reflects the vibrant lights, creating a cinematic atmosphere. Ultra-detailed, hyper-realistic, 4K, dramatic lighting, and cyberpunk aesthetics."
+     },
+     {
+      "k": "seed",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "918440"
+     },
+     {
+      "k": "width",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "1024"
+     }
+    ]
+   },
+   {
+    "id": "generate-image-pro",
+    "name": "Generate Image pro",
+    "desc": "Generate Image  \nImage Size: \n1-1\n16-9\n3-2\n4-3\n5-4\n9-16\n2-3\n3-4\n4-5",
+    "method": "POST",
+    "path": "/aaaaaaaaaaaaaaaaaiimagegenerator/quick.php",
+    "params": [
+     {
+      "k": "prompt",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "iron man and spider man"
+     },
+     {
+      "k": "size",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "1-1"
+     },
+     {
+      "k": "style_id",
+      "type": "number",
+      "in": "body",
+      "required": false,
+      "example": "4"
+     }
+    ]
+   }
+  ]
+ },
+ "gsearch": {
+  "host": "google-search74.p.rapidapi.com",
+  "group": "Google Search",
+  "env": "GSEARCH_API_KEY",
+  "blurb": "Google results as JSON with related keywords",
+  "tools": [
+   {
+    "id": "search",
+    "name": "Search",
+    "desc": "search",
+    "method": "GET",
+    "path": "/",
+    "params": [
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "gl",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "hl",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "query",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "Nike"
+     },
+     {
+      "k": "related_keywords",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "true"
+     }
+    ]
+   }
+  ]
+ },
+ "spotifydl": {
+  "host": "spotify-downloader9.p.rapidapi.com",
+  "group": "Spotify Downloader",
+  "env": "SPOTIFYDL_API_KEY",
+  "blurb": "Search, metadata and song/album downloads",
+  "tools": [
+   {
+    "id": "v2-search",
+    "name": "V2 Search",
+    "desc": "Search Spotify catalog for tracks, albums, artists, playlists, shows, and episodes.",
+    "method": "GET",
+    "path": "/v2/search",
+    "params": [
+     {
+      "k": "q",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "eminem"
+     },
+     {
+      "k": "type",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "multi"
+     }
+    ]
+   },
+   {
+    "id": "v2-album-external-upc",
+    "name": "V2 Album External UPC",
+    "desc": "Get Spotify album details by universal product code (UPC).",
+    "method": "GET",
+    "path": "/v2/upc",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "00602557608717"
+     }
+    ]
+   },
+   {
+    "id": "track-recommendations",
+    "name": "Track Recommendations",
+    "desc": "Endpoint\nGET /recommendations\n\nDescription\nThis endpoint retrieves personalized music recommendations from Spotify based on seed artists, genres, or tracks. The user must provide at least one type of ",
+    "method": "GET",
+    "path": "/recommendations",
+    "params": [
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "100"
+     },
+     {
+      "k": "seedArtists",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "seedGenres",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "phonk"
+     },
+     {
+      "k": "seedTracks",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "7jT3LcNj4XPYOlbNkPWNhU"
+     }
+    ]
+   },
+   {
+    "id": "get-shows-episode-details",
+    "name": "Get Shows Episode Details",
+    "desc": "This endpoint retrieves a list of episodes for a specific Spotify show based on the provided show ID. Users can specify the number of episodes to return and the offset for pagination.",
+    "method": "GET",
+    "path": "/showEpisodes",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "6ll0MwobDt1JW9gYaOONEo"
+     },
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "50"
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     }
+    ]
+   },
+   {
+    "id": "get-user-details",
+    "name": "Get User Details",
+    "desc": "id (required): The Spotify user ID for which to retrieve details. Example: id=user123.",
+    "method": "GET",
+    "path": "/user",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "nocopyrightsounds"
+     }
+    ]
+   },
+   {
+    "id": "v2-user-playlists",
+    "name": "V2 User Playlists",
+    "desc": "Get public playlists created by a Spotify user.",
+    "method": "GET",
+    "path": "/v2/userPlaylists",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "spotify"
+     }
+    ]
+   },
+   {
+    "id": "v2-artists",
+    "name": "V2 Artists",
+    "desc": "Get metadata for multiple Spotify artists by comma-separated artist IDs.",
+    "method": "GET",
+    "path": "/v2/artists",
+    "params": [
+     {
+      "k": "ids",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "4gzpq5DPGxSnKTe4SA8HAU,2YZyLoL8N0Wb9xBt1NhZWg"
+     }
+    ]
+   },
+   {
+    "id": "get-artist-top-tracks",
+    "name": "Get Artist Top Tracks",
+    "desc": "This endpoint retrieves the top tracks for a specific Spotify artist based on the provided artist ID. Users can specify the country for which the top tracks should be fetched. By default, it returns t",
+    "method": "GET",
+    "path": "/artistTopTracks",
+    "params": [
+     {
+      "k": "country",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "US"
+     },
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "5KZTtQzeBsUw8HtUSQFTmG"
+     }
+    ]
+   },
+   {
+    "id": "search",
+    "name": "Search",
+    "desc": "This endpoint allows users to search for various types of content on Spotify, including tracks, albums, playlists, artists, episodes, genres, users, and podcasts.",
+    "method": "GET",
+    "path": "/search",
+    "params": [
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "20"
+     },
+     {
+      "k": "noOfTopResults",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "5"
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "q",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "killer from the north"
+     },
+     {
+      "k": "type",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "multi"
+     }
+    ]
+   },
+   {
+    "id": "get-user-playlist",
+    "name": "Get User Playlist",
+    "desc": "This endpoint retrieves a list of playlists for a specific Spotify user based on the provided user ID. Users can specify the number of playlists to return and the offset for pagination.",
+    "method": "GET",
+    "path": "/userPlaylists",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "nocopyrightsounds"
+     },
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     }
+    ]
+   },
+   {
+    "id": "v2-artist-top-tracks",
+    "name": "V2 Artist Top Tracks",
+    "desc": "Get top tracks for a Spotify artist.",
+    "method": "GET",
+    "path": "/v2/artistTopTracks",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "4gzpq5DPGxSnKTe4SA8HAU"
+     }
+    ]
+   },
+   {
+    "id": "tracks-details",
+    "name": "Tracks Details",
+    "desc": "Fetches track details from Spotify",
+    "method": "GET",
+    "path": "/tracks",
+    "params": [
+     {
+      "k": "ids",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "7jT3LcNj4XPYOlbNkPWNhU, "
+     }
+    ]
+   },
+   {
+    "id": "v2-track-external-isrc",
+    "name": "V2 Track External ISRC",
+    "desc": "Get Spotify track details by international standard recording code (ISRC).",
+    "method": "GET",
+    "path": "/v2/isrc",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "USUM71703861"
+     }
+    ]
+   },
+   {
+    "id": "v2-album-tracks",
+    "name": "V2 Album Tracks",
+    "desc": "Get list of tracks from a Spotify album with pagination support.",
+    "method": "GET",
+    "path": "/v2/albumTracks",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "4aawyAB9vmqN3uQ7FjRGTy"
+     },
+     {
+      "k": "limit",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "20"
+     },
+     {
+      "k": "offset",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     }
+    ]
+   },
+   {
+    "id": "v2-albums",
+    "name": "V2 Albums",
+    "desc": "Get metadata for one or more Spotify albums by comma-separated Spotify album IDs.",
+    "method": "GET",
+    "path": "/v2/albums",
+    "params": [
+     {
+      "k": "ids",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "4aawyAB9vmqN3uQ7FjRGTy"
+     }
+    ]
+   },
+   {
+    "id": "download-song",
+    "name": "Download Song",
+    "desc": "Endpoint: GET /downloadSong/:songId\n\nDescription: Downloads a song from Spotify using the song ID or URL \n\nParameters:\n\n- songId (required): The ID or URL(encoded) of the song to download.\n\nExample Re",
+    "method": "GET",
+    "path": "/downloadSong",
+    "params": [
+     {
+      "k": "songId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://open.spotify.com/track/7jT3LcNj4XPYOlbNkPWNhU"
+     }
+    ]
+   },
+   {
+    "id": "get-album-details",
+    "name": "Get Album Details",
+    "desc": "Endpoint\nGET /albums\n\nDescription\nThis endpoint retrieves details for one or more Spotify albums based on the provided album IDs.\n\nQuery Parameters\nids (required): A comma-separated list of Spotify al",
+    "method": "GET",
+    "path": "/albums",
+    "params": [
+     {
+      "k": "ids",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "2Xr1Jk0wF7VN91OPbPHWBX"
+     }
+    ]
+   },
+   {
+    "id": "download-album",
+    "name": "Download Album",
+    "desc": "Endpoint: GET /downloadAlbum/:albumId\n\nDescription: Downloads an album from Spotify using the album ID or URL.\n\nParameters:\n\n- albumId (required): The ID or URL of the album to download.\n\nExample Requ",
+    "method": "GET",
+    "path": "/downloadAlbum",
+    "params": [
+     {
+      "k": "albumId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://open.spotify.com/album/68GI09qAs2XLJmA3hj5K7y"
+     }
+    ]
+   },
+   {
+    "id": "playlist-tracks",
+    "name": "Playlist Tracks",
+    "desc": "This endpoint retrieves tracks from a specific Spotify playlist based on the provided playlist ID. Users can specify the number of tracks to return and the offset for pagination.",
+    "method": "GET",
+    "path": "/playlistTracks",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "7DgPQwzEoUVfQYBiMLER9Z"
+     },
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "50"
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     }
+    ]
+   },
+   {
+    "id": "get-artist-related",
+    "name": "Get Artist Related",
+    "desc": "This endpoint retrieves a list of artists related to a specific Spotify artist based on the provided artist ID.",
+    "method": "GET",
+    "path": "/artistRelated",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "5KZTtQzeBsUw8HtUSQFTmG"
+     }
+    ]
+   },
+   {
+    "id": "get-artist-album",
+    "name": "Get Artist Album",
+    "desc": "This endpoint retrieves albums for a specific Spotify artist based on the provided artist ID. Users can specify the number of albums to return and the offset for pagination.",
+    "method": "GET",
+    "path": "/artistAlbums",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "5KZTtQzeBsUw8HtUSQFTmG"
+     },
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "50"
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     }
+    ]
+   },
+   {
+    "id": "v2-artist-related-artists",
+    "name": "V2 Artist Related Artists",
+    "desc": "Get similar and related artists for a Spotify artist.",
+    "method": "GET",
+    "path": "/v2/artistRelated",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "4gzpq5DPGxSnKTe4SA8HAU"
+     }
+    ]
+   },
+   {
+    "id": "v2-artist-albums",
+    "name": "V2 Artist Albums",
+    "desc": "Get discography and albums of a Spotify artist.",
+    "method": "GET",
+    "path": "/v2/artistAlbums",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "4gzpq5DPGxSnKTe4SA8HAU"
+     }
+    ]
+   },
+   {
+    "id": "playlist-details",
+    "name": "Playlist Details",
+    "desc": "This endpoint retrieves details for a specific Spotify playlist based on the provided playlist ID.",
+    "method": "GET",
+    "path": "/playlist",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "7DgPQwzEoUVfQYBiMLER9Z"
+     }
+    ]
+   },
+   {
+    "id": "v2-artist-details",
+    "name": "V2 Artist Details",
+    "desc": "Get metadata, bio, genres, and followers for a Spotify artist.",
+    "method": "GET",
+    "path": "/v2/artist",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "4gzpq5DPGxSnKTe4SA8HAU"
+     }
+    ]
+   },
+   {
+    "id": "v2-playlist-details",
+    "name": "V2 Playlist Details",
+    "desc": "Get full details and metadata for a Spotify playlist.",
+    "method": "GET",
+    "path": "/v2/playlist",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "37i9dQZF1DXcBWIGoYBM5M"
+     }
+    ]
+   },
+   {
+    "id": "v2-ping-health-check",
+    "name": "V2 Ping Health Check",
+    "desc": "Health check endpoint for Spotify API v2.",
+    "method": "GET",
+    "path": "/v2/ping",
+    "params": []
+   },
+   {
+    "id": "get-album-tracks",
+    "name": "Get Album Tracks",
+    "desc": "This endpoint retrieves tracks from a specific Spotify album based on the provided album ID. Users can specify the number of tracks to return and the offset for pagination.",
+    "method": "GET",
+    "path": "/albumTracks",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "2Xr1Jk0wF7VN91OPbPHWBX"
+     },
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "20"
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     }
+    ]
+   },
+   {
+    "id": "v2-show-episodes",
+    "name": "V2 Show Episodes",
+    "desc": "Get episodes belonging to a Spotify show or podcast.",
+    "method": "GET",
+    "path": "/v2/showEpisodes",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "4rOoJ6Egrf8K2IrywzwOMk"
+     },
+     {
+      "k": "limit",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "20"
+     },
+     {
+      "k": "offset",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     }
+    ]
+   },
+   {
+    "id": "v2-tracks",
+    "name": "V2 Tracks",
+    "desc": "Get detailed metadata for one or more Spotify tracks by comma-separated Spotify track IDs.",
+    "method": "GET",
+    "path": "/v2/tracks",
+    "params": [
+     {
+      "k": "ids",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "4cOdK2wGLETKBW3PvgPWqT,0VjIjW4GlUZAMYd2vXMi3b"
+     }
+    ]
+   },
+   {
+    "id": "download-playlist",
+    "name": "Download Playlist",
+    "desc": "Endpoint: GET /downloadPlaylist/:playlistId\n\nDescription: Downloads a playlist from Spotify using the playlist ID or URL.\n\nParameters:\n\n- playlistId (required): The ID or URL(URLencode) of the playlis",
+    "method": "GET",
+    "path": "/downloadPlaylist",
+    "params": [
+     {
+      "k": "playlistId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://open.spotify.com/playlist/2erlPnqkQL4KNA8HtJ5D0Q"
+     }
+    ]
+   },
+   {
+    "id": "get-artists-details",
+    "name": "Get Artists Details",
+    "desc": "This endpoint retrieves details for one or more Spotify artists based on the provided artist IDs.",
+    "method": "GET",
+    "path": "/artists",
+    "params": [
+     {
+      "k": "ids",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "5KZTtQzeBsUw8HtUSQFTmG"
+     }
+    ]
+   },
+   {
+    "id": "get-episode",
+    "name": "Get Episode",
+    "desc": "This endpoint retrieves details for specific Spotify episodes based on the provided episode IDs. Users can pass multiple episode IDs in a comma-separated format.",
+    "method": "GET",
+    "path": "/episodes",
+    "params": [
+     {
+      "k": "ids",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "7jaj1fFyIC95w0HMjJZAzM"
+     }
+    ]
+   },
+   {
+    "id": "v2-user-profile",
+    "name": "V2 User Profile",
+    "desc": "Get public profile information for a Spotify user.",
+    "method": "GET",
+    "path": "/v2/user",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "spotify"
+     }
+    ]
+   },
+   {
+    "id": "v2-episodes",
+    "name": "V2 Episodes",
+    "desc": "Get metadata for multiple podcast episodes by comma-separated episode IDs.",
+    "method": "GET",
+    "path": "/v2/episodes",
+    "params": [
+     {
+      "k": "ids",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "512vrHgO94wUQ86vxX20Em"
+     }
+    ]
+   },
+   {
+    "id": "v2-playlist-tracks",
+    "name": "V2 Playlist Tracks",
+    "desc": "Get tracks contained in a Spotify playlist with pagination support.",
+    "method": "GET",
+    "path": "/v2/playlistTracks",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "37i9dQZF1DXcBWIGoYBM5M"
+     },
+     {
+      "k": "limit",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "20"
+     },
+     {
+      "k": "offset",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     }
+    ]
+   }
+  ]
+ },
+ "spotify": {
+  "host": "spotify-scraper.p.rapidapi.com",
+  "group": "Spotify Scraper",
+  "env": "SPOTIFY_API_KEY",
+  "blurb": "Artists, albums, playlists, podcasts, charts and lyrics",
+  "tools": [
+   {
+    "id": "get-artist-overview",
+    "name": "Get Artist Overview",
+    "desc": "This endpoint fetches full details of an artist.",
+    "method": "GET",
+    "path": "/v1/artist/overview",
+    "params": [
+     {
+      "k": "artistId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "6eUKZXaKkcviH0Ku9w2n3V"
+     }
+    ]
+   },
+   {
+    "id": "get-audiobook-metadata",
+    "name": "Get Audiobook Metadata",
+    "desc": "This endpoint fetches full details of an audiobook.",
+    "method": "GET",
+    "path": "/v1/audiobook/metadata",
+    "params": [
+     {
+      "k": "showId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "1fN4zd6uuR9BKFf41URIwp"
+     }
+    ]
+   },
+   {
+    "id": "get-playlist-metadata",
+    "name": "Get Playlist Metadata",
+    "desc": "This endpoint fetches full details of a playlist.",
+    "method": "GET",
+    "path": "/v1/playlist/metadata",
+    "params": [
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "playlistId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "5782GLkrpvN8zbJQRjMaSW"
+     }
+    ]
+   },
+   {
+    "id": "get-podcast-metadata",
+    "name": "Get Podcast Metadata",
+    "desc": "This endpoint fetches full details of a podcast.",
+    "method": "GET",
+    "path": "/v1/podcast/metadata",
+    "params": [
+     {
+      "k": "showId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "4oTBzqC3DHbaKNFq2YXpQw"
+     }
+    ]
+   },
+   {
+    "id": "get-user-profile",
+    "name": "Get User Profile",
+    "desc": "This endpoint fetches a user's profile.",
+    "method": "GET",
+    "path": "/v1/user/profile",
+    "params": [
+     {
+      "k": "userId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "einaudiofficial"
+     }
+    ]
+   },
+   {
+    "id": "get-home-page-overview",
+    "name": "Get Home Page Overview",
+    "desc": "This endpoint fetches trending information displayed on the Spotify home page as an incognito visitor.",
+    "method": "GET",
+    "path": "/v1/home",
+    "params": [
+     {
+      "k": "sectionLimit",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "timeZone",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "resolve-short-url",
+    "name": "Resolve Short URL",
+    "desc": "This endpoint resolves a Spotify short URL and returns a corresponding original URL.",
+    "method": "GET",
+    "path": "/v1/misc/resolve-short-url",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://spotify.link/zSAbm2zQbDb"
+     }
+    ]
+   },
+   {
+    "id": "search",
+    "name": "Search",
+    "desc": "This endpoint searches for albums, artists, audiobooks, episodes, genres, playlists, podcasts, tracks, and users. Pagination scraping is supported.",
+    "method": "GET",
+    "path": "/v1/search",
+    "params": [
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "term",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "Jazz"
+     },
+     {
+      "k": "type",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "list-genre-contents",
+    "name": "List Genre Contents",
+    "desc": "This endpoint lists genre sections, playlists, artists, albums, episodes, podcasts, etc. of a genre. Pagination scraping is supported.",
+    "method": "GET",
+    "path": "/v1/genre/contents",
+    "params": [
+     {
+      "k": "genreId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "0JQ5DAqbMKFAJ5xb0fwo9m"
+     },
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "sectionLimit",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "sectionOffset",
+      "type": "number",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "get-track-id-by-name",
+    "name": "Get Track ID by Name",
+    "desc": "This is a simplified version of the search endpoint that gets the ID of a track by its name.",
+    "method": "GET",
+    "path": "/v1/track/search",
+    "params": [
+     {
+      "k": "name",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "Lego House Ed Sheeran"
+     }
+    ]
+   },
+   {
+    "id": "list-home-section-contents",
+    "name": "List Home Section Contents",
+    "desc": "This endpoint lists the contents of a section.",
+    "method": "GET",
+    "path": "/v1/home/section",
+    "params": [
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "sectionId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "0JQ5DAuChZYPe9iDhh2mJz"
+     },
+     {
+      "k": "timeZone",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "list-playlist-tracksepisodesaudiobooks",
+    "name": "List Playlist TracksEpisodesAudiobooks",
+    "desc": "This endpoint lists tracks, episodes, and audiobooks in a playlist.",
+    "method": "GET",
+    "path": "/v1/playlist/contents",
+    "params": [
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "playlistId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "5782GLkrpvN8zbJQRjMaSW"
+     }
+    ]
+   },
+   {
+    "id": "list-user-public-playlists",
+    "name": "List User Public Playlists",
+    "desc": "This endpoint lists public playlists of a user. Pagination scraping is supported.",
+    "method": "GET",
+    "path": "/v1/user/playlists",
+    "params": [
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "userId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "einaudiofficial"
+     }
+    ]
+   },
+   {
+    "id": "get-track-metadata",
+    "name": "Get Track Metadata",
+    "desc": "This endpoint fetches full details of a track.",
+    "method": "GET",
+    "path": "/v1/track/metadata",
+    "params": [
+     {
+      "k": "trackId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "5ubHAQtKuFfiG4FXfLP804"
+     }
+    ]
+   },
+   {
+    "id": "list-top-artists",
+    "name": "List Top Artists",
+    "desc": "This endpoint lists weekly or daily top artists at any time and in any country.",
+    "method": "GET",
+    "path": "/v1/chart/artists/top",
+    "params": [
+     {
+      "k": "date",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "region",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "type",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "get-prerelease-details",
+    "name": "Get Prerelease Details",
+    "desc": "This endpoint fetches details of a prerelease.",
+    "method": "GET",
+    "path": "/v1/prerelease/details",
+    "params": [
+     {
+      "k": "prereleaseId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "1xG1JGP3SGtNEpmOAkwrus"
+     }
+    ]
+   },
+   {
+    "id": "list-user-followers",
+    "name": "List User Followers",
+    "desc": "This endpoint lists part of a user's followers.",
+    "method": "GET",
+    "path": "/v1/user/followers",
+    "params": [
+     {
+      "k": "userId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "einaudiofficial"
+     }
+    ]
+   },
+   {
+    "id": "deprecated-list-daily-viral-tracks",
+    "name": "Deprecated List Daily Viral Tracks",
+    "desc": "This endpoint lists daily viral tracks at any time and in any country.",
+    "method": "GET",
+    "path": "/v1/chart/tracks/viral",
+    "params": [
+     {
+      "k": "date",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "region",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "list-related-artists",
+    "name": "List Related Artists",
+    "desc": "This endpoint lists related artists of an artist.",
+    "method": "GET",
+    "path": "/v1/artist/related",
+    "params": [
+     {
+      "k": "artistId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "2uFUBdaVGtyMqckSeCl0Qj"
+     }
+    ]
+   },
+   {
+    "id": "deprecated-download-track-on-soundcloud",
+    "name": "Deprecated Download Track on SoundCloud",
+    "desc": "Provides a solution to download a Spotify track on SoundCloud. HQ (price: 4) and SQ (price: 3) audios. (Tutorial: [How to Use SoundCloud Audio URLs](https://rapidapi.com/DataFanatic/api/soundcloud-scr",
+    "method": "GET",
+    "path": "/v1/track/download/soundcloud",
+    "params": [
+     {
+      "k": "candidate",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "quality",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "track",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "Photograph Ed Sheeran"
+     }
+    ]
+   },
+   {
+    "id": "list-audiobook-chapters",
+    "name": "List Audiobook Chapters",
+    "desc": "This endpoint lists all chapters of an audiobook.",
+    "method": "GET",
+    "path": "/v1/audiobook/chapters",
+    "params": [
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "showId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "1fN4zd6uuR9BKFf41URIwp"
+     }
+    ]
+   },
+   {
+    "id": "list-album-tracks",
+    "name": "List Album Tracks",
+    "desc": "This endpoint lists tracks of an album. Pagination scraping is supported.",
+    "method": "GET",
+    "path": "/v1/album/tracks",
+    "params": [
+     {
+      "k": "albumId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "5Otajf16kZ0zkVZWhu7LtO"
+     },
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "list-weekly-top-albums",
+    "name": "List Weekly Top Albums",
+    "desc": "This endpoint lists weekly top albums at any time and in any country.",
+    "method": "GET",
+    "path": "/v1/chart/albums/top",
+    "params": [
+     {
+      "k": "date",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "region",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "download-track-lyrics",
+    "name": "Download Track Lyrics",
+    "desc": "This endpoint allows downloading lyrics in different formats. You can also tweak the delay time of lyrics.",
+    "method": "GET",
+    "path": "/v1/track/lyrics",
+    "params": [
+     {
+      "k": "cookie",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "delay",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "format",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "removeNote",
+      "type": "boolean",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "trackId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "4RL77hMWUq35NYnPLXBpih"
+     }
+    ]
+   },
+   {
+    "id": "list-top-tracks",
+    "name": "List Top Tracks",
+    "desc": "This endpoint lists weekly or daily top tracks at any time and in any country.",
+    "method": "GET",
+    "path": "/v1/chart/tracks/top",
+    "params": [
+     {
+      "k": "date",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "region",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "type",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "get-album-metadata",
+    "name": "Get Album Metadata",
+    "desc": "This endpoint fetches full details of an album.",
+    "method": "GET",
+    "path": "/v1/album/metadata",
+    "params": [
+     {
+      "k": "albumId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "5Otajf16kZ0zkVZWhu7LtO"
+     }
+    ]
+   },
+   {
+    "id": "list-podcast-episodes",
+    "name": "List Podcast Episodes",
+    "desc": "This endpoint lists all episodes of a podcast.",
+    "method": "GET",
+    "path": "/v1/podcast/episodes",
+    "params": [
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "showId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "4oTBzqC3DHbaKNFq2YXpQw"
+     }
+    ]
+   },
+   {
+    "id": "get-extra-metadata-isrc",
+    "name": "Get Extra Metadata ISRC",
+    "desc": "This endpoint fetches extra details about a track, including the ISRC.",
+    "method": "GET",
+    "path": "/v1/track/metadata/extra",
+    "params": [
+     {
+      "k": "trackId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "5ubHAQtKuFfiG4FXfLP804"
+     }
+    ]
+   },
+   {
+    "id": "list-artist-playlistsfeaturingdiscoveredon",
+    "name": "List Artist PlaylistsFeaturingDiscoveredOn",
+    "desc": "This endpoint lists playlists associated with an artist.",
+    "method": "GET",
+    "path": "/v1/artist/playlists",
+    "params": [
+     {
+      "k": "artistId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "2uFUBdaVGtyMqckSeCl0Qj"
+     },
+     {
+      "k": "type",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "get-artist-id-by-name",
+    "name": "Get Artist ID by Name",
+    "desc": "This is a simplified version of the search endpoint that gets the ID of an artist by name.",
+    "method": "GET",
+    "path": "/v1/artist/search",
+    "params": [
+     {
+      "k": "name",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "Ed Sheeran"
+     }
+    ]
+   },
+   {
+    "id": "list-artist-albumssinglescompilationsappearson",
+    "name": "List Artist AlbumsSinglesCompilationsAppearsOn",
+    "desc": "This endpoint lists albums associated with an artist. Pagination scraping is supported.",
+    "method": "GET",
+    "path": "/v1/artist/albums",
+    "params": [
+     {
+      "k": "artistId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "2uFUBdaVGtyMqckSeCl0Qj"
+     },
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "offset",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "type",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "list-user-recently-played-artists",
+    "name": "List User Recently Played Artists",
+    "desc": "This endpoint lists recently played artists of a user.",
+    "method": "GET",
+    "path": "/v1/user/artists",
+    "params": [
+     {
+      "k": "userId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "1110908538"
+     }
+    ]
+   },
+   {
+    "id": "list-artist-concerts",
+    "name": "List Artist Concerts",
+    "desc": "This endpoint lists all concerts of an artist.",
+    "method": "GET",
+    "path": "/v1/artist/concerts",
+    "params": [
+     {
+      "k": "artistId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "2uFUBdaVGtyMqckSeCl0Qj"
+     }
+    ]
+   },
+   {
+    "id": "get-chapter-details",
+    "name": "Get Chapter Details",
+    "desc": "This endpoint fetches full details of a chapter.",
+    "method": "GET",
+    "path": "/v1/chapter/details",
+    "params": [
+     {
+      "k": "episodeId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "4VIm6jghrV0MfwwLyp1E7y"
+     }
+    ]
+   },
+   {
+    "id": "get-episode-details",
+    "name": "Get Episode Details",
+    "desc": "This endpoint fetches full details of an episode.",
+    "method": "GET",
+    "path": "/v1/episode/details",
+    "params": [
+     {
+      "k": "episodeId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "3LEK1k9KaFRLAmPwMbj3o9"
+     }
+    ]
+   },
+   {
+    "id": "deprecated-download-track-on-youtube",
+    "name": "Deprecated Download Track on YouTube",
+    "desc": "Provides a solution to download a Spotify track on YouTube and returns URLs of audio files. (Powered by [Youtube Media Downloader](https://rapidapi.com/DataFanatic/api/youtube-media-downloader/). Get ",
+    "method": "GET",
+    "path": "/v1/track/download",
+    "params": [
+     {
+      "k": "candidate",
+      "type": "number",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "track",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "Lego House Ed Sheeran"
+     }
+    ]
+   }
+  ]
+ },
+ "social": {
+  "host": "social-media-video-downloader.p.rapidapi.com",
+  "group": "Social downloader",
+  "env": "SOCIALDL_API_KEY",
+  "blurb": "YouTube, TikTok, Instagram, Facebook, Pinterest and X posts and download links",
+  "tools": [
+   {
+    "id": "get-facebook-post-details",
+    "name": "Get Facebook Post Details",
+    "desc": "Retrieves media and metadata for a given Facebook post URL.",
+    "method": "GET",
+    "path": "/facebook/v3/post/details",
+    "params": [
+     {
+      "k": "renderableFormats",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "720p,highres"
+     },
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://www.facebook.com/share/r/14GFChzicox/"
+     }
+    ]
+   },
+   {
+    "id": "get-facebook-profile-id",
+    "name": "Get Facebook Profile ID",
+    "desc": "Retrieves the profile ID for a given Facebook profile URL.",
+    "method": "GET",
+    "path": "/facebook/v3/profile/id",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://www.facebook.com/zuck"
+     }
+    ]
+   },
+   {
+    "id": "get-post-comments",
+    "name": "Get Post Comments",
+    "desc": "Retrieves comments for a YouTube post with sorting options and pagination.",
+    "method": "GET",
+    "path": "/youtube/v3/post/comments",
+    "params": [
+     {
+      "k": "channelId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "UCmq1iHmomVRCf2APufQZkCQ"
+     },
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "nextToken",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "postId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "UgkxxbGT-ChKuVaZ0-HlTt4PwA1y3MgLIVkH"
+     },
+     {
+      "k": "sortBy",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "TOP_COMMENTS"
+     }
+    ]
+   },
+   {
+    "id": "get-instagram-media-post-details",
+    "name": "Get Instagram Media Post Details",
+    "desc": "Retrieves the media post for a given Instagram shortcode.",
+    "method": "GET",
+    "path": "/instagram/v3/media/post/details",
+    "params": [
+     {
+      "k": "renderableFormats",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "720p,highres"
+     },
+     {
+      "k": "shortcode",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "DH6N2p3R6WU"
+     }
+    ]
+   },
+   {
+    "id": "get-channel-details",
+    "name": "Get Channel Details",
+    "desc": "Retrieves detailed information about a specific YouTube channel.",
+    "method": "GET",
+    "path": "/youtube/v3/channel/details",
+    "params": [
+     {
+      "k": "channelId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "UCmq1iHmomVRCf2APufQZkCQ"
+     },
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "search-playlists",
+    "name": "Search Playlists",
+    "desc": "Searches for playlists on YouTube.",
+    "method": "GET",
+    "path": "/youtube/v3/search/playlist",
+    "params": [
+     {
+      "k": "duration",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "all"
+     },
+     {
+      "k": "features",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "nextToken",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "prioritize",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "relevance"
+     },
+     {
+      "k": "query",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "autocad"
+     },
+     {
+      "k": "sortBy",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "relevance"
+     },
+     {
+      "k": "uploadDate",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "all"
+     }
+    ]
+   },
+   {
+    "id": "get-facebook-profile-about",
+    "name": "Get Facebook Profile About",
+    "desc": "Retrieves the 'about' information for a given Facebook profile URL.",
+    "method": "GET",
+    "path": "/facebook/v3/profile/about",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://www.facebook.com/zuck"
+     }
+    ]
+   },
+   {
+    "id": "get-facebook-profile-details",
+    "name": "Get Facebook Profile Details",
+    "desc": "Retrieves the profile details for a given Facebook profile URL.",
+    "method": "GET",
+    "path": "/facebook/v3/profile/details",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://www.facebook.com/zuck"
+     }
+    ]
+   },
+   {
+    "id": "get-facebook-profile-reels",
+    "name": "Get Facebook Profile Reels",
+    "desc": "Retrieves the reels from a given Facebook profile URL.",
+    "method": "GET",
+    "path": "/facebook/v3/profile/reels",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://www.facebook.com/zuck"
+     }
+    ]
+   },
+   {
+    "id": "get-video-details",
+    "name": "Get Video Details",
+    "desc": "Extracts comprehensive information about a YouTube video including metadata, available formats, download links, and server-rendered video options with audio merging capabilities.",
+    "method": "GET",
+    "path": "/youtube/v3/video/details",
+    "params": [
+     {
+      "k": "countryCode",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "fields",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "getTranscript",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "renderableFormats",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "720p,highres"
+     },
+     {
+      "k": "transcriptLanguage",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "urlAccess",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "videoId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "dQw4w9WgXcQ"
+     }
+    ]
+   },
+   {
+    "id": "get-video-comments",
+    "name": "Get Video Comments",
+    "desc": "Retrieves comments for a YouTube video with sorting options and pagination.",
+    "method": "GET",
+    "path": "/youtube/v3/video/comments",
+    "params": [
+     {
+      "k": "commentId",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "nextToken",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "sortBy",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "TOP_COMMENTS"
+     },
+     {
+      "k": "videoId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "U7_eELfviAE"
+     }
+    ]
+   },
+   {
+    "id": "get-facebook-profile-photos",
+    "name": "Get Facebook Profile Photos",
+    "desc": "Retrieves the photos from a given Facebook profile URL.",
+    "method": "GET",
+    "path": "/facebook/v3/profile/photos",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://www.facebook.com/zuck"
+     }
+    ]
+   },
+   {
+    "id": "get-channel-videos",
+    "name": "Get Channel Videos",
+    "desc": "Retrieves videos, shorts, or livestreams from a specific YouTube channel.",
+    "method": "GET",
+    "path": "/youtube/v3/channel/videos",
+    "params": [
+     {
+      "k": "channelId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "UCmq1iHmomVRCf2APufQZkCQ"
+     },
+     {
+      "k": "contentType",
+      "type": "text",
+      "in": "query",
+      "required": true
+     },
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "nextToken",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "search-movies",
+    "name": "Search Movies",
+    "desc": "Searches for movies on YouTube.",
+    "method": "GET",
+    "path": "/youtube/v3/search/movie",
+    "params": [
+     {
+      "k": "duration",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "all"
+     },
+     {
+      "k": "features",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "nextToken",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "prioritize",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "relevance"
+     },
+     {
+      "k": "query",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "man of steel"
+     },
+     {
+      "k": "sortBy",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "relevance"
+     },
+     {
+      "k": "uploadDate",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "all"
+     }
+    ]
+   },
+   {
+    "id": "get-user-id-from-username",
+    "name": "Get User ID From Username",
+    "desc": "Retrieves the user ID for a given Instagram username.",
+    "method": "GET",
+    "path": "/instagram/v3/user/profile/id-from-username",
+    "params": [
+     {
+      "k": "username",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "instagram"
+     }
+    ]
+   },
+   {
+    "id": "get-tiktok-post-details",
+    "name": "Get TikTok Post Details",
+    "desc": "Retrieves media and metadata for a given TikTok post URL.",
+    "method": "GET",
+    "path": "/tiktok/v3/post/details",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://www.tiktok.com/@username/video/1234567890"
+     }
+    ]
+   },
+   {
+    "id": "get-hashtag-videos",
+    "name": "Get Hashtag Videos",
+    "desc": "Retrieves videos for a given hashtag.",
+    "method": "GET",
+    "path": "/youtube/v3/hashtag",
+    "params": [
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "nextToken",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "tag",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "HowToCook"
+     }
+    ]
+   },
+   {
+    "id": "get-channel-id-from-handle",
+    "name": "Get Channel ID From Handle",
+    "desc": "Retrieves the channel ID for a given YouTube handle (e.g., '@MrBeast').",
+    "method": "GET",
+    "path": "/youtube/v3/channel/id-from-handle",
+    "params": [
+     {
+      "k": "handle",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "@MrBeast"
+     }
+    ]
+   },
+   {
+    "id": "search-channels",
+    "name": "Search Channels",
+    "desc": "Searches for channels on YouTube.",
+    "method": "GET",
+    "path": "/youtube/v3/search/channel",
+    "params": [
+     {
+      "k": "duration",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "all"
+     },
+     {
+      "k": "features",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "nextToken",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "prioritize",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "relevance"
+     },
+     {
+      "k": "query",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "autocad"
+     },
+     {
+      "k": "sortBy",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "relevance"
+     },
+     {
+      "k": "uploadDate",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "all"
+     }
+    ]
+   },
+   {
+    "id": "get-tiktok-user-details",
+    "name": "Get TikTok User Details",
+    "desc": "Retrieves the profile details for a given TikTok user URL.",
+    "method": "GET",
+    "path": "/tiktok/v3/user/details",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://www.tiktok.com/@username"
+     }
+    ]
+   },
+   {
+    "id": "get-playlist-details",
+    "name": "Get Playlist Details",
+    "desc": "Extracts playlist information and a paginated list of its videos.",
+    "method": "GET",
+    "path": "/youtube/v3/playlist",
+    "params": [
+     {
+      "k": "countryCode",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "nextToken",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "playlistId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "PLihHLoNkOpqb_G4up_u_It9Lauz519kZf"
+     }
+    ]
+   },
+   {
+    "id": "search-all",
+    "name": "Search All",
+    "desc": "Search across all YouTube content types (videos, channels, playlists).",
+    "method": "GET",
+    "path": "/youtube/v3/search",
+    "params": [
+     {
+      "k": "duration",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "all"
+     },
+     {
+      "k": "features",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "nextToken",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "prioritize",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "relevance"
+     },
+     {
+      "k": "query",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "autocad"
+     },
+     {
+      "k": "sortBy",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "relevance"
+     },
+     {
+      "k": "uploadDate",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "all"
+     }
+    ]
+   },
+   {
+    "id": "get-channel-posts",
+    "name": "Get Channel Posts",
+    "desc": "Retrieves posts from a specific YouTube channel. Use `nextToken` to paginate.",
+    "method": "GET",
+    "path": "/youtube/v3/channel/posts",
+    "params": [
+     {
+      "k": "channelId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "UCmq1iHmomVRCf2APufQZkCQ"
+     },
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "nextToken",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "get-channel-playlists",
+    "name": "Get Channel Playlists",
+    "desc": "Retrieves playlists, releases, or podcasts from a specific YouTube channel.",
+    "method": "GET",
+    "path": "/youtube/v3/channel/playlists",
+    "params": [
+     {
+      "k": "channelId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "UCmq1iHmomVRCf2APufQZkCQ"
+     },
+     {
+      "k": "contentType",
+      "type": "text",
+      "in": "query",
+      "required": true
+     },
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "nextToken",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "search-videos",
+    "name": "Search Videos",
+    "desc": "Searches for videos on YouTube.",
+    "method": "GET",
+    "path": "/youtube/v3/search/video",
+    "params": [
+     {
+      "k": "duration",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "all"
+     },
+     {
+      "k": "features",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "nextToken",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "prioritize",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "relevance"
+     },
+     {
+      "k": "query",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "autocad"
+     },
+     {
+      "k": "sortBy",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "relevance"
+     },
+     {
+      "k": "uploadDate",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "all"
+     }
+    ]
+   },
+   {
+    "id": "get-user-profile-details",
+    "name": "Get User Profile Details",
+    "desc": "Retrieves the profile details for a given Instagram username.",
+    "method": "GET",
+    "path": "/instagram/v3/user/profile/details",
+    "params": [
+     {
+      "k": "username",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "instagram"
+     }
+    ]
+   },
+   {
+    "id": "get-pinterest-pin-details",
+    "name": "Get Pinterest Pin Details",
+    "desc": "Retrieves every image size and video stream of a Pinterest pin, with one contents entry per story page block and carousel slot (plus the pin's own video), along with its title, creator and metadata. V",
+    "method": "GET",
+    "path": "/pinterest/v3/pin/details",
+    "params": [
+     {
+      "k": "pinId",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "1234567890123456789"
+     },
+     {
+      "k": "renderableFormats",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "https://pin.it/abc123XYZ"
+     }
+    ]
+   },
+   {
+    "id": "get-post-details",
+    "name": "Get Post Details",
+    "desc": "Retrieves detailed information about a specific YouTube community post.",
+    "method": "GET",
+    "path": "/youtube/v3/post/details",
+    "params": [
+     {
+      "k": "channelId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "UCmq1iHmomVRCf2APufQZkCQ"
+     },
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "postId",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "UgkxxbGT-ChKuVaZ0-HlTt4PwA1y3MgLIVkH"
+     }
+    ]
+   },
+   {
+    "id": "get-twitter-tweet-details",
+    "name": "Get Twitter Tweet Details",
+    "desc": "Supply tweetId or url. tweetId takes precedence. Returns full text, author and engagement metadata, and ordered photo/video/GIF attachments. Each video also has a renderableAudios item whose renderCon",
+    "method": "GET",
+    "path": "/twitter/v3/post/details",
+    "params": [
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "tweetId",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "2116307188155400526"
+     },
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "get-search-suggestions",
+    "name": "Get Search Suggestions",
+    "desc": "Retrieves search suggestions from YouTube based on a query.",
+    "method": "GET",
+    "path": "/youtube/v3/search/suggestions",
+    "params": [
+     {
+      "k": "lang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "previousQuery",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "how"
+     },
+     {
+      "k": "query",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "how to c"
+     }
+    ]
+   }
+  ]
+ },
+ "tiktok": {
+  "host": "tiktok-video-no-watermark2.p.rapidapi.com",
+  "group": "TikTok",
+  "env": "TIKTOK_API_KEY",
+  "blurb": "No-watermark video, users, music, challenges, feeds and ads",
+  "tools": [
+   {
+    "id": "get-top-ads",
+    "name": "Get Top Ads",
+    "desc": "Inspiration Top Ads",
+    "method": "GET",
+    "path": "/ads/top/ads",
+    "params": [
+     {
+      "k": "ad_format",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "ad_language",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "en,de"
+     },
+     {
+      "k": "country_code",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "US,DE"
+     },
+     {
+      "k": "industry",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "keyword",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "like",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "limit",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "20"
+     },
+     {
+      "k": "objective",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "order_by",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "impression"
+     },
+     {
+      "k": "page",
+      "type": "number",
+      "in": "query",
+      "required": true,
+      "default": "1"
+     },
+     {
+      "k": "period",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "30"
+     }
+    ]
+   },
+   {
+    "id": "get-user-story",
+    "name": "Get user story",
+    "desc": "get user story",
+    "method": "GET",
+    "path": "/user/story",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "unique_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "@isi.cos"
+     },
+     {
+      "k": "user_id",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "get-user-follower-list",
+    "name": "Get user follower list",
+    "desc": "get user follower list",
+    "method": "GET",
+    "path": "/user/followers",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "50"
+     },
+     {
+      "k": "time",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "user_id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "107955"
+     }
+    ]
+   },
+   {
+    "id": "get-trending-videos",
+    "name": "Get Trending Videos",
+    "desc": "Get Trending Videos",
+    "method": "GET",
+    "path": "/ads/trends/videos",
+    "params": [
+     {
+      "k": "country_code",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "US"
+     },
+     {
+      "k": "limit",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "20"
+     },
+     {
+      "k": "order_by",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "vv"
+     },
+     {
+      "k": "page",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "1"
+     },
+     {
+      "k": "period",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "7"
+     }
+    ]
+   },
+   {
+    "id": "get-ad-detail",
+    "name": "Get ad detail",
+    "desc": "Get creative center ads detail",
+    "method": "GET",
+    "path": "/biz/adDetail",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://ads.tiktok.com/business/creativecenter/topads/7221117041168252930/"
+     }
+    ]
+   },
+   {
+    "id": "get-challenge-post-videos",
+    "name": "Get challenge post videos",
+    "desc": "get challenge post videos",
+    "method": "GET",
+    "path": "/challenge/posts",
+    "params": [
+     {
+      "k": "challenge_id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "33380"
+     },
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "region",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "US"
+     }
+    ]
+   },
+   {
+    "id": "search-video-list-by-keywords",
+    "name": "Search video list by keywords",
+    "desc": "search video list by keywords",
+    "method": "GET",
+    "path": "/feed/search",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "keywords",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "踊ってみた"
+     },
+     {
+      "k": "publish_time",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "region",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "US"
+     },
+     {
+      "k": "sort_type",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     }
+    ]
+   },
+   {
+    "id": "get-collection-post-video-list",
+    "name": "Get collection post video list",
+    "desc": "get collection post video list",
+    "method": "GET",
+    "path": "/collection/posts",
+    "params": [
+     {
+      "k": "collection_id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "7214174961873849130"
+     },
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     }
+    ]
+   },
+   {
+    "id": "get-playlist-post-video-list",
+    "name": "Get playlist post video list",
+    "desc": "get playlist post video list",
+    "method": "GET",
+    "path": "/mix/posts",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "mix_id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "7163373594645482286"
+     }
+    ]
+   },
+   {
+    "id": "get-collection-info",
+    "name": "Get collection info",
+    "desc": "get collection info",
+    "method": "GET",
+    "path": "/collection/info",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "7214174961873849130"
+     }
+    ]
+   },
+   {
+    "id": "get-playlist-info",
+    "name": "Get playlist info",
+    "desc": "get playlist info",
+    "method": "GET",
+    "path": "/mix/info",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "7163373594645482286"
+     }
+    ]
+   },
+   {
+    "id": "get-feed-video-list-by-region",
+    "name": "Get feed video list by region",
+    "desc": "get feed video list by region",
+    "method": "GET",
+    "path": "/feed/list",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "region",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "JP"
+     }
+    ]
+   },
+   {
+    "id": "get-region-list",
+    "name": "Get region list",
+    "desc": "get region list",
+    "method": "GET",
+    "path": "/region",
+    "params": []
+   },
+   {
+    "id": "get-music-info",
+    "name": "Get music info",
+    "desc": "get music info",
+    "method": "GET",
+    "path": "/music/info",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "7002634556977908485"
+     }
+    ]
+   },
+   {
+    "id": "post-root",
+    "name": "Post root",
+    "desc": "Get tiktok video full info. HD Quality, No Watermark. Fast.\nSupport Tiktok.\nSupport Photo & Live_Photo.\nSupport Tiktok Stories.",
+    "method": "POST",
+    "path": "/",
+    "params": [
+     {
+      "k": "hd",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "1"
+     },
+     {
+      "k": "url",
+      "type": "text",
+      "in": "body",
+      "required": true,
+      "example": "https://www.tiktok.com/@tiktok/video/7568510388342443294"
+     }
+    ]
+   },
+   {
+    "id": "get-tiktok-video-info",
+    "name": "Get tiktok video info",
+    "desc": "Get tiktok video full info. HD Quality, No Watermark. Fast. \nSupport Tiktok.\nSupport Photo & Live_Photo.\nSupport Tiktok Stories.",
+    "method": "GET",
+    "path": "/",
+    "params": [
+     {
+      "k": "hd",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "1"
+     },
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://www.tiktok.com/@tiktok/video/7568510388342443294"
+     }
+    ]
+   },
+   {
+    "id": "get-collection-list-by-user-id",
+    "name": "Get collection list by user id",
+    "desc": "get collection list by user id\nunique_id or user_id is not empty",
+    "method": "GET",
+    "path": "/collection/list",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "unique_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "tyler3497"
+     },
+     {
+      "k": "user_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "6631770475491115014"
+     }
+    ]
+   },
+   {
+    "id": "get-playlist-by-user-id",
+    "name": "Get playlist by user id",
+    "desc": "get playlist by user id\nunique_id or user_id is not empty",
+    "method": "GET",
+    "path": "/mix/list",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "unique_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "@tiktok"
+     },
+     {
+      "k": "user_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "107955"
+     }
+    ]
+   },
+   {
+    "id": "search-challenge",
+    "name": "Search challenge",
+    "desc": "search challenge",
+    "method": "GET",
+    "path": "/challenge/search",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "keywords",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "cosplay"
+     }
+    ]
+   },
+   {
+    "id": "get-music-post-video-list",
+    "name": "Get music post video list",
+    "desc": "get music post video list",
+    "method": "GET",
+    "path": "/music/posts",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "20"
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "music_id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "7002634556977908485"
+     }
+    ]
+   },
+   {
+    "id": "get-top-products",
+    "name": "Get Top Products",
+    "desc": "Get Top Products",
+    "method": "GET",
+    "path": "/ads/top/products",
+    "params": [
+     {
+      "k": "country_code",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "US"
+     },
+     {
+      "k": "ecom_type",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "l3"
+     },
+     {
+      "k": "first_ecom_category_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "605196,602284"
+     },
+     {
+      "k": "keyword",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "last",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "7"
+     },
+     {
+      "k": "limit",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "20"
+     },
+     {
+      "k": "month",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "2025-09"
+     },
+     {
+      "k": "order_by",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "post"
+     },
+     {
+      "k": "order_type",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "desc"
+     },
+     {
+      "k": "page",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "1"
+     },
+     {
+      "k": "period_type",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "last"
+     },
+     {
+      "k": "week",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "2026-03-01"
+     }
+    ]
+   },
+   {
+    "id": "get-trending-creators",
+    "name": "Get Trending Creators",
+    "desc": "Get Trending Creators",
+    "method": "GET",
+    "path": "/ads/trends/creators",
+    "params": [
+     {
+      "k": "audience_count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "audience_country",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "US"
+     },
+     {
+      "k": "creator_country",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "US"
+     },
+     {
+      "k": "limit",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "20"
+     },
+     {
+      "k": "page",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "1"
+     },
+     {
+      "k": "sort_by",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "follower"
+     }
+    ]
+   },
+   {
+    "id": "get-trending-hashtag",
+    "name": "Get Trending Hashtag",
+    "desc": "Get Trending Hashtag",
+    "method": "GET",
+    "path": "/ads/trends/hashtag",
+    "params": [
+     {
+      "k": "country_code",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "US"
+     },
+     {
+      "k": "filter_by",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "industry_id",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "limit",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "20"
+     },
+     {
+      "k": "page",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "1"
+     },
+     {
+      "k": "period",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "7"
+     },
+     {
+      "k": "sort_by",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "popular"
+     }
+    ]
+   },
+   {
+    "id": "get-comment-list-by-video",
+    "name": "Get comment list by video",
+    "desc": "get comment list by video",
+    "method": "GET",
+    "path": "/comment/list",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://www.tiktok.com/@tiktok/video/7093219391759764782"
+     }
+    ]
+   },
+   {
+    "id": "get-user-following-list",
+    "name": "Get user following list",
+    "desc": "get user following list",
+    "method": "GET",
+    "path": "/user/following",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "50"
+     },
+     {
+      "k": "time",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "user_id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "107955"
+     }
+    ]
+   },
+   {
+    "id": "get-challenge-info",
+    "name": "Get challenge info",
+    "desc": "get challenge detail\ninput  challenge_id or challenge_name",
+    "method": "GET",
+    "path": "/challenge/info",
+    "params": [
+     {
+      "k": "challenge_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "33380"
+     },
+     {
+      "k": "challenge_name",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "cosplay"
+     }
+    ]
+   },
+   {
+    "id": "get-ads-detail",
+    "name": "Get Ads Detail",
+    "desc": "Get Ads Detail",
+    "method": "GET",
+    "path": "/ads/top/ads/detail",
+    "params": [
+     {
+      "k": "material_id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "7611853750504914952"
+     }
+    ]
+   },
+   {
+    "id": "get-products-detail",
+    "name": "Get Products Detail",
+    "desc": "Get Products Detail",
+    "method": "GET",
+    "path": "/ads/top/products/detail",
+    "params": [
+     {
+      "k": "country_code",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "US"
+     },
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "601583"
+     },
+     {
+      "k": "last",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "7"
+     },
+     {
+      "k": "month",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "2025-09"
+     },
+     {
+      "k": "period_type",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "last"
+     },
+     {
+      "k": "week",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "2026-03-01"
+     }
+    ]
+   },
+   {
+    "id": "get-user-favorite-videos",
+    "name": "Get user favorite videos",
+    "desc": "get user favorite videos for latest\nunique_id or user_id is not empty",
+    "method": "GET",
+    "path": "/user/favorite",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "unique_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "@siicantikkk15"
+     },
+     {
+      "k": "user_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "6741307595983946754"
+     }
+    ]
+   },
+   {
+    "id": "get-user-info",
+    "name": "Get user info",
+    "desc": "get user info\nunique_id or user_id is not empty",
+    "method": "GET",
+    "path": "/user/info",
+    "params": [
+     {
+      "k": "unique_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "@tiktok"
+     },
+     {
+      "k": "user_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "107955"
+     }
+    ]
+   },
+   {
+    "id": "get-trending-sound",
+    "name": "Get Trending Sound",
+    "desc": "Get Trending Sound",
+    "method": "GET",
+    "path": "/ads/trends/sound",
+    "params": [
+     {
+      "k": "commercial_music",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "false"
+     },
+     {
+      "k": "country_code",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "US"
+     },
+     {
+      "k": "limit",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "20"
+     },
+     {
+      "k": "new_on_board",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "false"
+     },
+     {
+      "k": "page",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "1"
+     },
+     {
+      "k": "period",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "7"
+     },
+     {
+      "k": "rank_type",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "popular"
+     }
+    ]
+   },
+   {
+    "id": "get-user-repost",
+    "name": "Get user repost",
+    "desc": "get user repost",
+    "method": "GET",
+    "path": "/user/reposts",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "unique_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "tiktok"
+     },
+     {
+      "k": "user_id",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "search-user",
+    "name": "Search user",
+    "desc": "get user list by keywords",
+    "method": "GET",
+    "path": "/user/search",
+    "params": [
+     {
+      "k": "count",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "follower_count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "keywords",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "tiktok"
+     },
+     {
+      "k": "other_pref",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "profile_type",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     }
+    ]
+   },
+   {
+    "id": "get-similar-users",
+    "name": "Get similar users",
+    "desc": "### **Notice**! ! !  This endpoint is deprecated! ! !\n\nDiscover other users similar to the target user.",
+    "method": "GET",
+    "path": "/user/discover",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "20"
+     },
+     {
+      "k": "unique_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "ovaksss"
+     },
+     {
+      "k": "user_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "6821796598806348805"
+     }
+    ]
+   },
+   {
+    "id": "get-user-post-videos",
+    "name": "Get user post videos",
+    "desc": "get user post  videos for latest\nget user feed\nunique_id or user_id is not empty",
+    "method": "GET",
+    "path": "/user/posts",
+    "params": [
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "sort_type",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "unique_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "@tiktok"
+     },
+     {
+      "k": "user_id",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "107955"
+     }
+    ]
+   },
+   {
+    "id": "get-products-metrics",
+    "name": "Get Products Metrics",
+    "desc": "Get Products Metrics",
+    "method": "GET",
+    "path": "/ads/top/products/metrics",
+    "params": [
+     {
+      "k": "country_code",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "US"
+     },
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "601583"
+     },
+     {
+      "k": "last",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "7"
+     },
+     {
+      "k": "metrics",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "post,ctr"
+     },
+     {
+      "k": "month",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "2025-09"
+     },
+     {
+      "k": "period_type",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "last"
+     },
+     {
+      "k": "week",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "2026-03-01"
+     }
+    ]
+   },
+   {
+    "id": "get-reply-list-by-comment-id",
+    "name": "Get reply list by comment id",
+    "desc": "get reply list by comment id",
+    "method": "GET",
+    "path": "/comment/reply",
+    "params": [
+     {
+      "k": "comment_id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "7093219663211053829"
+     },
+     {
+      "k": "count",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "cursor",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "video_id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "7093219391759764782"
+     }
+    ]
+   }
+  ]
+ }
+}

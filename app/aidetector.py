@@ -21,11 +21,11 @@ from pydantic import BaseModel, Field
 
 from .cache import TTLCache
 from .http import client
-from .keypool import KeyPool
+from .keypool import KeyPool, load_keys
 
 HOST = os.getenv("AIDETECTOR_HOST", "ai-content-detector-ai-gpt.p.rapidapi.com").strip()
 URL = f"https://{HOST}/api/detectText/"
-POOL = KeyPool.from_env("AIDETECTOR_API_KEY", "AIDETECTOR_KEYS_FILE")
+POOL = KeyPool(load_keys("AIDETECTOR_API_KEY", "AIDETECTOR_KEYS_FILE") or load_keys("RAPIDAPI_KEY", "RAPIDAPI_KEYS_FILE"))
 CACHE_MINUTES = int(os.getenv("AIDETECTOR_CACHE_MINUTES", "60"))
 TIMEOUT = float(os.getenv("AIDETECTOR_TIMEOUT", "40"))
 MAX_CHARS = 20000

@@ -728,9 +728,9 @@ const TOOLS = [
   { g: 'ChatGPT-42', id: 'c42-status', name: 'ChatGPT-42 status', desc: 'Key pool and quota. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/chatgpt42/status') },
 
   /* ---- Resold RapidAPI services (owner only) ---- */
-  { g: 'Owner only', id: 'shazam-url', name: 'Identify a song (link)', desc: 'What song is playing in this clip? Paste a public link to 10-15 seconds of audio. Works with mp3, m4a, wav and ogg.', fields: [T('url', 'Audio link', { ph: 'https://\u2026/clip.mp3' }), { k: 'retries', label: 'Retries when Shazam is unsure', type: 'number', def: 1 }], submit: 'Identify', run: get('/v1/shazam/recognize') },
-  { g: 'Owner only', id: 'shazam-file', name: 'Identify a song (upload)', desc: 'Upload a voice note or a short recording and get the title, artist, album, cover and Apple Music link.', fields: [{ k: 'file', label: 'Audio clip', type: 'file' }, { k: 'retries', label: 'Retries when Shazam is unsure', type: 'number', def: 1 }], submit: 'Identify',
-    run: async v => { const fd = new FormData(); if (v.file) fd.append('file', v.file); fd.append('retries', String(v.retries || 1)); return { kind: 'json', data: await api('/v1/shazam/recognize', { method: 'POST', form: fd }) }; } },
+  { g: 'Owner only', id: 'shazam-url', name: 'Identify a song (audio or video link)', desc: 'What song is playing? Paste a public link to a short audio or video file (mp3, m4a, wav, ogg, mp4, mov, webm). Videos are cut to a short clip first.', fields: [T('url', 'Audio or video link', { ph: 'https://\u2026/clip.mp4' }), { k: 'start', label: 'Listen from (seconds)', type: 'number', def: 0 }, { k: 'retries', label: 'Retries when Shazam is unsure', type: 'number', def: 1 }], submit: 'Identify', run: get('/v1/shazam/recognize') },
+  { g: 'Owner only', id: 'shazam-file', name: 'Identify a song (audio or video upload)', desc: 'Upload a short audio clip or a short video and get the title, artist, album, cover and Apple Music link. Video sound is extracted automatically.', fields: [{ k: 'file', label: 'Audio or video file', type: 'file' }, { k: 'start', label: 'Listen from (seconds)', type: 'number', def: 0 }, { k: 'retries', label: 'Retries when Shazam is unsure', type: 'number', def: 1 }], submit: 'Identify',
+    run: async v => { const fd = new FormData(); if (v.file) fd.append('file', v.file); fd.append('start', String(v.start || 0)); fd.append('retries', String(v.retries || 1)); return { kind: 'json', data: await api('/v1/shazam/recognize', { method: 'POST', form: fd }) }; } },
   { g: 'Owner only', id: 'shazam-status', name: 'Shazam status', desc: 'Key pool and RapidAPI quota for song recognition. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/shazam/status') },
   { g: 'Owner only', id: 'yts-links', name: 'YTStream direct links', desc: 'Audio and video CDN links from YTStream, nothing stored on this server.', fields: [URL_F()], submit: 'Get links', run: get('/v1/ytstream/links') },
   { g: 'Owner only', id: 'mp36-links', name: 'MP3 link (YouTube MP3)', desc: 'A finished MP3 link from YouTube MP3. Trim it with cut + start/end to spend less quota.', fields: [URL_F(),
@@ -1079,7 +1079,38 @@ $('#keyform').addEventListener('submit', e => {
   toast(k ? 'API key saved' : 'API key cleared', k ? 'ok' : '');
   checkKey();
 });
-buildNav(); open(location.hash.slice(1)); checkKey(); refreshUsage();
+/* ---------- RapidAPI catalog (owner-only providers): tools are generated from /ui/rapid_catalog.json ---------- */
+async function loadRapidTools() {
+  try {
+    const r = await fetch('/ui/rapid_catalog.json?v=3.1.0');
+    if (!r.ok) return;
+    const cat = await r.json();
+    for (const [pid, p] of Object.entries(cat)) {
+      GROUP_INFO[p.group] = p.blurb + ' (owner only)';
+      for (const t of p.tools) {
+        const fields = t.params.map(f => {
+          const def = f.default !== undefined ? String(f.default) : (f.required ? f.example : undefined);
+          const label = f.k + (f.required ? ' *' : '');
+          if (f.type === 'boolean') return S(f.k, label, [['', 'Default'], ['true', 'Yes'], ['false', 'No']], { def: def === undefined ? '' : String(def).toLowerCase() });
+          if (f.type === 'number') return { k: f.k, label, type: 'number', def: def !== undefined ? +def : undefined, ph: f.example };
+          if (f.type === 'json') return { k: f.k, label: label + ' (JSON)', type: 'textarea', def, ph: f.example };
+          return T(f.k, label, { def, ph: f.example });
+        });
+        const base = `/v1/rapid/${pid}/${t.id}`;
+        TOOLS.push({ g: p.group, id: `r-${pid}-${t.id}`, name: t.name, desc: (t.desc || t.name).split('\n')[0], fields, submit: 'Run',
+          run: async v => {
+            const clean = Object.fromEntries(Object.entries(v).filter(([, x]) => x !== '' && x != null));
+            const res = t.method === 'POST' ? await api(base, { method: 'POST', json: clean }) : await api(base + '?' + qs(clean));
+            if (res && res.blob) { const img = (res.type || '').startsWith('image/'); return img ? { kind: 'image', data: { blob: res.blob, name: `${t.id}.png` } } : { kind: 'audio', data: { blob: res.blob, name: `${t.id}.mp3` } }; }
+            if (res && typeof res.result === 'string') return { kind: 'text', data: { text: res.result } };
+            return { kind: 'json', data: res };
+          } });
+      }
+    }
+  } catch (e) { /* the console still works without the catalog */ }
+}
+
+loadRapidTools().finally(() => { buildNav(); open(location.hash.slice(1)); checkKey(); refreshUsage(); });
 window.addEventListener('hashchange', () => open(location.hash.slice(1)));
 
 /* ---------- live API status (real /health ping, no made-up numbers) ---------- */

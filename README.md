@@ -35,6 +35,8 @@ All under `/v1` need `X-API-Key`. Full interactive list at `/docs`.
 | Ladybug model | `POST /v1/chat/completions` (OpenAI-compatible, `stream` supported), `GET /v1/models`, `GET /v1/models/{id}`, `POST /v1/ai/ladybug`, `GET /v1/ai/ladybug/info` |
 | Internal (owner only) | `GET /v1/ytstream/links`, `/v1/mp36/links`, `/v1/shazam/recognize`, `/v1/bible/verse|chapter|books|random` and their `status` twins. Not in the console, and a customer key gets `403`: these are the RapidAPI services we resell, used internally by the download chain. |
 | AI detector (owner only) | `POST /v1/aidetect/text` with `{"text": "..."}` returns `ai_percent`, `human_percent`, a `verdict` and the per-sentence list. `GET /v1/aidetect/status`. Wraps `ai-content-detector-ai-gpt.p.rapidapi.com`; set `AIDETECTOR_API_KEY`. |
+| RapidAPI gateway (owner only) | `GET/POST /v1/rapid/<provider>/<tool>` for providers `openai`, `flux`, `gsearch`, `spotifydl`, `spotify`, `social`, `tiktok` (156 tools, listed at `GET /v1/rapid`). Parameters come from the query string (GET) or a JSON body (POST). Set `RAPIDAPI_KEY` once, or one variable per provider. Catalog: `static/rapid_catalog.json`, rebuilt with `scripts/build_rapid_catalog.py`. |
+| Shazam audio or video | `GET /v1/shazam/recognize?url=` and `POST /v1/shazam/recognize` accept audio or video (mp4, mov, webm...). Video sound is cut to a 20 s clip with ffmpeg. Optional `start` (seconds). |
 | Account | `GET /account/usage` — daily quota used / remaining for the calling key (never counted) |
 
 `GET /health` needs no key. Instead of the header you can pass `?apikey=KEY` (handy for bots, but keys in URLs show up in logs).
