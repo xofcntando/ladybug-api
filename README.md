@@ -33,7 +33,7 @@ All under `/v1` need `X-API-Key`. Full interactive list at `/docs`.
 | Cards | `GET/POST /welcome` and `/goodbye` return a 1024x450 "Ladybug Crafting" card. Options: `username`, `avatar` (URL), `group`, `count`, `message`, `background` (URL), `theme` (ladybug, dark, light, sakura, ocean, forest), `format` (png, jpeg, webp), `brand` (true/false), `store`. Example: `/v1/welcome?username=Sam&avatar=URL&group=My%20Group&count=128&apikey=KEY` |
 | AI | `POST /ai/chat`, `/summarize`, `/translate`, `/product-description`, `/classify`, `/seo-meta`, `/customer-reply`, `/rewrite` |
 | Ladybug model | `POST /v1/chat/completions` (OpenAI-compatible, `stream` supported), `GET /v1/models`, `GET /v1/models/{id}`, `POST /v1/ai/ladybug`, `GET /v1/ai/ladybug/info` |
-| Internal (owner only) | `GET /v1/ytstream/links`, `/v1/mp36/links`, `/v1/shazam/recognize` and their `status` twins. Not in the console, and a customer key gets `403`: these are the RapidAPI services we resell, used internally by the download chain. |
+| Internal (owner only) | `GET /v1/ytstream/links`, `/v1/mp36/links`, `/v1/shazam/recognize`, `/v1/bible/verse|chapter|books|random` and their `status` twins. Not in the console, and a customer key gets `403`: these are the RapidAPI services we resell, used internally by the download chain. |
 | Account | `GET /account/usage` — daily quota used / remaining for the calling key (never counted) |
 
 `GET /health` needs no key. Instead of the header you can pass `?apikey=KEY` (handy for bots, but keys in URLs show up in logs).
@@ -132,6 +132,25 @@ No match is not an error: the provider answers `matches: []` with a `retryms` hi
 because the clip opens with silence), so the endpoint waits that long and asks once more before
 returning `matched: false`. Ten to fifteen seconds of audio with the music already playing works
 best.
+
+### NIV Bible
+
+`app/bible.py` wraps `niv-bible.p.rapidapi.com`. The listing has no OpenAPI spec, so the only
+route is the one the provider's MCP tool list exposes: `GET /row?Book=John&Chapter=3&Verse=16`,
+which answers with a column-keyed document (`{"Book": {"24460": "John"}, "Text": {...}}`) that
+`_row()` flattens to `{book, chapter, verse, text}`.
+
+```
+BIBLE_API_KEY=...
+BIBLE_HOST=niv-bible.p.rapidapi.com
+BIBLE_CACHE_MINUTES=1440
+```
+
+`GET /v1/bible/verse?book=jn&chapter=3&verse=16` takes a name, an abbreviation (`jn`, `ps`,
+`1cor`) or a number 1-66. `GET /v1/bible/chapter?book=psalm&chapter=117&from=&to=` builds a
+chapter verse by verse (there is no chapter route upstream), pacing itself under the BASIC
+plan's per-second cap and caching each verse for a day. `GET /v1/bible/books` lists the 66 books
+with chapter counts, and `GET /v1/bible/random` returns a verse for a daily quote.
 
 ### Stock video/images and official YouTube metadata
 `GET /v1/stock/search?q=ocean&kind=video|image`, `/v1/stock/info?id=`, `/v1/stock/download?id=video:12345&quality=medium` use the official Pixabay API (`PIXABAY_API_KEY`, free). Free for commercial use, results cached 24 h as Pixabay requires.
