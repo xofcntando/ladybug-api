@@ -99,5 +99,13 @@ services:
         value: "190"
       - key: KNIGHT_MINUTE_LIMIT
         value: "25"
+      - key: CHATGPT42_API_KEY   # RapidAPI "ChatGPT 4" (chatgpt-42): /v1/chatgpt42/* chat, image, speech, transcribe. Several keys: comma separated
+        sync: false
+      - key: CHATGPT42_MODEL
+        value: gpt-4o
+      - key: MOVIES_API_KEY      # RapidAPI "Streaming Availability": /v1/movies/* (search, where-to-watch, discover, top, changes). Several keys: comma separated
+        sync: false
+      - key: MOVIES_PUBLIC       # 1 = every API key may call /v1/movies/* (default: owner only)
+        value: "0"
       - key: YT_BACKEND          # ytdlp (default) = self-hosted only; 'knight' allows KnightBot as a last resort
         value: "ytdlp"

@@ -32,6 +32,7 @@ from .aidetector import router as aidetect_router
 from .rapid import router as rapid_router
 from .chatgpt42 import router as chatgpt42_router
 from .genius import router as genius_router
+from .movies import router as movies_router
 from .anime import router as anime_router
 from .anime_plus import router as anime_plus_router
 from .business import router as business_router
@@ -144,6 +145,8 @@ app.include_router(aidetect_router, dependencies=internal)  # AI Content Detecto
 app.include_router(rapid_router, dependencies=internal)  # OpenAI, Flux, Google, Spotify x2, social + TikTok downloaders (RapidAPI): owner-only
 app.include_router(chatgpt42_router, dependencies=internal)  # ChatGPT-42 (RapidAPI): internal supply
 app.include_router(genius_router, dependencies=internal)  # Genius lyrics (RapidAPI): internal supply
+# Movies / TV streaming availability (RapidAPI). Owner-only like the other resold services; set MOVIES_PUBLIC=1 to open it to every API key.
+app.include_router(movies_router, dependencies=auth if os.getenv("MOVIES_PUBLIC", "").strip().lower() in ("1", "true", "yes") else internal)
 app.include_router(anime_router, dependencies=auth)
 app.include_router(anime_plus_router, dependencies=auth)  # recommend, characters, relations, studio, staff, discover...
 app.include_router(business_router, dependencies=auth)  # invoices, VAT, pricing, finance and validation tools

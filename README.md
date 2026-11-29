@@ -370,3 +370,23 @@ Gemini walks a model list (`gemini-3.8-flash`, `3.1-flash-lite`, `flash-latest`,
 ## Example
     curl -H "X-API-Key: KEY" -H "Content-Type: application/json" \
       -d '{"text":"Hello","target_language":"Hungarian"}' https://YOUR-SERVICE.onrender.com/v1/ai/translate
+
+## Movies & TV API (`/v1/movies`)
+
+Powered by RapidAPI "Streaming Availability". Set `MOVIES_API_KEY` (Render: Environment tab). Owner-only by default; set `MOVIES_PUBLIC=1` to allow every API key.
+
+| Route | What it does |
+| --- | --- |
+| `GET /v1/movies/where?title=inception&country=us` | Where to watch: services grouped as subscription / rent / buy / free / addon |
+| `GET /v1/movies/search?title=...&country=us&slim=true` | Title search |
+| `GET /v1/movies/show/{tt1375666 \| movie/27205 \| tv/1396}?country=us` | One show (IMDb or TMDB id) |
+| `GET /v1/movies/discover?country=us&genres=comedy&catalogs=netflix&order_by=rating` | Filter the whole catalogue, paged with `cursor` |
+| `GET /v1/movies/top?country=us&service=netflix&show_type=movie` | Top 10 on a service |
+| `GET /v1/movies/changes?country=us&service=netflix&change_type=new` | Newly added / leaving soon |
+| `GET /v1/movies/genres`, `/countries`, `/countries/{cc}` | Reference data |
+
+Results are cached (a day for catalogue data, an hour for top/new lists) because the free RapidAPI plan is about 1000 calls a month.
+
+## ChatGPT-42 (`/v1/chatgpt42`) notes
+
+Set `CHATGPT42_API_KEY`. Unknown model names now return 400 (they used to silently run gpt-4o); a failing route falls back to the next working one (`fallback=false` disables it); several comma-separated keys are rotated; a spent monthly RapidAPI quota is reported as such instead of a generic error.

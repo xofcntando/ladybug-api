@@ -27,6 +27,7 @@ Set `CHATGPT42_API_KEY` (comma / space / newline separated keys are rotated). Op
 `CHATGPT42_HOST`, `CHATGPT42_TIMEOUT` (default 120s).
 """
 import os
+import uuid
 from typing import Any
 
 import httpx
@@ -65,18 +66,30 @@ def enabled() -> bool:
     return POOL.enabled()
 
 
-def _headers() -> dict:
-    keys = POOL.ordered(1)
-    if not keys:
-        raise HTTPException(503, "ChatGPT-42 is not configured (CHATGPT42_API_KEY)")
-    return {"X-RapidAPI-Key": keys[0], "X-RapidAPI-Host": HOST}
+def _headers(key: str | None = None) -> dict:
+    if key is None:
+        keys = POOL.ordered(1)
+        if not keys:
+            raise HTTPException(503, "ChatGPT-42 is not configured (CHATGPT42_API_KEY)")
+        key = keys[0]
+    return {"X-RapidAPI-Key": key, "X-RapidAPI-Host": HOST}
 
 
 def _check(r: httpx.Response, hdrs: dict) -> Any:
     key = hdrs["X-RapidAPI-Key"]
     if r.status_code == 429:
-        POOL.mark_cool(key, 600, "quota reached")
-        raise HTTPException(429, "ChatGPT-42 quota reached for this key")
+        # RapidAPI answers 429 both for a per-second burst and for a spent monthly quota. Park the
+        # key either way, but say which one it was so the owner knows whether to wait or upgrade.
+        msg = ""
+        try:
+            msg = str(r.json().get("message") or "")
+        except (ValueError, AttributeError):
+            pass
+        monthly = "monthly" in msg.lower() or "quota" in msg.lower()
+        POOL.mark_cool(key, 3600 if monthly else 30, "monthly quota spent" if monthly else "rate limited")
+        raise HTTPException(429, "ChatGPT-42 monthly quota is used up: upgrade the RapidAPI plan or add "
+                                 "another key to CHATGPT42_API_KEY" if monthly
+                            else "ChatGPT-42 rate limit hit, retry in a few seconds")
     if r.status_code in (401, 403):
         POOL.mark_cool(key, 3600, f"key rejected ({r.status_code})")
         raise HTTPException(502, "ChatGPT-42 rejected the key (401/403): check CHATGPT42_API_KEY "
@@ -90,21 +103,41 @@ def _check(r: httpx.Response, hdrs: dict) -> Any:
             detail = r.text[:200]
         raise HTTPException(502, f"ChatGPT-42 HTTP {r.status_code}: {detail}")
     try:
-        return r.json()
+        data = r.json()
     except ValueError:
         raise HTTPException(502, f"ChatGPT-42 sent non-JSON: {r.text[:200]}") from None
+    # Several routes report failure with HTTP 200 and {"Error": "..."} / {"status": false}.
+    if isinstance(data, dict):
+        err = data.get("Error") or data.get("error")
+        if isinstance(err, dict):
+            err = err.get("message")
+        if err or data.get("status") is False:
+            raise HTTPException(502, f"ChatGPT-42 error: {str(err or data)[:200]}")
+    return data
 
 
 async def _post(path: str, payload: dict, files: dict | None = None, timeout: float | None = None) -> Any:
-    hdrs = _headers()
-    try:
-        r = await client().post(BASE + path, json=None if files else payload, data=payload if files else None,
-                              files=files, headers=hdrs, timeout=timeout or TIMEOUT)
-    except httpx.TimeoutException:
-        raise HTTPException(504, f"ChatGPT-42 timed out after {int(timeout or TIMEOUT)}s") from None
-    except httpx.HTTPError as exc:
-        raise HTTPException(502, f"ChatGPT-42 unreachable: {exc}") from None
-    return _check(r, hdrs)
+    keys = POOL.ordered(3)
+    if not keys:
+        raise HTTPException(503, "ChatGPT-42 is not configured (CHATGPT42_API_KEY)")
+    last: HTTPException | None = None
+    for key in keys:  # next key when this one is out of quota or rejected
+        hdrs = _headers(key)
+        try:
+            r = await client().post(BASE + path, json=None if files else payload, data=payload if files else None,
+                                    files=files, headers=hdrs, timeout=timeout or TIMEOUT)
+        except httpx.TimeoutException:
+            raise HTTPException(504, f"ChatGPT-42 timed out after {int(timeout or TIMEOUT)}s") from None
+        except httpx.HTTPError as exc:
+            raise HTTPException(502, f"ChatGPT-42 unreachable: {exc}") from None
+        try:
+            return _check(r, hdrs)
+        except HTTPException as exc:
+            if exc.status_code in (429,) or "rejected the key" in str(exc.detail):
+                last = exc
+                continue
+            raise
+    raise last or HTTPException(503, "ChatGPT-42 is not configured (CHATGPT42_API_KEY)")
 
 
 _TEXT_KEYS = ("result", "response", "text", "output", "reply", "answer", "content", "message", "generated_text")
@@ -150,9 +183,18 @@ def text_of(data: Any) -> str:
     return ""
 
 
+def _flatten(content: Any) -> str:
+    """OpenAI allows `content` to be a list of parts; these routes only take a string."""
+    if isinstance(content, list):
+        return "\n".join(p.get("text", "") if isinstance(p, dict) else str(p) for p in content
+                         if not isinstance(p, dict) or p.get("type", "text") == "text").strip()
+    return content if isinstance(content, str) else ("" if content is None else str(content))
+
+
 def _messages(prompt: str | None, messages: list[dict] | None, system: str | None) -> list[dict]:
     if messages:
-        out = [m for m in messages if isinstance(m, dict) and m.get("content")]
+        out = [{**m, "content": _flatten(m.get("content"))} for m in messages if isinstance(m, dict)]
+        out = [m for m in out if m["content"].strip()]
         if system:
             out = [{"role": "system", "content": system}] + out
         if not out:
@@ -166,17 +208,23 @@ def _messages(prompt: str | None, messages: list[dict] | None, system: str | Non
     return out
 
 
-async def ask(prompt: str | None = None, messages: list[dict] | None = None, model: str = DEFAULT_MODEL,
-              system: str | None = None, temperature: float | None = None, max_tokens: int | None = None,
-              web_access: bool = False) -> dict:
-    """One call, any model. Returns `{model, provider_path, text, raw}`."""
-    name = (model or DEFAULT_MODEL).strip().lower()
-    path = MODELS.get(name, MODELS[DEFAULT_MODEL])
-    convo = _messages(prompt, messages, system)
+# when a route is down or empty, try these next (most capable first)
+FALLBACKS = ["gpt-4o", "chatgpt", "gpt-4", "llama-3.3-70b", "mata-g-2.1"]
 
+
+def resolve_model(model: str | None) -> str:
+    name = (model or DEFAULT_MODEL).strip().lower()
+    if name not in MODELS:
+        raise HTTPException(400, f"unknown model '{model}'. Use one of: {', '.join(sorted(MODELS))}")
+    return name
+
+
+async def _ask_one(name: str, convo: list[dict], system: str | None, temperature: float | None,
+                   max_tokens: int | None, web_access: bool) -> dict:
+    path = MODELS[name]
     payload: dict[str, Any] = {"messages": convo}
     if path == "/chat":
-        payload["model"] = model
+        payload["model"] = name
     if path in TUNED:
         if system:
             payload["system_prompt"] = system
@@ -186,12 +234,40 @@ async def ask(prompt: str | None = None, messages: list[dict] | None = None, mod
             payload["max_tokens"] = max_tokens
         if web_access:
             payload["web_access"] = True
-
     data = await _post(path, payload)
     text = text_of(data)
     if not text:
         raise HTTPException(502, f"ChatGPT-42 returned no text: {str(data)[:200]}")
-    return {"model": model, "provider_path": path, "text": text, "raw": data}
+    served = data.get("model") if isinstance(data, dict) else None
+    return {"model": name, "provider_path": path, "text": text,
+            **({"served_by": served} if served else {}), "raw": data}
+
+
+async def ask(prompt: str | None = None, messages: list[dict] | None = None, model: str = DEFAULT_MODEL,
+              system: str | None = None, temperature: float | None = None, max_tokens: int | None = None,
+              web_access: bool = False, fallback: bool = True) -> dict:
+    """One call, any model. Returns `{model, provider_path, text, raw}`.
+
+    If the chosen route errors out (5xx, empty answer, timeout) and `fallback` is on, the next
+    working route answers instead and the result says so in `fallback_from`. Quota and bad-key
+    errors are not retried across routes because every route shares the same subscription.
+    """
+    name = resolve_model(model)
+    convo = _messages(prompt, messages, system)
+    order = [name] + ([m for m in FALLBACKS if m != name and MODELS[m] != MODELS[name]] if fallback else [])
+    first_error: HTTPException | None = None
+    for candidate in order:
+        try:
+            out = await _ask_one(candidate, convo, system, temperature, max_tokens, web_access)
+        except HTTPException as exc:
+            if exc.status_code in (400, 429, 503) or "rejected the key" in str(exc.detail):
+                raise
+            first_error = first_error or exc
+            continue
+        if candidate != name:
+            out["fallback_from"] = name
+        return out
+    raise first_error or HTTPException(502, "ChatGPT-42 returned no answer")
 
 
 def _image_out(data: Any) -> dict:
@@ -235,9 +311,10 @@ async def models() -> dict:
 @router.post("/chat")
 async def chat(prompt: str | None = Form(None), model: str = Form(DEFAULT_MODEL),
                system: str | None = Form(None), temperature: float | None = Form(None),
-               max_tokens: int | None = Form(None), web_access: bool = Form(False)) -> dict:
+               max_tokens: int | None = Form(None), web_access: bool = Form(False),
+               fallback: bool = Form(True)) -> dict:
     return await ask(prompt=prompt, model=model, system=system, temperature=temperature,
-                     max_tokens=max_tokens, web_access=web_access)
+                     max_tokens=max_tokens, web_access=web_access, fallback=fallback)
 
 
 @router.post("/completions")
@@ -245,8 +322,9 @@ async def completions(body: dict) -> dict:
     """OpenAI-shaped body in, OpenAI-shaped body out (so it can sit behind any SDK)."""
     out = await ask(prompt=body.get("prompt"), messages=body.get("messages"), model=body.get("model", DEFAULT_MODEL),
                     system=body.get("system") or body.get("system_prompt"), temperature=body.get("temperature"),
-                    max_tokens=body.get("max_tokens"), web_access=bool(body.get("web_access")))
-    return {"id": f"chatcmpl-lb-{abs(hash(out['text'])) % 10**12}", "object": "chat.completion",
+                    max_tokens=body.get("max_tokens"), web_access=bool(body.get("web_access")),
+                    fallback=body.get("fallback", True) is not False)
+    return {"id": f"chatcmpl-lb-{uuid.uuid4().hex[:16]}", "object": "chat.completion",
             "model": out["model"], "choices": [{"index": 0, "finish_reason": "stop",
                                                 "message": {"role": "assistant", "content": out["text"]}}]}
 
