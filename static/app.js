@@ -73,6 +73,8 @@ const R = {
   text: d => el('div', { class: 'card' }, copyBar(`${d.provider || ''} ${d.model || ''}`.trim(), d.text), el('div', { class: 'text' }, d.text),
     d.seo ? el('pre', { class: 'json', style: 'margin-top:14px' }, JSON.stringify(d.seo, null, 2)) : ''),
   image: ({ blob, name }) => { const u = URL.createObjectURL(blob); return el('div', { class: 'card pic' }, el('div', { class: 'bar' }, el('span', {}, `${bytes(blob.size)}`), el('button', { class: 'sm', onclick: () => saveBlob(blob, name) }, 'Save image')), el('img', { src: u, alt: 'Result' })); },
+  c42image: d => { const src = d.url || (d.base64 ? (d.base64.startsWith('data:') ? d.base64 : 'data:image/png;base64,' + d.base64) : ''); return el('div', { class: 'card pic' }, el('div', { class: 'bar' }, el('span', {}, `${d.width || ''}x${d.height || ''}`), src.startsWith('http') ? el('a', { class: 'sm', href: src, target: '_blank', rel: 'noopener' }, 'Open image') : ''), el('img', { src, alt: 'Result' })); },
+  c42audio: d => { const src = d.is_url ? d.audio : (d.audio.startsWith('data:') ? d.audio : 'data:audio/mpeg;base64,' + d.audio); return el('div', { class: 'card' }, el('audio', { src, controls: '', style: 'width:100%' })); },
   ascii: d => el('div', { class: 'card' }, copyBar('ASCII', d.ascii), el('pre', { class: 'json', style: 'line-height:1;font-size:8px' }, d.ascii)),
   audio: ({ blob, name }) => { const u = URL.createObjectURL(blob); return el('div', { class: 'card' }, el('audio', { src: u, controls: '', style: 'width:100%' }), el('div', { class: 'actions', style: 'margin-top:12px' }, el('button', { class: 'go', onclick: () => saveBlob(blob, name) }, 'Save MP3'))); },
   colors: d => el('div', { class: 'card' }, el('div', { class: 'swatches' }, d.colors.map(c => el('div', { class: 'sw' }, el('div', { style: `background:${c.hex}` }), el('div', {}, c.hex, el('br'), c.percent + '%'))))),
@@ -689,6 +691,51 @@ const TOOLS = [
   { g: 'YouTube Scraper API', id: 'ysa-shorts', name: 'Shorts', desc: 'Metadata for one YouTube Short.', fields: [T('id', 'Short link or id', { ph: 'YA_kX8hu1gg' })], submit: 'Get Short', run: get('/v1/ysa/shorts') },
   { g: 'YouTube Scraper API', id: 'ysa-email', name: 'Channel contacts', desc: 'Public business emails and links from a channel description.', fields: [T('channel', 'Handle, id or link', { ph: '@MrBeast' })], submit: 'Find contacts', run: get('/v1/ysa/email') },
   { g: 'YouTube Scraper API', id: 'ysa-status', name: 'Key status', desc: 'Whether the YouTube Scraper API key is loaded and usable. Costs no credits.', fields: [], submit: 'Check key', run: get('/v1/ysa/status') },
+
+  /* ---- Bible (NIV) ---- */
+  { g: 'Bible', id: 'bible-verse', name: 'Bible verse (NIV)', desc: 'One verse. Book can be a name, an abbreviation or a number from 1 to 66.', fields: [T('book', 'Book', { def: 'John', ph: 'John, Gen, 43' }), { k: 'chapter', label: 'Chapter', type: 'number', def: 3 }, { k: 'verse', label: 'Verse', type: 'number', def: 16 }], submit: 'Get verse', run: get('/v1/bible/verse') },
+  { g: 'Bible', id: 'bible-chapter', name: 'Bible chapter (NIV)', desc: 'A whole chapter, or a range of verses inside it.', fields: [T('book', 'Book', { def: 'Psalms' }), { k: 'chapter', label: 'Chapter', type: 'number', def: 23 }, { k: 'from', label: 'From verse', type: 'number', def: 1 }, { k: 'to', label: 'To verse (blank = end)', type: 'number' }], submit: 'Get chapter', run: get('/v1/bible/chapter') },
+  { g: 'Bible', id: 'bible-random', name: 'Random verse', desc: 'A random NIV verse.', fields: [], submit: 'Surprise me', run: get('/v1/bible/random') },
+  { g: 'Bible', id: 'bible-books', name: 'Books of the Bible', desc: 'All 66 books with their numbers and abbreviations.', fields: [], submit: 'List books', run: get('/v1/bible/books') },
+  { g: 'Bible', id: 'bible-status', name: 'Bible status', desc: 'Key pool and quota for the Bible service. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/bible/status') },
+
+  /* ---- Genius lyrics (owner only) ---- */
+  { g: 'Genius', id: 'gn-lyrics', name: 'Lyrics by song name (owner only)', desc: 'Type a song and artist, or paste a Genius song id, and get the lyrics.', fields: [T('q', 'Song and artist', { def: 'Blinding Lights The Weeknd' }), T('id', 'Or Genius song id (optional)', { ph: '4558255' })], submit: 'Get lyrics',
+    run: async v => { const d = await api('/v1/genius/lyrics?' + qs({ q: v.id ? '' : v.q, id: v.id, text_format: 'plain' })); return { kind: 'lyrics', data: { ...d, lyrics: d.plain } }; } },
+  { g: 'Genius', id: 'gn-search', name: 'Search songs (owner only)', desc: 'Songs, artists and albums on Genius, with their ids.', fields: [T('q', 'Search', { def: 'Adele' }), { k: 'per_page', label: 'How many', type: 'number', def: 5 }, S('songs_only', 'Songs only', [['true', 'Yes'], ['false', 'No, include everything']])], submit: 'Search', run: get('/v1/genius/search') },
+  { g: 'Genius', id: 'gn-song', name: 'Song details (owner only)', desc: 'Title, artist, album and release date for a Genius song id.', fields: [T('id', 'Song id', { ph: '4558255' })], submit: 'Get song', run: get('/v1/genius/song') },
+  { g: 'Genius', id: 'gn-rec', name: 'Similar songs (owner only)', desc: 'Songs Genius recommends after this one.', fields: [T('id', 'Song id', { ph: '4558255' }), { k: 'per_page', label: 'How many', type: 'number', def: 5 }], submit: 'Recommend', run: get('/v1/genius/recommendations') },
+  { g: 'Genius', id: 'gn-artist', name: 'Artist (owner only)', desc: 'Artist profile and their songs.', fields: [T('id', 'Artist id', { ph: '1177' }), S('songs', 'Include songs', [['true', 'Yes'], ['false', 'No']]), { k: 'per_page', label: 'Songs per page', type: 'number', def: 10 }], submit: 'Get artist', run: get('/v1/genius/artist') },
+  { g: 'Genius', id: 'gn-album', name: 'Album (owner only)', desc: 'Album details for a Genius album id.', fields: [T('id', 'Album id', { ph: '1234' })], submit: 'Get album', run: get('/v1/genius/album') },
+  { g: 'Genius', id: 'gn-chart', name: 'Genius chart (owner only)', desc: 'Top songs by day, week, month or all time.', fields: [S('time_period', 'Period', [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all_time', 'All time']]), T('chart_genre', 'Genre', { def: 'all' }), { k: 'per_page', label: 'How many', type: 'number', def: 20 }], submit: 'Show chart', run: get('/v1/genius/chart') },
+  { g: 'Genius', id: 'gn-status', name: 'Genius status', desc: 'Key pool and quota for Genius. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/genius/status') },
+
+  /* ---- ChatGPT-42 (owner only) ---- */
+  { g: 'ChatGPT-42', id: 'c42-chat', name: 'Chat (owner only)', desc: 'gpt-4o, gpt-5, gpt-4, deepseek-r1, llama-3.3-70b and more through one subscription.', fields: [{ k: 'prompt', label: 'Message', type: 'textarea', ph: 'Ask anything' }, T('model', 'Model', { def: 'gpt-4o' }), T('system', 'System prompt (optional)'), S('web_access', 'Web access', [['false', 'Off'], ['true', 'On']])], submit: 'Send',
+    run: async v => { const fd = new FormData(); fd.append('prompt', v.prompt || ''); fd.append('model', v.model || 'gpt-4o'); if (v.system) fd.append('system', v.system); fd.append('web_access', v.web_access || 'false'); return { kind: 'text', data: await api('/v1/chatgpt42/chat', { method: 'POST', form: fd }) }; } },
+  { g: 'ChatGPT-42', id: 'c42-models', name: 'Models (owner only)', desc: 'Model names you can pass to Chat.', fields: [], submit: 'List models', run: get('/v1/chatgpt42/models') },
+  { g: 'ChatGPT-42', id: 'c42-image', name: 'Image (owner only)', desc: 'Generate an image from a prompt.', fields: [{ k: 'prompt', label: 'Prompt', type: 'textarea', ph: 'A ladybug on a leaf, macro photo' }, { k: 'width', label: 'Width', type: 'number', def: 1024 }, { k: 'height', label: 'Height', type: 'number', def: 1024 }], submit: 'Generate',
+    run: async v => { const fd = new FormData(); fd.append('prompt', v.prompt || ''); fd.append('width', String(v.width || 1024)); fd.append('height', String(v.height || 1024)); const d = await api('/v1/chatgpt42/image', { method: 'POST', form: fd }); return { kind: 'c42image', data: d }; } },
+  { g: 'ChatGPT-42', id: 'c42-speech', name: 'Text to speech (owner only)', desc: 'Turn text into spoken audio.', fields: [{ k: 'text', label: 'Text', type: 'textarea' }, T('voice', 'Voice', { def: 'en-US-AriaNeural' }), { k: 'speed', label: 'Speed', type: 'number', def: 1 }], submit: 'Speak',
+    run: async v => { const fd = new FormData(); fd.append('text', v.text || ''); fd.append('voice', v.voice || 'en-US-AriaNeural'); fd.append('speed', String(v.speed || 1)); const d = await api('/v1/chatgpt42/speech', { method: 'POST', form: fd }); return { kind: 'c42audio', data: d }; } },
+  { g: 'ChatGPT-42', id: 'c42-transcribe', name: 'Transcribe audio (owner only)', desc: 'Upload a voice note or recording and get the text.', fields: [{ k: 'file', label: 'Audio file', type: 'file' }], submit: 'Transcribe',
+    run: async v => { const fd = new FormData(); if (v.file) fd.append('file', v.file); return { kind: 'text', data: await api('/v1/chatgpt42/transcribe', { method: 'POST', form: fd }) }; } },
+  { g: 'ChatGPT-42', id: 'c42-humanize', name: 'Humanize text (owner only)', desc: 'Rewrite AI-sounding text so it reads like a person wrote it.', fields: [{ k: 'text', label: 'Text', type: 'textarea' }], submit: 'Humanize',
+    run: async v => { const fd = new FormData(); fd.append('text', v.text || ''); return { kind: 'text', data: await api('/v1/chatgpt42/humanize', { method: 'POST', form: fd }) }; } },
+  { g: 'ChatGPT-42', id: 'c42-status', name: 'ChatGPT-42 status', desc: 'Key pool and quota. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/chatgpt42/status') },
+
+  /* ---- Resold RapidAPI services (owner only) ---- */
+  { g: 'Owner only', id: 'shazam-url', name: 'Identify a song (link)', desc: 'What song is playing in this clip? Paste a public link to 10-15 seconds of audio. Works with mp3, m4a, wav and ogg.', fields: [T('url', 'Audio link', { ph: 'https://\u2026/clip.mp3' }), { k: 'retries', label: 'Retries when Shazam is unsure', type: 'number', def: 1 }], submit: 'Identify', run: get('/v1/shazam/recognize') },
+  { g: 'Owner only', id: 'shazam-file', name: 'Identify a song (upload)', desc: 'Upload a voice note or a short recording and get the title, artist, album, cover and Apple Music link.', fields: [{ k: 'file', label: 'Audio clip', type: 'file' }, { k: 'retries', label: 'Retries when Shazam is unsure', type: 'number', def: 1 }], submit: 'Identify',
+    run: async v => { const fd = new FormData(); if (v.file) fd.append('file', v.file); fd.append('retries', String(v.retries || 1)); return { kind: 'json', data: await api('/v1/shazam/recognize', { method: 'POST', form: fd }) }; } },
+  { g: 'Owner only', id: 'shazam-status', name: 'Shazam status', desc: 'Key pool and RapidAPI quota for song recognition. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/shazam/status') },
+  { g: 'Owner only', id: 'yts-links', name: 'YTStream direct links', desc: 'Audio and video CDN links from YTStream, nothing stored on this server.', fields: [URL_F()], submit: 'Get links', run: get('/v1/ytstream/links') },
+  { g: 'Owner only', id: 'mp36-links', name: 'MP3 link (YouTube MP3)', desc: 'A finished MP3 link from YouTube MP3. Trim it with cut + start/end to spend less quota.', fields: [URL_F(),
+      S('cut', 'Trim the MP3', [['false', 'No, whole song'], ['true', 'Yes, cut a section']]),
+      T('start', 'Cut from (HH:MM:SS)', { ph: '00:00:30', show: v => v.cut === 'true' }), T('end', 'Cut to (HH:MM:SS)', { ph: '00:00:45', show: v => v.cut === 'true' })],
+    submit: 'Get MP3 link', run: get('/v1/mp36/links') },
+  { g: 'Owner only', id: 'mp36-status', name: 'YouTube MP3 status', desc: 'Key pool and RapidAPI quota for the YouTube MP3 service. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/mp36/status') },
+  { g: 'Owner only', id: 'yts-status', name: 'YTStream status', desc: 'Key pool and quota for YTStream. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/ytstream/status') },
 ];
 
 /* keep each group together in the sidebar, in order of first appearance */
@@ -753,6 +800,8 @@ const GROUP_INFO = {
   'Free media': 'NASA, Wikimedia Commons, Internet Archive, Pexels and Pixabay — keyless and licensed',
   YouTube: 'Search, inspect and download — self-hosted, no VDA key needed',
   'YouTube Scraper API': 'Search, videos, transcripts, channels, playlists and comments as JSON',
+  Bible: 'NIV verses, chapters and random verse', Genius: 'Lyrics, songs, artists, albums and charts (owner only)', 'ChatGPT-42': 'Chat, images, speech, transcription and humanize (owner only)',
+  'Owner only': 'Shazam song recognition, YTStream and YouTube MP3 (owner key required)',
   'Music info': 'Deezer + iTunes metadata, covers and 30-second previews',
 };
 const FEATURED = new Set(['Media', 'YouTube', 'YouTube Scraper API', 'Free media', 'AI', 'Music info', 'Business', 'Anime']);
