@@ -410,3 +410,7 @@ Already built; only needs `SHAZAM_API_KEY` set on Render (now listed in `render.
 ## Download All in One (`/v1/rapid/igdl/*`)
 
 Gateway provider (owner-only), key `IGDL_API_KEY` (falls back to `RAPIDAPI_KEY`). Tools: `instagram-info` and `instagram-fetch` (post/reel/story download link), `instagram-user`, `youtube-info`, `youtube-search`, `youtube-download` (POST `url` + `format`, e.g. `mp3`). List them with `GET /v1/rapid`.
+
+## Complete Study Bible (`/v1/studybible`)
+
+Set `STUDYBIBLE_API_KEY`. Owner-only. `GET /passage?book=John&chapter=3&verse_start=16&verse_end=17`, `/search?q=...&exact=true`, `/strongs?numbers=G4931`, `/strongs/{G4931}/verses`, `/place/{id}`, `/daily`, `/books`. The provider ignores the translation segment and always answers with the KJV, so results say `translation: "KJV"`. The free plan is only 50 calls, so everything is cached for a week.

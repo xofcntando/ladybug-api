@@ -115,5 +115,7 @@ services:
         sync: false
       - key: IGDL_API_KEY        # RapidAPI "Download All in One": /v1/rapid/igdl/* Instagram post/reel/story links + YouTube info, search, download. Falls back to RAPIDAPI_KEY
         sync: false
+      - key: STUDYBIBLE_API_KEY  # RapidAPI "Complete Study Bible": /v1/studybible/* KJV passages, search, Strong's, places, daily passage. Several keys: comma separated
+        sync: false
       - key: YT_BACKEND          # ytdlp (default) = self-hosted only; 'knight' allows KnightBot as a last resort
         value: "ytdlp"

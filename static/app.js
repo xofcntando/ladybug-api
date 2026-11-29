@@ -703,6 +703,18 @@ const TOOLS = [
   { g: 'Bible', id: 'bible-status', name: 'Bible status', desc: 'Key pool and quota for the Bible service. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/bible/status') },
 
   /* ---- Genius lyrics (owner only) ---- */
+  /* ---- Study Bible (owner only) ---- */
+  { g: 'Study Bible', id: 'sb-passage', name: 'Passage (KJV, owner only)', desc: 'A chapter or a verse range. Book can be a name or an abbreviation. The provider only returns the KJV text.', fields: [T('book', 'Book', { def: 'John', ph: 'John, 1 Cor, Ps' }), { k: 'chapter', label: 'Chapter', type: 'number', def: 3 }, { k: 'verse_start', label: 'From verse (blank = whole chapter)', type: 'number', def: 16 }, { k: 'verse_end', label: 'To verse', type: 'number', def: 17 }], submit: 'Get passage', run: get('/v1/studybible/passage') },
+  { g: 'Study Bible', id: 'sb-search', name: 'Search the Bible (owner only)', desc: 'Find verses by words, or by the exact phrase.', fields: [T('q', 'Words or phrase', { def: 'Melchizedek priest' }), S('exact', 'Match', [['false', 'Any of the words'], ['true', 'Exact phrase']])], submit: 'Search', run: get('/v1/studybible/search') },
+  { g: 'Study Bible', id: 'sb-strongs', name: "Strong's lexicon (owner only)", desc: "Original word, Strong's, Mounce and Thayer definitions. Use G for Greek and H for Hebrew.", fields: [T('numbers', "Strong's numbers", { def: 'G4931', ph: 'G4931, H430' })], submit: 'Look up', run: get('/v1/studybible/strongs') },
+  { g: 'Study Bible', id: 'sb-strongs-verses', name: "Verses with a Strong's number (owner only)", desc: 'Every verse that uses one original word.', fields: [T('number', "Strong's number", { def: 'G4931' }), S('include_lxx', 'Include Septuagint', [['true', 'Yes'], ['false', 'No']])], submit: 'Find verses',
+    run: async v => ({ kind: 'json', data: await api('/v1/studybible/strongs/' + encodeURIComponent(String(v.number || '').trim()) + '/verses?' + qs({ include_lxx: v.include_lxx })) }) },
+  { g: 'Study Bible', id: 'sb-place', name: 'Bible place (owner only)', desc: 'Encyclopedia article for a place id, or the verses that mention it.', fields: [{ k: 'place_id', label: 'Place id', type: 'number', def: 2 }, S('verses', 'Show', [['false', 'Article'], ['true', 'Verses that mention it']])], submit: 'Get place',
+    run: async v => ({ kind: 'json', data: await api('/v1/studybible/place/' + encodeURIComponent(v.place_id || 1) + '?' + qs({ verses: v.verses })) }) },
+  { g: 'Study Bible', id: 'sb-daily', name: 'Daily passage (owner only)', desc: 'Today’s passage.', fields: [], submit: 'Show', run: get('/v1/studybible/daily') },
+  { g: 'Study Bible', id: 'sb-books', name: 'Books (owner only)', desc: 'All 66 books with abbreviations and chapter counts.', fields: [], submit: 'List books', run: get('/v1/studybible/books') },
+  { g: 'Study Bible', id: 'sb-status', name: 'Study Bible status', desc: 'Key pool and quota. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/studybible/status') },
+
   { g: 'Genius', id: 'gn-lyrics', name: 'Lyrics by song name (owner only)', desc: 'Type a song and artist, or paste a Genius song id, and get the lyrics.', fields: [T('q', 'Song and artist', { def: 'Blinding Lights The Weeknd' }), T('id', 'Or Genius song id (optional)', { ph: '4558255' })], submit: 'Get lyrics',
     run: async v => { const d = await api('/v1/genius/lyrics?' + qs({ q: v.id ? '' : v.q, id: v.id, text_format: 'plain' })); return { kind: 'lyrics', data: { ...d, lyrics: d.plain } }; } },
   { g: 'Genius', id: 'gn-search', name: 'Search songs (owner only)', desc: 'Songs, artists and albums on Genius, with their ids.', fields: [T('q', 'Search', { def: 'Adele' }), { k: 'per_page', label: 'How many', type: 'number', def: 5 }, S('songs_only', 'Songs only', [['true', 'Yes'], ['false', 'No, include everything']])], submit: 'Search', run: get('/v1/genius/search') },
@@ -840,6 +852,7 @@ const GROUP_INFO = {
   YouTube: 'Search, inspect and download — self-hosted, no VDA key needed',
   'YouTube Scraper API': 'Search, videos, transcripts, channels, playlists and comments as JSON',
   Bible: 'NIV verses, chapters and random verse', Genius: 'Lyrics, songs, artists, albums and charts (owner only)', 'ChatGPT-42': 'Chat, images, speech, transcription and humanize (owner only)',
+  'Study Bible': 'KJV passages, search, Strong’s lexicon, places and the daily passage (owner only)',
   Movies: 'Where to watch, search, discover, top 10 and new arrivals on every streaming service (owner only)', IMDb: 'Search, ratings, cast, reviews, charts and news from IMDb (owner only)', DeepSeek: 'DeepSeek V3 chat (owner only)',
   'Owner only': 'Shazam song recognition, YTStream and YouTube MP3 (owner key required)',
   'AI detector': 'How much of a text reads as ChatGPT, GPT-4 or Gemini (owner only)',
