@@ -4385,5 +4385,123 @@
     ]
    }
   ]
+ },
+ "igdl": {
+  "host": "instagram-downloader-download-instagram-videos-stories1.p.rapidapi.com",
+  "group": "Download All in One",
+  "env": "IGDL_API_KEY",
+  "blurb": "Instagram posts, reels and stories, plus YouTube info, search and MP3/MP4 download links",
+  "tools": [
+   {
+    "id": "instagram-info",
+    "name": "Instagram post / reel download",
+    "desc": "Download link, type and caption for an Instagram post or reel",
+    "method": "GET",
+    "path": "/get-info-rapidapi",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://www.instagram.com/reel/C1U6tQLu1vv/"
+     }
+    ]
+   },
+   {
+    "id": "instagram-fetch",
+    "name": "Instagram fetch",
+    "desc": "Second Instagram route: download link for a post, reel or story",
+    "method": "GET",
+    "path": "/fetch",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://www.instagram.com/p/DRsmm9UjKfH/"
+     }
+    ]
+   },
+   {
+    "id": "instagram-user",
+    "name": "Instagram profile info",
+    "desc": "Profile details for an Instagram account URL (the provider sometimes answers 503, retry)",
+    "method": "GET",
+    "path": "/",
+    "params": [
+     {
+      "k": "Userinfo",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://www.instagram.com/sport_keekers"
+     }
+    ]
+   },
+   {
+    "id": "youtube-info",
+    "name": "YouTube info",
+    "desc": "Title, author, duration, thumbnails and available formats",
+    "method": "GET",
+    "path": "/youtube/info",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "https://www.youtube.com/watch?v=HanBb8FonWs"
+     }
+    ]
+   },
+   {
+    "id": "youtube-search",
+    "name": "YouTube search",
+    "desc": "Search YouTube videos",
+    "method": "GET",
+    "path": "/youtube/search",
+    "params": [
+     {
+      "k": "query",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "the weeknd"
+     },
+     {
+      "k": "page",
+      "type": "number",
+      "in": "query",
+      "required": false,
+      "default": "1"
+     }
+    ]
+   },
+   {
+    "id": "youtube-download",
+    "name": "YouTube download",
+    "desc": "Download link for a YouTube video (mp3, or a video height such as 360p)",
+    "method": "POST",
+    "path": "/youtube/download",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "body",
+      "required": true,
+      "example": "https://www.youtube.com/watch?v=HanBb8FonWs"
+     },
+     {
+      "k": "format",
+      "type": "text",
+      "in": "body",
+      "required": true,
+      "example": "mp3"
+     }
+    ]
+   }
+  ]
  }
 }

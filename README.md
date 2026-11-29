@@ -406,3 +406,7 @@ Already built; only needs `SHAZAM_API_KEY` set on Render (now listed in `render.
 ## Social downloader `lang`
 
 `lang` accepts a code or a language name ("English", "en-US", "Persian"); it is normalised to the two-letter code the provider requires.
+
+## Download All in One (`/v1/rapid/igdl/*`)
+
+Gateway provider (owner-only), key `IGDL_API_KEY` (falls back to `RAPIDAPI_KEY`). Tools: `instagram-info` and `instagram-fetch` (post/reel/story download link), `instagram-user`, `youtube-info`, `youtube-search`, `youtube-download` (POST `url` + `format`, e.g. `mp3`). List them with `GET /v1/rapid`.
