@@ -1,7 +1,7 @@
 """Generic RapidAPI gateway driven by static/rapid_catalog.json.
 
 One route serves every provider in the catalog (OpenAI, Flux, Google Search, two Spotify APIs,
-the social video downloader and TikTok):
+the social video downloader, TikTok, Real-Time Web Search, Simple GPT, Swift AI, Copilot and OpenAI Text to Speech):
 
     GET|POST /v1/rapid/<provider>/<tool>      e.g. /v1/rapid/spotify/search?term=Jazz
     GET      /v1/rapid/<provider>/status      key pool + last quota headers, never a key
@@ -11,7 +11,8 @@ GET reads parameters from the query string, POST from a JSON body. The upstream 
 the catalog and never from the caller, so this cannot be pointed at another host. Owner-only.
 
 Keys: each provider reads its own env var (OPENAI21_API_KEY, FLUX_API_KEY, GSEARCH_API_KEY,
-SPOTIFYDL_API_KEY, SPOTIFY_API_KEY, SOCIALDL_API_KEY, TIKTOK_API_KEY). When that is empty it
+SPOTIFYDL_API_KEY, SPOTIFY_API_KEY, SOCIALDL_API_KEY, TIKTOK_API_KEY, WEBSEARCH_API_KEY, SIMPLEGPT_API_KEY, SWIFTAI_API_KEY,
+COPILOT_API_KEY, OPENAITTS_API_KEY). When that is empty it
 falls back to `RAPIDAPI_KEY`, so one RapidAPI key can power all of them. Rebuild the catalog with
 scripts/build_rapid_catalog.py.
 """
@@ -127,6 +128,8 @@ def build_request(tool: dict, query: dict, body: dict) -> tuple[dict, dict | Non
             if p.get("required"):
                 missing.append(p["k"])
             continue
+        if p["in"] == "header":
+            continue  # sent as a request header by header_params()
         if tool["method"] == "POST" and p["in"] == "body":
             b[p["k"]] = val
         else:
@@ -134,6 +137,21 @@ def build_request(tool: dict, query: dict, body: dict) -> tuple[dict, dict | Non
     if missing:
         raise HTTPException(400, "Missing required parameter(s): " + ", ".join(missing))
     return q, (b if tool["method"] == "POST" else None)
+
+
+def header_params(tool: dict, query: dict, body: dict) -> dict[str, str]:
+    """Catalog params with "in": "header" travel as upstream request headers under their "header" name."""
+    out: dict[str, str] = {}
+    for p in tool["params"]:
+        if p["in"] != "header":
+            continue
+        val = _coerce(p, body.get(p["k"], query.get(p["k"])))
+        if val is None:
+            if p.get("required"):
+                raise HTTPException(400, f"Missing required parameter(s): {p['k']}")
+            continue
+        out[p.get("header") or p["k"]] = str(val)
+    return out
 
 
 def _headers(provider: str, p: dict, json_body: bool) -> dict:
@@ -160,11 +178,12 @@ async def call(provider: str, tool: str, query: dict, body: dict) -> Response:
     q, jbody = build_request(t, query, body)
     ck = None
     if t["method"] == "GET":
-        ck = f"{provider}|{tool}|{json.dumps(q, sort_keys=True, default=str)}"
+        ck = f"{provider}|{tool}|{json.dumps([q, header_params(t, query, body)], sort_keys=True, default=str)}"
         hit = _cache.get(ck)
         if hit is not None:
             return JSONResponse(hit, headers={"X-Cache": "hit"})
     hdrs = _headers(provider, p, jbody is not None)
+    hdrs.update(header_params(t, query, body))
     url = f"https://{p['host']}{t['path']}"
     try:
         r = await client().request(t["method"], url, params=q or None, json=jbody, headers=hdrs, timeout=TIMEOUT)
