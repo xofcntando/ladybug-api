@@ -854,6 +854,34 @@ function buildNav() {
   nav._render = renderList;
 }
 
+
+/* thin line icons for the group tiles on the home page (24px grid, 1.5 stroke) */
+const ICON_PATHS = {
+  Media: '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>',
+  YouTube: '<rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>',
+  'YouTube Scraper API': '<rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="M8 12h8M13 9l3 3-3 3"/>',
+  'Free media': '<path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/>',
+  Images: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3L16 12l4 4"/>',
+  AI: '<path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7L4.5 10.9 10.1 9z"/><path d="M19 3.5v3M17.5 5h3"/>',
+  'Ladybug AI': '<path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7L4.5 10.9 10.1 9z"/>',
+  Anime: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 10.5h.01M15.5 10.5h.01M8.8 14.5c1.9 2 4.5 2 6.4 0"/>',
+  Business: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5v-2a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2M3.5 12.5h17"/>',
+  Scrape: '<path d="M8 8 4 12l4 4M16 8l4 4-4 4M13.5 6l-3 12"/>',
+  SEO: '<path d="M3.5 17.5 9 12l3.5 3.5L20.5 7M15 7h5.5v5.5"/>',
+  Files: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/>',
+  Music: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  'Music info': '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  Utilities: '<path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5L15.5 12 12 8.5z"/>',
+  'Dev tools': '<path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4"/>',
+  'Web check': '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.3 3.7 5.1 3.7 8.5s-1.2 6.2-3.7 8.5c-2.5-2.3-3.7-5.1-3.7-8.5S9.5 5.8 12 3.5z"/>',
+  Jobs: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5v-2h6v2"/>',
+  Info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01"/>',
+  More: '<circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/>',
+  Cards: '<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M3.5 10h17"/>',
+  Account: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1-3.5 3.8-5 7-5s6 1.5 7 5"/>',
+};
+const DEFAULT_ICON = '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>';
+const groupIcon = g => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[g] || DEFAULT_ICON}</svg>`;
 const MARK = (px, cls = 'mark') => `<svg class="${cls}" width="${px}" height="${px}" aria-hidden="true"><use href="#lb-mark"/></svg>`;
 const GROUP_INFO = {
   Media: 'Download audio or video from YouTube, TikTok, Instagram and more', AI: 'Chat, summaries, copy, translation, images and speech',
@@ -895,6 +923,7 @@ function home() {
     body.append(el('h2', {}, 'Browse by group'), el('div', { class: 'tiles' }, groups.map(g => {
       const ts = TOOLS.filter(t => t.g === g);
       return el('button', { class: 'tile' + (FEATURED.has(g) ? ' big' : ''), type: 'button', onclick: () => open1(ts[0].id) },
+        el('span', { class: 'ic', html: groupIcon(g) }),
         el('span', { class: 'th' }, el('b', {}, g), el('span', { class: 'n' }, ts.length + ' tools')),
         el('p', {}, GROUP_INFO[g] || ts.slice(0, 3).map(t => t.name).join(', ')),
         el('span', { class: 'ex' }, ts.slice(0, 3).map(t => t.name).join(' · ')));
@@ -904,7 +933,7 @@ function home() {
   input.addEventListener('input', draw);
   input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const f = body.querySelector('.res'); if (f) f.click(); } });
   const hero = el('div', { class: 'hero' },
-    el('div', {}, el('h1', {}, 'Find the tool, get the result.'),
+    el('div', {}, el('h1', { html: `One key. ${TOOLS.length} <em>tools.</em>` }),
       el('p', { class: 'lede' }, `${TOOLS.length} tools across ${groups.length} groups, one key. Media, music, images and YouTube work with no extra service — the paid engines are optional fallbacks.`),
       el('div', { class: 'bigsearch', html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' }, input, el('span', { class: 'kbd' }, '/')),
       el('div', { class: 'quick' }, QUICK.filter(([id]) => TOOLS.some(t => t.id === id)).map(([id, label]) => el('button', { type: 'button', onclick: () => open1(id) }, label)))),
@@ -1017,7 +1046,7 @@ function apiBox(c) {
     ? el('span', { class: 'pill' + (c.status >= 400 ? ' bad' : ''), style: 'margin-left:8px;font-size:11px' }, `${c.status || 200} · ${c.ms} ms`)
     : '';
   return el('div', { class: 'card apibox' }, el('div', { class: 'bar' }, el('span', {}, 'API request', timing), el('span', { class: 'actions' }, c.method === 'GET' ? cp('Copy URL', fullKey(url)) : cp('Copy URL', url), cp('Copy cURL', curl))),
-    el('pre', { class: 'json mono', style: 'white-space:pre-wrap;word-break:break-all;margin:0' }, `${c.method} ${shown}` + (c.json ? '\n' + JSON.stringify(c.json, null, 2) : '')));
+    el('pre', { class: 'json mono', style: 'white-space:pre-wrap;word-break:break-all;margin:0' }, el('span', { class: 'tok-m' }, c.method), ' ', el('span', { class: 'tok-u' }, shown), c.json ? '\n' + JSON.stringify(c.json, null, 2) : ''));
 }
 const errBox = (t, m) => el('div', { class: 'card err' }, el('b', {}, t), m);
 

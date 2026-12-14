@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="225" height="64" viewBox="0 0 225.3 64" role="img" aria-label="Ladybug"><defs>
-<radialGradient id="shelld" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#F2566A"/><stop offset=".55" stop-color="#D62839"/><stop offset="1" stop-color="#A91628"/></radialGradient>
+<radialGradient id="shelld" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#F26B58"/><stop offset=".55" stop-color="#E4382B"/><stop offset="1" stop-color="#BC2A1E"/></radialGradient>
 <clipPath id="clipd"><circle cx="32" cy="37" r="24"/></clipPath></defs>
 <path d="M25.5 11.5C23.5 6 19.5 4.2 14.5 5" fill="none" stroke="#0b0a09" stroke-width="2.6" stroke-linecap="round"/>
 <path d="M38.5 11.5C40.5 6 44.5 4.2 49.5 5" fill="none" stroke="#0b0a09" stroke-width="2.6" stroke-linecap="round"/>
