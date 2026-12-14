@@ -440,3 +440,25 @@ The console, pricing page and brand assets in `static/` can be served from Verce
 - Proxied requests time out after 120 s on Vercel. File downloads use the absolute `download_url` returned by the API (`RENDER_EXTERNAL_URL` / `PUBLIC_URL`), so large files go straight from Render and skip the proxy.
 - If the Render service URL changes, update the destination in `vercel.json`.
 - Render still serves the same UI at its own URL, so it works as a fallback.
+
+## Split deployment: Cloudflare Pages (frontend) + Render (API)
+
+Same idea as the Vercel setup, on Cloudflare's free plan. Live at https://ladybug-api.pages.dev.
+
+1. Cloudflare dashboard: Workers & Pages > Create > Pages > connect this GitHub repo.
+2. Build settings: **Build command** `bash scripts/build_pages.sh`, **Build output directory** `dist`.
+3. Optional env var `API_ORIGIN` (Settings > Variables and Secrets): the Render base URL to proxy to. Defaults to `https://ladybug-api-3omo.onrender.com`, so set it if your Render service URL differs.
+
+How it works:
+
+- `scripts/build_pages.sh` copies `static/` into `dist/` (and again under `dist/ui/`, which the console links to) and adds `cloudflare/_routes.json` and `cloudflare/_redirects`.
+- `cloudflare/_routes.json` lists the static paths (`/`, `/app.js`, `/style.css`, `/pricing`, `/pricing-admin`, `/ui/*`, `/brand/*`, ...). Those are served straight from Pages and never invoke the function. If you add a new static file, add its path to `exclude` too, otherwise it is proxied to Render and 404s.
+- `functions/[[path]].js` is a Pages Function that proxies every other path (`/v1/*`, `/docs`, `/openapi.json`, `/health`, ...) to Render. It forwards the client IP as `X-Forwarded-For` and streams the response back, so large downloads are not buffered.
+- The browser only talks to one origin, so there are no CORS or cookie problems and the pricing admin login keeps working.
+
+Limits and gotchas:
+
+- Each proxied request counts as one Pages Function invocation. The free plan allows 100,000 per day for the whole project, which is shared by all API keys. Static pages do not count.
+- Per-key rate limiting on Render relies on `X-Forwarded-For`, so keep that header forwarded in the function.
+- `HEAD /health` returns 405 (the route is GET only). Point uptime monitors at a GET check.
+- Render still serves the same UI at its own URL, so it works as a fallback.
