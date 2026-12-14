@@ -414,3 +414,29 @@ input:focus,select:focus,textarea:focus{border-color:var(--red)!important;box-sh
 ::selection{background:#F43F5E}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- v4.1 API list: glass cards with a gradient edge, count pill and arrow ---------- */
+.tiles{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.tile{
+  border-radius:var(--r-lg);padding:20px 22px 16px;gap:8px;min-height:132px;backdrop-filter:blur(12px);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--card) 92%,transparent),color-mix(in srgb,var(--leaf-soft) 55%,transparent));
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .25s;
+}
+.tile::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--grad);opacity:.55;transition:opacity .2s,height .2s}
+.tile:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--red) 55%,var(--line));background:var(--card);
+  box-shadow:0 18px 40px -18px rgba(225,29,72,.5),var(--shadow)}
+.tile:hover::before{opacity:1;height:4px}
+.tile .th{justify-content:space-between;align-items:center}
+.tile b{font-size:19px}
+.tile .n{background:var(--red-soft);color:var(--red);border-radius:999px;padding:3px 10px;font-weight:600}
+.tile p{line-height:1.45}
+.tile .ex{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tile .ex::after{content:"\2192";flex:none;color:var(--red);font-size:16px;opacity:0;transform:translateX(-8px);transition:.2s}
+.tile:hover .ex::after{opacity:1;transform:none}
+.tile.big{grid-column:span 2;background:linear-gradient(135deg,color-mix(in srgb,var(--red) 14%,var(--card)),color-mix(in srgb,#7C3AED 14%,var(--card)))}
+.tile.big::after{width:10px;height:10px;background:var(--grad);box-shadow:0 0 14px var(--red);top:22px;right:22px}
+.results{max-width:760px;gap:8px}
+.results .res{border-radius:var(--r);padding:13px 16px;backdrop-filter:blur(10px);position:relative}
+.results .res:hover,.results .res.sel{border-color:var(--red);background:var(--card);transform:translateX(4px);box-shadow:0 10px 28px -16px rgba(225,29,72,.5)}
+.navitem .count,.navitem span:last-child{font-variant-numeric:tabular-nums}
+@media (max-width:640px){.tile.big{grid-column:auto}.tiles{grid-template-columns:1fr}}
