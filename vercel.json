@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": "static",
+  "cleanUrls": false,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/ui/:path*", "destination": "/:path*" },
+    { "source": "/pricing", "destination": "/pricing.html" },
+    { "source": "/pricing-admin", "destination": "/pricing-admin.html" },
+    { "source": "/:path*", "destination": "https://ladybug-api-3omo.onrender.com/:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/brand/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400" }]
+    },
+    {
+      "source": "/(.*)\\.(css|js)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    }
+  ]
+}
