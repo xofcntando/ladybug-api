@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,7 +8,7 @@
 <title>Ladybug API</title>
 <link rel="icon" type="image/svg+xml" href="/ui/brand/favicon.svg">
 <link rel="apple-touch-icon" href="/ui/brand/apple-touch-icon.png">
-<meta name="theme-color" content="#0B0A16">
+<meta name="theme-color" content="#FFD23F">
 <meta property="og:title" content="Ladybug API">
 <meta property="og:description" content="One API for media, free licensed media, music metadata, images, AI, scraping, anime and business tools.">
 <meta property="og:image" content="/ui/brand/og-image.png">
@@ -18,7 +18,7 @@
   (function () {
     try {
       var t = localStorage.getItem('lb_theme');
-      if (!t) t = 'dark';
+      if (!t) t = "light";
       document.documentElement.dataset.theme = t;
     } catch (e) {}
   })();
@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/ui/style.css?v=3.3.0">
+<link rel="stylesheet" href="/ui/style.css?v=3.4.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="lb-mark" viewBox="0 0 64 64">
@@ -70,7 +70,7 @@
 <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
 <!-- status pill must exist before app.js runs -->
 <button class="status-pill" id="statuspill" type="button" title="Click to check the API again"><span class="sp-dot"></span><span id="statustext">Checking…</span></button>
-<script src="/ui/app.js?v=3.3.0"></script>
+<script src="/ui/app.js?v=3.4.0"></script>
 
 </body>
 </html>
