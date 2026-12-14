@@ -14,3 +14,5 @@ __pycache__/
 
 # local scratch (UI patch + smoke scripts)
 work/
+dist/
+.wrangler/
