@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": [
+    "/", "/index.html", "/app.js", "/style.css", "/rapid_catalog.json",
+    "/pricing", "/pricing.html", "/pricing.css", "/pricing-admin", "/pricing-admin.html", "/pricing-admin.js",
+    "/ui/*", "/brand/*"
+  ]
+}
