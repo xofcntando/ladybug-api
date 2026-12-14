@@ -1143,7 +1143,7 @@ $('#keyform').addEventListener('submit', e => {
 /* ---------- RapidAPI catalog (owner-only providers): tools are generated from /ui/rapid_catalog.json ---------- */
 async function loadRapidTools() {
   try {
-    const r = await fetch('/ui/rapid_catalog.json?v=3.2.0');
+    const r = await fetch('/ui/rapid_catalog.json?v=3.3.0');
     if (!r.ok) return;
     const cat = await r.json();
     for (const [pid, p] of Object.entries(cat)) {
