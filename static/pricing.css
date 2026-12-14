@@ -34,7 +34,7 @@
 .pr-key-actions{display:flex;gap:10px;flex-wrap:wrap}
 
 /* plan cards */
-.pr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin-bottom:72px;align-items:stretch}
+.pr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:72px;align-items:stretch}
 .pr-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:28px 26px;display:flex;flex-direction:column;position:relative;transition:transform .18s,border-color .18s,box-shadow .18s}
 .pr-card:hover{transform:translateY(-3px);border-color:var(--ink);box-shadow:0 22px 40px -28px rgba(22,19,15,.45)}
 .pr-card.pr-hi{border:1.5px solid var(--red);background:var(--field)}
