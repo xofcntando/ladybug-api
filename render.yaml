@@ -111,6 +111,8 @@ services:
         sync: false
       - key: DEEPSEEK_API_KEY    # RapidAPI "DeepSeek V3": /v1/deepseek/* (small token plan). Several keys: comma separated
         sync: false
+      - key: REWIND_API_KEY      # Rewind.ai (sk-rewind-...): /v1/rewind/* chat, image, tts and the 650-model catalog. Several keys: comma separated
+        sync: false
       - key: SHAZAM_API_KEY      # RapidAPI "Shazam Song Recognition API": /v1/shazam/* identify a song from audio or a link
         sync: false
       - key: IGDL_API_KEY        # RapidAPI "Download All in One": /v1/rapid/igdl/* Instagram post/reel/story links + YouTube info, search, download. Falls back to RAPIDAPI_KEY
