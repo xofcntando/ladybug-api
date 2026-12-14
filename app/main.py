@@ -36,6 +36,7 @@ from .movies import router as movies_router
 from .imdb import router as imdb_router
 from .studybible import router as studybible_router
 from .deepseek import router as deepseek_router
+from .rewind import router as rewind_router
 from .anime import router as anime_router
 from .anime_plus import router as anime_plus_router
 from .business import router as business_router
@@ -153,6 +154,7 @@ app.include_router(movies_router, dependencies=auth if os.getenv("MOVIES_PUBLIC"
 app.include_router(studybible_router, dependencies=internal)  # Complete Study Bible (RapidAPI): owner-only
 app.include_router(imdb_router, dependencies=internal)  # IMDb (RapidAPI): owner-only
 app.include_router(deepseek_router, dependencies=internal)  # DeepSeek V3 (RapidAPI): owner-only
+app.include_router(rewind_router, dependencies=internal)  # Rewind.ai (650+ models, one key): owner-only
 app.include_router(anime_router, dependencies=auth)
 app.include_router(anime_plus_router, dependencies=auth)  # recommend, characters, relations, studio, staff, discover...
 app.include_router(business_router, dependencies=auth)  # invoices, VAT, pricing, finance and validation tools

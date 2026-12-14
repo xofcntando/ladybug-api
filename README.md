@@ -395,6 +395,10 @@ Set `CHATGPT42_API_KEY`. Unknown model names now return 400 (they used to silent
 
 Set `IMDB_API_KEY`. Owner-only. `GET /search?q=`, `GET /title/{tt}` (slim summary, `raw=true` for IMDb's full document), `GET /title/{tt}/{section}` (cast, full-cast, reviews, trivia, quotes, awards, box-office, similar, parents-guide, episodes?season=1 ... see `GET /sections`), `GET /name/{nm}` and `/name/{nm}/{section}`, `GET /charts/top250`, `/popular`, `/popular-people`, `/coming-soon`, `/news`. Answers are cached for a day (the plan is about 500 calls a month). The provider's own `/api/search` is broken (`PersistedQueryNotFound`), so search uses IMDb autocomplete.
 
+## Rewind.ai (`/v1/rewind`)
+
+Set `REWIND_API_KEY` (an `sk-rewind-...` key). Owner-only. One OpenAI-compatible key for 650+ models. `GET /models?type=chat&free=1&q=qwen` lists them, `POST /chat` (form: prompt, system, model, temperature, max_tokens), `POST /completions` (OpenAI body, non-streaming), `POST /image` (form: prompt, model) returns an image URL, `POST /tts` (form: text, voice) returns an MP3 URL, `GET /status`. Default chat model is `deepseek/deepseek-v4-flash-0731` (override with `REWIND_MODEL`).
+
 ## DeepSeek V3 (`/v1/deepseek`)
 
 Set `DEEPSEEK_API_KEY`. Owner-only. `POST /chat` (form: prompt, system, temperature, max_tokens) and `POST /completions` (OpenAI body). The RapidAPI plan is only 1,000 tokens, so treat it as a backup model.
