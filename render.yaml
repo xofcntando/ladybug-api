@@ -115,6 +115,16 @@ services:
         sync: false
       - key: IGDL_API_KEY        # RapidAPI "Download All in One": /v1/rapid/igdl/* Instagram post/reel/story links + YouTube info, search, download. Falls back to RAPIDAPI_KEY
         sync: false
+      - key: WEBSEARCH_API_KEY   # RapidAPI "Real-Time Web Search": /v1/rapid/websearch/*. Falls back to RAPIDAPI_KEY
+        sync: false
+      - key: SIMPLEGPT_API_KEY   # RapidAPI "Simple GPT": /v1/rapid/simplegpt/*. Falls back to RAPIDAPI_KEY
+        sync: false
+      - key: SWIFTAI_API_KEY   # RapidAPI "Swift AI": /v1/rapid/swiftai/*. Falls back to RAPIDAPI_KEY
+        sync: false
+      - key: COPILOT_API_KEY   # RapidAPI "Copilot": /v1/rapid/copilot/*. Falls back to RAPIDAPI_KEY
+        sync: false
+      - key: OPENAITTS_API_KEY   # RapidAPI "Open AI Text to Speech": /v1/rapid/openaitts/*. Falls back to RAPIDAPI_KEY
+        sync: false
       - key: STUDYBIBLE_API_KEY  # RapidAPI "Complete Study Bible": /v1/studybible/* KJV passages, search, Strong's, places, daily passage. Several keys: comma separated
         sync: false
       - key: YT_BACKEND          # ytdlp (default) = self-hosted only; 'knight' allows KnightBot as a last resort

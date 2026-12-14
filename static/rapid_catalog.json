@@ -4503,5 +4503,696 @@
     ]
    }
   ]
+ },
+ "websearch": {
+  "host": "real-time-web-search.p.rapidapi.com",
+  "group": "Real-Time Web Search",
+  "env": "WEBSEARCH_API_KEY",
+  "blurb": "Google search, AI Mode, People Also Ask and bulk light search as JSON",
+  "tools": [
+   {
+    "id": "ai-mode",
+    "name": "AI Mode",
+    "desc": "Send a prompt/query and get structured results and reference links from Google's AI Mode. POST variant of the AI Mode endpoint - accepts the same parameters in a JSON request body, with no URL length ",
+    "method": "POST",
+    "path": "/ai-mode",
+    "params": [
+     {
+      "k": "attachments",
+      "type": "json",
+      "in": "body",
+      "required": false
+     },
+     {
+      "k": "gl",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "default": "us"
+     },
+     {
+      "k": "hl",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "default": "en"
+     },
+     {
+      "k": "location",
+      "type": "text",
+      "in": "body",
+      "required": false
+     },
+     {
+      "k": "prompt",
+      "type": "text",
+      "in": "body",
+      "required": true
+     },
+     {
+      "k": "session_token",
+      "type": "text",
+      "in": "body",
+      "required": false
+     },
+     {
+      "k": "tbs",
+      "type": "text",
+      "in": "body",
+      "required": false
+     },
+     {
+      "k": "uule",
+      "type": "text",
+      "in": "body",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "people-also-ask",
+    "name": "People Also Ask",
+    "desc": "Get Google Search People Also Ask questions and answers. Supports Google Search parameters (gl, hl, tbs, etc.) and city-level geo targeting. Supports all Google Advanced Search operators (e.g. inurl:,",
+    "method": "GET",
+    "path": "/people-also-ask",
+    "params": [
+     {
+      "k": "fetch_answers",
+      "type": "boolean",
+      "in": "query",
+      "required": false,
+      "default": "true"
+     },
+     {
+      "k": "gl",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "us"
+     },
+     {
+      "k": "hl",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "en"
+     },
+     {
+      "k": "location",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "United States"
+     },
+     {
+      "k": "lr",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "nfpr",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "nhr",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "q",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "how to make pizza?"
+     },
+     {
+      "k": "tbs",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "search-light-bulk",
+    "name": "Search Light Bulk",
+    "desc": "Perform real-time web searches for up to 100 queries in a single request (each query is counted/charged as a request credit).",
+    "method": "POST",
+    "path": "/search-light-bulk",
+    "params": [
+     {
+      "k": "limit",
+      "type": "number",
+      "in": "body",
+      "required": false,
+      "example": "10"
+     },
+     {
+      "k": "queries",
+      "type": "json",
+      "in": "body",
+      "required": false,
+      "example": "[\"build a website\", \"nike shoes\", \"openweb ninja api\"]"
+     }
+    ]
+   },
+   {
+    "id": "search-light",
+    "name": "Search Light",
+    "desc": "Lightning fast endpoint for getting organic web search results in real-time. Returns raw organic results only, without AI Overviews, knowledge graph, or a total result count - use the **Search** endpo",
+    "method": "GET",
+    "path": "/search-light",
+    "params": [
+     {
+      "k": "gl",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "us"
+     },
+     {
+      "k": "hl",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "en"
+     },
+     {
+      "k": "num",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": 10
+     },
+     {
+      "k": "q",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "how to build a website"
+     }
+    ]
+   },
+   {
+    "id": "search",
+    "name": "Search",
+    "desc": "Get real-time full-depth web search results including organic results, ads, AI overviews, knowledge graph, places, inline videos, answer box, and related searches. Supports Google Search parameters (g",
+    "method": "GET",
+    "path": "/search",
+    "params": [
+     {
+      "k": "device",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "desktop"
+     },
+     {
+      "k": "fetch_ai_overviews",
+      "type": "boolean",
+      "in": "query",
+      "required": false,
+      "default": "false"
+     },
+     {
+      "k": "gl",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "us"
+     },
+     {
+      "k": "hl",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "en"
+     },
+     {
+      "k": "location",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "United States"
+     },
+     {
+      "k": "lr",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "nfpr",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "nhr",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "num",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "10"
+     },
+     {
+      "k": "q",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "how to make pizza?"
+     },
+     {
+      "k": "return_organic_result_video_thumbnail",
+      "type": "boolean",
+      "in": "query",
+      "required": false,
+      "default": "false"
+     },
+     {
+      "k": "start",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "0"
+     },
+     {
+      "k": "tbs",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "uule",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   }
+  ]
+ },
+ "simplegpt": {
+  "host": "simple-gpt1.p.rapidapi.com",
+  "group": "Simple GPT",
+  "env": "SIMPLEGPT_API_KEY",
+  "blurb": "OpenAI-style chat, embeddings, moderation and speech",
+  "tools": [
+   {
+    "id": "create-moderation",
+    "name": "Create Moderation",
+    "desc": "Classifies if text is potentially harmful.",
+    "method": "POST",
+    "path": "/moderations",
+    "params": [
+     {
+      "k": "input",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "Today is a wonderful day to build something people love!"
+     },
+     {
+      "k": "model",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "text-moderation-latest"
+     }
+    ]
+   },
+   {
+    "id": "create-embeddings",
+    "name": "Create Embeddings",
+    "desc": "Creates an embedding vector representing the input text.",
+    "method": "POST",
+    "path": "/embeddings",
+    "params": [
+     {
+      "k": "input",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "Today is a wonderful day"
+     },
+     {
+      "k": "model",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "text-embedding-3-large"
+     }
+    ]
+   },
+   {
+    "id": "create-speech",
+    "name": "Create Speech",
+    "desc": "Generates audio from the input text.",
+    "method": "POST",
+    "path": "/audio/speech",
+    "params": [
+     {
+      "k": "input",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "Today is a wonderful day!"
+     },
+     {
+      "k": "model",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "tts-1"
+     },
+     {
+      "k": "voice",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "alloy"
+     }
+    ]
+   },
+   {
+    "id": "create-chat-completion",
+    "name": "Create Chat Completion",
+    "desc": "Creates a model response for the given chat conversation.",
+    "method": "POST",
+    "path": "/chat/completions",
+    "params": [
+     {
+      "k": "messages",
+      "type": "json",
+      "in": "body",
+      "required": false,
+      "example": "[{\"content\": \"There are ten birds in a tree. A hunter shoots one. How many are left in the tree?.\", \"role\": \"user\"}]"
+     },
+     {
+      "k": "model",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "gpt-5"
+     }
+    ]
+   },
+   {
+    "id": "list-models",
+    "name": "List Models",
+    "desc": "Return a list of available models on this API",
+    "method": "GET",
+    "path": "/models",
+    "params": []
+   }
+  ]
+ },
+ "swiftai": {
+  "host": "swift-ai.p.rapidapi.com",
+  "group": "Swift AI",
+  "env": "SWIFTAI_API_KEY",
+  "blurb": "GPT, Claude and Gemini through chat, responses, messages and generateContent",
+  "tools": [
+   {
+    "id": "generate-content",
+    "name": "Generate Content",
+    "desc": "The official Google Gemini API endpoint for generating content using Gemini models.\nThis endpoint supports multimodal inputs, including text, images, audio, video, and documents, depending on the capa",
+    "method": "POST",
+    "path": "/generateContent",
+    "params": [
+     {
+      "k": "contents",
+      "type": "json",
+      "in": "body",
+      "required": false,
+      "example": "[{\"parts\": [{\"text\": \"There are ten birds in a tree. A hunter shoots one. How many are left in the tree?\"}], \"role\": \"user\"}]"
+     },
+     {
+      "k": "model",
+      "type": "text",
+      "in": "header",
+      "required": false,
+      "header": "variation",
+      "example": "gemini-4-argon"
+     }
+    ]
+   },
+   {
+    "id": "chat-completion",
+    "name": "Chat Completion",
+    "desc": "Creates a model response for the given chat conversation.",
+    "method": "POST",
+    "path": "/chat/completions",
+    "params": [
+     {
+      "k": "messages",
+      "type": "json",
+      "in": "body",
+      "required": false,
+      "example": "[{\"content\": \"There are ten birds in a tree. A hunter shoots one. How many are left in the tree?.\", \"role\": \"user\"}]"
+     },
+     {
+      "k": "model",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "gpt-6-sol"
+     }
+    ]
+   },
+   {
+    "id": "messages",
+    "name": "Messages",
+    "desc": "The official Anthropic API endpoint for generating conversational responses using Claude models.\n\nThis endpoint supports text and multimodal inputs, including images and documents, depending on the ca",
+    "method": "POST",
+    "path": "/messages",
+    "params": [
+     {
+      "k": "messages",
+      "type": "json",
+      "in": "body",
+      "required": false,
+      "example": "[{\"content\": \"There are ten birds in a tree. A hunter shoots one. How many are left in the tree?\", \"role\": \"user\"}]"
+     },
+     {
+      "k": "model",
+      "type": "text",
+      "in": "header",
+      "required": false,
+      "header": "variation",
+      "example": "claude-opus-5-5"
+     }
+    ]
+   },
+   {
+    "id": "create-speech",
+    "name": "Create Speech",
+    "desc": "Generates audio from the input text.",
+    "method": "POST",
+    "path": "/audio/speech",
+    "params": [
+     {
+      "k": "input",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "Today is a wonderful day!"
+     },
+     {
+      "k": "model",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "tts-1"
+     },
+     {
+      "k": "voice",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "alloy"
+     }
+    ]
+   },
+   {
+    "id": "list-models",
+    "name": "List Models",
+    "desc": "Return a list of available models on this API",
+    "method": "GET",
+    "path": "/models",
+    "params": []
+   },
+   {
+    "id": "create-moderation",
+    "name": "Create Moderation",
+    "desc": "Classifies if text is potentially harmful.",
+    "method": "POST",
+    "path": "/moderations",
+    "params": [
+     {
+      "k": "input",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "Today is a wonderful day to build something people love!"
+     },
+     {
+      "k": "model",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "text-moderation-latest"
+     }
+    ]
+   },
+   {
+    "id": "create-embeddings",
+    "name": "Create Embeddings",
+    "desc": "Creates an embedding vector representing the input text.",
+    "method": "POST",
+    "path": "/embeddings",
+    "params": [
+     {
+      "k": "input",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "Today is a wonderful day"
+     },
+     {
+      "k": "model",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "text-embedding-3-large"
+     }
+    ]
+   },
+   {
+    "id": "responses",
+    "name": "Responses",
+    "desc": "Creates a model response. Provide text or image inputs to generate text or JSON outputs. Have the model call your own custom code or use built-in tools like web search or file search to use your own d",
+    "method": "POST",
+    "path": "/responses",
+    "params": [
+     {
+      "k": "input",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "There are ten birds in a tree. A hunter shoots one. How many are left in the tree?"
+     },
+     {
+      "k": "model",
+      "type": "text",
+      "in": "header",
+      "required": false,
+      "header": "variation",
+      "example": "gpt-6.1-sol"
+     }
+    ]
+   }
+  ]
+ },
+ "copilot": {
+  "host": "copilot5.p.rapidapi.com",
+  "group": "Copilot",
+  "env": "COPILOT_API_KEY",
+  "blurb": "Microsoft Copilot chat with web access and continuing conversations",
+  "tools": [
+   {
+    "id": "copilot",
+    "name": "Copilot",
+    "desc": "Chat with Copilot with web access and continuous conversation support.",
+    "method": "POST",
+    "path": "/copilot",
+    "params": [
+     {
+      "k": "conversation_id",
+      "type": "text",
+      "in": "body",
+      "required": false
+     },
+     {
+      "k": "markdown",
+      "type": "boolean",
+      "in": "body",
+      "required": false,
+      "default": false
+     },
+     {
+      "k": "message",
+      "type": "text",
+      "in": "body",
+      "required": false
+     },
+     {
+      "k": "mode",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "default": "CHAT"
+     }
+    ]
+   }
+  ]
+ },
+ "openaitts": {
+  "host": "open-ai-text-to-speech1.p.rapidapi.com",
+  "group": "OpenAI Text to Speech",
+  "env": "OPENAITTS_API_KEY",
+  "blurb": "Text to speech with OpenAI voices",
+  "tools": [
+   {
+    "id": "speech",
+    "name": "Speech",
+    "desc": "The speech endpoint takes in three key inputs: the model name, the text that should be turned into audio, and the voice to be used for the audio generation.",
+    "method": "POST",
+    "path": "/",
+    "params": [
+     {
+      "k": "input",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "Today is a wonderful day"
+     },
+     {
+      "k": "instructions",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "Speak in a lively and optimistic tone."
+     },
+     {
+      "k": "model",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "tts-1"
+     },
+     {
+      "k": "voice",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "alloy"
+     }
+    ]
+   }
+  ]
  }
 }

@@ -45,7 +45,8 @@ def fake(monkeypatch):
 
 
 def test_catalog_has_all_providers_and_no_keys():
-    assert set(rapid.CATALOG) == {"openai", "flux", "gsearch", "spotifydl", "spotify", "social", "tiktok", "igdl"}
+    assert set(rapid.CATALOG) == {"openai", "flux", "gsearch", "spotifydl", "spotify", "social", "tiktok", "igdl",
+                                "websearch", "simplegpt", "swiftai", "copilot", "openaitts"}
     raw = rapid.CATALOG_PATH.read_text()
     assert "32032eaf" not in raw and "x-api-key" not in raw.lower()
     for p in rapid.CATALOG.values():
@@ -167,3 +168,21 @@ def test_recognize_media_sends_the_clip_to_shazam(tmp_path, monkeypatch):
     out = asyncio.run(shazam._recognize_media("v.mp4", _make_video(tmp_path).read_bytes(), "video/mp4", 0))
     assert seen["name"] == "clip.mp3" and seen["ctype"] == "audio/mpeg" and seen["size"] > 2000
     assert out["source"]["type"] == "video" and out["track"]["title"] == "Yellow"
+
+
+def test_new_rapidapi_providers_are_in_the_catalog():
+    for pid, host in [("websearch", "real-time-web-search.p.rapidapi.com"), ("simplegpt", "simple-gpt1.p.rapidapi.com"),
+                      ("swiftai", "swift-ai.p.rapidapi.com"), ("copilot", "copilot5.p.rapidapi.com"),
+                      ("openaitts", "open-ai-text-to-speech1.p.rapidapi.com")]:
+        assert rapid.CATALOG[pid]["host"] == host and rapid.CATALOG[pid]["tools"]
+        assert pid in rapid.POOLS
+
+
+def test_header_params_travel_as_headers_not_body():
+    _, gen = rapid._tool("swiftai", "generate-content")
+    body = {"contents": '[{"parts":[{"text":"hi"}],"role":"user"}]', "model": "gemini-4-argon"}
+    q, b = rapid.build_request(gen, {}, body)
+    assert "model" not in b and b["contents"][0]["role"] == "user"
+    assert rapid.header_params(gen, {}, body) == {"variation": "gemini-4-argon"}
+    _, ws = rapid._tool("websearch", "search-light")
+    assert rapid.header_params(ws, {"q": "x"}, {}) == {}

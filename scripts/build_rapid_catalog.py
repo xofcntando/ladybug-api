@@ -18,7 +18,15 @@ PROVIDERS = [
     ("spotify", "spotify-scraper.p.rapidapi.com", "Spotify Scraper", "SPOTIFY_API_KEY", "Artists, albums, playlists, podcasts, charts and lyrics"),
     ("social", "social-media-video-downloader.p.rapidapi.com", "Social downloader", "SOCIALDL_API_KEY", "YouTube, TikTok, Instagram, Facebook, Pinterest and X posts and download links"),
     ("tiktok", "tiktok-video-no-watermark2.p.rapidapi.com", "TikTok", "TIKTOK_API_KEY", "No-watermark video, users, music, challenges, feeds and ads"),
+    ("websearch", "real-time-web-search.p.rapidapi.com", "Real-Time Web Search", "WEBSEARCH_API_KEY", "Google search, AI Mode, People Also Ask and bulk light search as JSON"),
+    ("simplegpt", "simple-gpt1.p.rapidapi.com", "Simple GPT", "SIMPLEGPT_API_KEY", "OpenAI-style chat, embeddings, moderation and speech"),
+    ("swiftai", "swift-ai.p.rapidapi.com", "Swift AI", "SWIFTAI_API_KEY", "GPT, Claude and Gemini through chat, responses, messages and generateContent"),
+    ("copilot", "copilot5.p.rapidapi.com", "Copilot", "COPILOT_API_KEY", "Microsoft Copilot chat with web access and continuing conversations"),
+    ("openaitts", "open-ai-text-to-speech1.p.rapidapi.com", "OpenAI Text to Speech", "OPENAITTS_API_KEY", "Text to speech with OpenAI voices"),
 ]
+# The MCP listing names some inputs `x-<name>`. Upstream they are plain body fields, except Swift AI's
+# model, which the service reads from a `variation` request header (verified against the live API).
+HEADER_PARAMS = {("swiftai", "x-model"): "variation"}
 SKIP = {("openai", "GET_IMG_URL")}  # needs a file upload the generic route does not do
 
 
@@ -31,7 +39,10 @@ def pretty(name: str) -> str:
 def build(src: Path) -> dict:
     out = {}
     for pid, host, group, env, blurb in PROVIDERS:
-        tools = json.loads((src / f"tools_{host}.json").read_text())["result"]["tools"]
+        f = src / f"tools_{host}.json"
+        if not f.exists():  # only rebuild providers whose dump is present; the rest are merged in below
+            continue
+        tools = json.loads(f.read_text())["result"]["tools"]
         items, seen = [], set()
         for t in tools:
             if (pid, t["name"]) in SKIP:
@@ -42,9 +53,14 @@ def build(src: Path) -> dict:
             for k, v in pr.items():
                 if k.startswith("_") or v.get("in") == "header" or k.lower() == "content-type":
                     continue
+                hname = HEADER_PARAMS.get((pid, k))
+                if k.startswith("x-"):
+                    k = k[2:]
                 typ = v.get("type") or "string"
                 kind = "json" if typ in ("array", "object") else {"number": "number", "boolean": "boolean"}.get(typ, "text")
-                p = {"k": k, "type": kind, "in": "query" if v.get("in") == "query" else "body", "required": k in req}
+                p = {"k": k, "type": kind, "in": "query" if v.get("in") == "query" else "body", "required": k in req or "x-" + k in req}
+                if hname:
+                    p["in"], p["header"] = "header", hname
                 d, ex = v.get("default"), v.get("example")
                 if isinstance(d, (str, int, float, bool)) and d != "":
                     p["default"] = d
@@ -66,5 +82,7 @@ if __name__ == "__main__":
     src = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp")
     cat = build(src)
     dest = Path(__file__).resolve().parent.parent / "static" / "rapid_catalog.json"
+    old = json.loads(dest.read_text()) if dest.exists() else {}
+    cat = {**old, **cat}
     dest.write_text(json.dumps(cat, indent=1, ensure_ascii=False) + "\n")
     print({k: len(v["tools"]) for k, v in cat.items()}, "->", dest)
