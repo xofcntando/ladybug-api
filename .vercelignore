@@ -1,0 +1,7 @@
+app
+tests
+scripts
+*.apk
+requirements*.txt
+render.yaml
+README.md

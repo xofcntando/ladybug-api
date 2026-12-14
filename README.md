@@ -430,3 +430,13 @@ Gateway provider (owner-only), key `IGDL_API_KEY` (falls back to `RAPIDAPI_KEY`)
 ## Complete Study Bible (`/v1/studybible`)
 
 Set `STUDYBIBLE_API_KEY`. Owner-only. `GET /passage?book=John&chapter=3&verse_start=16&verse_end=17`, `/search?q=...&exact=true`, `/strongs?numbers=G4931`, `/strongs/{G4931}/verses`, `/place/{id}`, `/daily`, `/books`. The provider ignores the translation segment and always answers with the KJV, so results say `translation: "KJV"`. The free plan is only 50 calls, so everything is cached for a week.
+
+## Split deployment: Vercel (frontend) + Render (API)
+
+The console, pricing page and brand assets in `static/` can be served from Vercel while the API keeps running on Render (it needs yt-dlp, ffmpeg and Playwright, which Vercel cannot run).
+
+- `vercel.json` publishes `static/` as the site root and rewrites `/ui/*`, `/pricing` and `/pricing-admin` to the static files.
+- Every other path (`/v1/*`, `/docs`, `/openapi.json`, `/health`, ...) is proxied to the Render service, so the browser only ever talks to one origin (no CORS or cookie problems, and the pricing admin login keeps working).
+- Proxied requests time out after 120 s on Vercel. File downloads use the absolute `download_url` returned by the API (`RENDER_EXTERNAL_URL` / `PUBLIC_URL`), so large files go straight from Render and skip the proxy.
+- If the Render service URL changes, update the destination in `vercel.json`.
+- Render still serves the same UI at its own URL, so it works as a fallback.
