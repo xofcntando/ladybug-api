@@ -395,9 +395,21 @@ Set `CHATGPT42_API_KEY`. Unknown model names now return 400 (they used to silent
 
 Set `IMDB_API_KEY`. Owner-only. `GET /search?q=`, `GET /title/{tt}` (slim summary, `raw=true` for IMDb's full document), `GET /title/{tt}/{section}` (cast, full-cast, reviews, trivia, quotes, awards, box-office, similar, parents-guide, episodes?season=1 ... see `GET /sections`), `GET /name/{nm}` and `/name/{nm}/{section}`, `GET /charts/top250`, `/popular`, `/popular-people`, `/coming-soon`, `/news`. Answers are cached for a day (the plan is about 500 calls a month). The provider's own `/api/search` is broken (`PersistedQueryNotFound`), so search uses IMDb autocomplete.
 
-## Rewind.ai (`/v1/rewind`)
+## Ladybug AI (`/v1/ladybug-ai`)
 
-Set `REWIND_API_KEY` (an `sk-rewind-...` key). Owner-only. One OpenAI-compatible key for 650+ models. `GET /models?type=chat&free=1&q=qwen` lists them, `POST /chat` (form: prompt, system, model, temperature, max_tokens), `POST /completions` (OpenAI body, non-streaming), `POST /image` (form: prompt, model) returns an image URL, `POST /tts` (form: text, voice) returns an MP3 URL, `GET /status`. Default chat model is `deepseek/deepseek-v4-flash-0731` (override with `REWIND_MODEL`).
+Ladybug AI was created in Zimbabwe by Ntandomods, a 20 year old married young man. It is OpenAI-compatible, so any OpenAI client works with `base_url = <this API>/v1/ladybug-ai`, an owner API key and `model = "ladybug-ai"`. Owner-only, because every call spends the server's token balance. Set `REWIND_API_KEY` (or `LADYBUG_AI_API_KEY`) on the server.
+
+| Route | What it does |
+|---|---|
+| `GET /info`, `GET /models` | Identity, creator, models and tools (Ladybug names only) |
+| `POST /chat/completions` | OpenAI body in and out, `stream: true` supported |
+| `POST /ask` | `{message, history?, system?, model?}` returns `{reply, model, usage}` |
+| `POST /translate`, `/summarize`, `/code` | Ready-made tasks (`{text, to}`, `{text, style}`, `{task, language?, code?}`) |
+| `POST /image` | Form `prompt` returns a PNG (`?format=json` for base64) |
+| `POST /speech` | Form `text`, `voice` returns an MP3 (`?format=json` for base64) |
+| `GET /catalog`, `GET /status` | Owner tools: the full upstream model list and the key state |
+
+Models: `ladybug-ai` (default), `ladybug-ai-fast`, `ladybug-ai-pro`, `ladybug-ai-vision`, `ladybug-ai-code`, `ladybug-ai-image`, `ladybug-ai-voice`. Swap what is behind an alias with `LADYBUG_AI_MODEL_MAIN`, `_FAST`, `_PRO`, `_VISION`, `_CODE`, `_IMAGE` or `_VOICE`. Answers always say Ladybug AI, and generated files are served from this API, not from the upstream host.
 
 ## DeepSeek V3 (`/v1/deepseek`)
 
