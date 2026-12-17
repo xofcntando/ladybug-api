@@ -17,7 +17,7 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
-from . import config, proxies, db, knight, ytfallback, ytdlp_update, vidkraken, supadata, ysa, ytstream, mp36, ytdl13
+from . import config, proxies, db, knight, ytfallback, ytdlp_update, vidkraken, supadata, ysa, ytstream, mp36, ytdl13, ytrapid
 from .cache import TTLCache, singleflight
 from .security import assert_public_url
 from .storage import meta_path, save_path
@@ -524,13 +524,15 @@ def _backend_order(url: str) -> list[str]:
     # provider / cookies / proxy when configured), then an own Cobalt instance, then the hosted
     # Vid Kraken API (bandwidth billed), then a paid per-request VDA key. KnightBot's default key is shared by every user of that service (3000/day in
     # total), so it is the *last* resort and never used while a self-hosted path can work.
-    order = ["ytdlp", "cobalt", "vidkraken", "ytstream", "mp36", "ytdl13", "vda", "knight"]
+    order = ["ytdlp", "cobalt", "vidkraken", "ytstream", "ytrapid", "mp36", "ytdl13", "vda", "knight"]
     if not ytfallback.cobalt_enabled():
         order.remove("cobalt")
     if not vidkraken.enabled():
         order.remove("vidkraken")
     if not ytstream.enabled():
         order.remove("ytstream")
+    if not ytrapid.downloads_enabled():
+        order.remove("ytrapid")
     if not mp36.enabled():
         order.remove("mp36")
     if not ytdl13.enabled():
@@ -578,6 +580,8 @@ async def _run(url: str, kind: str, quality: int, stream: bool, kbps: int | None
                     info, path, _ = await vidkraken.fetch(url, kind, quality, config.MEDIA_MAX_MINUTES, container)
                 elif backend == "ytstream":
                     info, path, _ = await ytstream.fetch(url, kind, quality, config.MEDIA_MAX_MINUTES, container)
+                elif backend == "ytrapid":
+                    info, path, _ = await ytrapid.fetch(url, kind, quality, config.MEDIA_MAX_MINUTES, container)
                 elif backend == "mp36":
                     info, path, _ = await mp36.fetch(url, kind, quality, config.MEDIA_MAX_MINUTES, container)
                 elif backend == "ytdl13":
@@ -717,6 +721,9 @@ def _engines() -> dict:
             "cobalt": {"ready": ytfallback.cobalt_enabled(), "self_hosted": True, "note": "set COBALT_API_URL"},
             "vidkraken": {"ready": vidkraken.enabled(), "self_hosted": False, "paid": True,
                           "note": "hosted YouTube download API (bandwidth billed); set VIDKRAKEN_API_KEY"},
+            "ytrapid": {"ready": ytrapid.enabled(), "self_hosted": False, "paid": True,
+                        "note": "YT-API (RapidAPI) metadata; server-side downloads are opt-in (YTRAPID_DOWNLOADS=1) because its CDN links are IP-bound",
+                        "downloads": ytrapid.downloads_enabled()},
             "ytdl13": {"ready": ytdl13.enabled(), "self_hosted": False, "paid": True,
                        "note": "hosted YouTube download links (RapidAPI); set YTDL13_API_KEY"},
             "youtubescraperapi": {"ready": ysa.enabled(), "self_hosted": False, "paid": True,
@@ -753,6 +760,7 @@ async def status():
             "pot_autostart": __import__("app.potserver", fromlist=["state"]).state,
             "cobalt_set": ytfallback.cobalt_enabled(),
             "vidkraken_set": vidkraken.enabled(), "vidkraken": vidkraken.POOL.status(),
+            "ytrapid_set": ytrapid.enabled(), "ytrapid": ytrapid.POOL.status(),
             "ytdl13_set": ytdl13.enabled(), "ytdl13": ytdl13.POOL.status(),
             "ysa_set": ysa.enabled(), "ysa": ysa.POOL.status(),
             "supadata_set": supadata.enabled(), "supadata": supadata.POOL.status(),

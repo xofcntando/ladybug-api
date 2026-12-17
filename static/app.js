@@ -694,6 +694,25 @@ const TOOLS = [
   { g: 'YouTube Scraper API', id: 'ysa-shorts', name: 'Shorts', desc: 'Metadata for one YouTube Short.', fields: [T('id', 'Short link or id', { ph: 'YA_kX8hu1gg' })], submit: 'Get Short', run: get('/v1/ysa/shorts') },
   { g: 'YouTube Scraper API', id: 'ysa-email', name: 'Channel contacts', desc: 'Public business emails and links from a channel description.', fields: [T('channel', 'Handle, id or link', { ph: '@MrBeast' })], submit: 'Find contacts', run: get('/v1/ysa/email') },
   { g: 'YouTube Scraper API', id: 'ysa-status', name: 'Key status', desc: 'Whether the YouTube Scraper API key is loaded and usable. Costs no credits.', fields: [], submit: 'Check key', run: get('/v1/ysa/status') },
+  { g: 'YT-API', id: 'yr-search', name: 'Search', desc: 'Videos, channels and playlists for a query, with duration, type and date filters. Page with the continuation token.', fields: [T('query', 'Search', { def: 'lofi beats', ph: 'lofi beats' }), S('type', 'Type', [['', 'Any'], ['video', 'Videos'], ['channel', 'Channels'], ['playlist', 'Playlists'], ['movie', 'Movies'], ['show', 'Shows']]), S('duration', 'Length', [['', 'Any'], ['short', 'Under 4 min'], ['medium', '4 to 20 min'], ['long', 'Over 20 min']]), S('upload_date', 'Uploaded', [['', 'Any time'], ['hour', 'Last hour'], ['day', 'Today'], ['week', 'This week'], ['month', 'This month'], ['year', 'This year']]), S('sort_by', 'Sort', [['', 'Relevance'], ['date', 'Upload date'], ['views', 'View count'], ['rating', 'Rating']]), T('token', 'Next page token', { ph: 'continuation from a previous result' })], submit: 'Search', run: get('/v1/ytrapid/search') },
+  { g: 'YT-API', id: 'yr-suggest', name: 'Search suggestions', desc: 'Auto-complete suggestions for a partial query.', fields: [T('query', 'Start typing', { def: 'how to', ph: 'how to' })], submit: 'Suggest', run: get('/v1/ytrapid/suggest') },
+  { g: 'YT-API', id: 'yr-video', name: 'Video', desc: 'Title, description, views, likes, duration, keywords, channel and thumbnails.', fields: [T('id', 'Video link or id', { ph: 'dQw4w9WgXcQ' })], submit: 'Get video', run: get('/v1/ytrapid/video') },
+  { g: 'YT-API', id: 'yr-transcript', name: 'Transcript', desc: 'Timed transcript segments. Pick a language code to get a specific track.', fields: [T('id', 'Video link or id', { ph: 'dQw4w9WgXcQ' }), T('lang', 'Language code', { ph: 'en' })], submit: 'Get transcript', run: get('/v1/ytrapid/transcript') },
+  { g: 'YT-API', id: 'yr-subtitles', name: 'Subtitle tracks', desc: 'Every caption track of a video with a download link per language.', fields: [T('id', 'Video link or id', { ph: 'dQw4w9WgXcQ' })], submit: 'List tracks', run: get('/v1/ytrapid/subtitles') },
+  { g: 'YT-API', id: 'yr-comments', name: 'Comments', desc: 'Top or newest comments with likes and reply counts.', fields: [T('id', 'Video link or id', { ph: 'dQw4w9WgXcQ' }), S('sort_by', 'Order', [['', 'Top'], ['newest', 'Newest']])], submit: 'Get comments', run: get('/v1/ytrapid/comments') },
+  { g: 'YT-API', id: 'yr-related', name: 'Related videos', desc: 'Videos YouTube suggests next to a video.', fields: [T('id', 'Video link or id', { ph: 'dQw4w9WgXcQ' })], submit: 'Get related', run: get('/v1/ytrapid/related') },
+  { g: 'YT-API', id: 'yr-shorts', name: 'Short', desc: 'Metadata for one YouTube Short.', fields: [T('id', 'Short link or id', { ph: 'jOcyYhsc1mA' })], submit: 'Get Short', run: get('/v1/ytrapid/shorts') },
+  { g: 'YT-API', id: 'yr-channel', name: 'Channel', desc: 'Title, description, subscribers, country and links. Accepts a channel id (UC...), an @handle or a channel link.', fields: [T('id', 'Channel id, @handle or link', { def: '@TED', ph: '@TED' })], submit: 'Get channel', run: get('/v1/ytrapid/channel') },
+  { g: 'YT-API', id: 'yr-chvideos', name: 'Channel videos', desc: 'Latest, popular or oldest videos of a channel.', fields: [T('id', 'Channel id, @handle or link', { def: '@TED', ph: '@TED' }), S('sort_by', 'Sort', [['', 'Newest'], ['popular', 'Popular'], ['oldest', 'Oldest']])], submit: 'Get videos', run: get('/v1/ytrapid/channel/videos') },
+  { g: 'YT-API', id: 'yr-chshorts', name: 'Channel Shorts', desc: 'Shorts published by a channel.', fields: [T('id', 'Channel id, @handle or link', { ph: '@MrBeast' })], submit: 'Get Shorts', run: get('/v1/ytrapid/channel/shorts') },
+  { g: 'YT-API', id: 'yr-chplaylists', name: 'Channel playlists', desc: 'Playlists created by a channel.', fields: [T('id', 'Channel id, @handle or link', { ph: '@TED' })], submit: 'Get playlists', run: get('/v1/ytrapid/channel/playlists') },
+  { g: 'YT-API', id: 'yr-chlive', name: 'Channel live streams', desc: 'Live and past streams of a channel.', fields: [T('id', 'Channel id, @handle or link', { ph: '@NASA' })], submit: 'Get streams', run: get('/v1/ytrapid/channel/livestreams') },
+  { g: 'YT-API', id: 'yr-chcommunity', name: 'Channel community posts', desc: 'Text and image posts from the Community tab.', fields: [T('id', 'Channel id, @handle or link', { ph: '@TED' })], submit: 'Get posts', run: get('/v1/ytrapid/channel/community') },
+  { g: 'YT-API', id: 'yr-playlist', name: 'Playlist', desc: 'Playlist details and its videos.', fields: [T('id', 'Playlist link or id', { ph: 'PLMC9KNkIncKseYxDN2niH6glGRWKsLtde' })], submit: 'Get playlist', run: get('/v1/ytrapid/playlist') },
+  { g: 'YT-API', id: 'yr-trending', name: 'Trending', desc: 'What is trending now, by country and category.', fields: [T('geo', 'Country code', { def: 'US', ph: 'US' }), S('type', 'Category', [['', 'Now'], ['music', 'Music'], ['games', 'Gaming'], ['movies', 'Movies']])], submit: 'Get trending', run: get('/v1/ytrapid/trending') },
+  { g: 'YT-API', id: 'yr-hashtag', name: 'Hashtag', desc: 'Videos for a hashtag.', fields: [T('tag', 'Hashtag', { def: 'viral', ph: 'viral' })], submit: 'Search hashtag', run: get('/v1/ytrapid/hashtag') },
+  { g: 'YT-API', id: 'yr-resolve', name: 'Resolve link', desc: 'Turn a YouTube URL or @handle into its channel, video or playlist id.', fields: [T('url', 'Link or @handle', { def: 'https://www.youtube.com/@TED', ph: 'https://www.youtube.com/@TED' })], submit: 'Resolve', run: get('/v1/ytrapid/resolve') },
+  { g: 'YT-API', id: 'yr-status', name: 'Key status', desc: 'Whether the YT-API key is loaded and usable, plus the route list. Costs no quota.', fields: [], submit: 'Check key', run: get('/v1/ytrapid/status') },
 
   /* ---- Bible (NIV) ---- */
   { g: 'Bible', id: 'bible-verse', name: 'Bible verse (NIV)', desc: 'One verse. Book can be a name, an abbreviation or a number from 1 to 66.', fields: [T('book', 'Book', { def: 'John', ph: 'John, Gen, 43' }), { k: 'chapter', label: 'Chapter', type: 'number', def: 3 }, { k: 'verse', label: 'Verse', type: 'number', def: 16 }], submit: 'Get verse', run: get('/v1/bible/verse') },
@@ -860,6 +879,7 @@ const ICON_PATHS = {
   Media: '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>',
   YouTube: '<rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>',
   'YouTube Scraper API': '<rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="M8 12h8M13 9l3 3-3 3"/>',
+  'YT-API': '<rect x="3" y="5.5" width="18" height="13" rx="3.5"/><path d="M7.5 9.5 10 12l-2.5 2.5M12.5 14.5h4"/>',
   'Free media': '<path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/>',
   Images: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3L16 12l4 4"/>',
   AI: '<path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7L4.5 10.9 10.1 9z"/><path d="M19 3.5v3M17.5 5h3"/>',
@@ -894,6 +914,7 @@ const GROUP_INFO = {
   'Free media': 'NASA, Wikimedia Commons, Internet Archive, Pexels and Pixabay — keyless and licensed',
   YouTube: 'Search, inspect and download — self-hosted, no VDA key needed',
   'YouTube Scraper API': 'Search, videos, transcripts, channels, playlists and comments as JSON',
+  'YT-API': 'Search, videos, Shorts, channels, playlists, comments, transcripts, subtitles, trending and hashtags',
   Bible: 'NIV verses, chapters and random verse', Genius: 'Lyrics, songs, artists, albums and charts (owner only)', 'ChatGPT-42': 'Chat, images, speech, transcription and humanize (owner only)',
   'Study Bible': 'KJV passages, search, Strong’s lexicon, places and the daily passage (owner only)',
   Movies: 'Where to watch, search, discover, top 10 and new arrivals on every streaming service (owner only)', IMDb: 'Search, ratings, cast, reviews, charts and news from IMDb (owner only)', DeepSeek: 'DeepSeek V3 chat (owner only)', 'Ladybug AI': 'Chat, translate, summarize, code, images and voice. Built in Zimbabwe by Ntandomods (owner only)',
@@ -901,7 +922,7 @@ const GROUP_INFO = {
   'AI detector': 'How much of a text reads as ChatGPT, GPT-4 or Gemini (owner only)',
   'Music info': 'Deezer + iTunes metadata, covers and 30-second previews',
 };
-const FEATURED = new Set(['Media', 'YouTube', 'YouTube Scraper API', 'Free media', 'AI', 'Music info', 'Business', 'Anime']);
+const FEATURED = new Set(['Media', 'YouTube', 'YouTube Scraper API', 'YT-API', 'Free media', 'AI', 'Music info', 'Business', 'Anime']);
 const QUICK = [['dl', 'Download a video'], ['free-search', 'Find free media'], ['mi-search', 'Music metadata'], ['yt-engines', 'Check engines'], ['x-rmbg', 'Remove a background'], ['i-weather', 'Weather'], ['b-inv', 'Build an invoice'], ['a-rec', 'Anime recommendations'], ['desc', 'Write a product description'], ['qr', 'Make a QR code']];
 function home() {
   current = null;
