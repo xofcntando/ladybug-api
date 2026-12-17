@@ -134,3 +134,13 @@ html[data-theme=dark] .pr-err{color:#FFB9AE}
   .pr-key-display-row{flex-wrap:wrap}
   .pr-corner-uptime{display:none}
 }
+
+/* ---------- Beta layer (v7 "Ember") ---------- */
+.pr-brand{font:600 1.3rem/1 var(--display);letter-spacing:-.04em}
+.pr-brand .beta-chip{font-size:9px}
+.pr-top-nav{background:color-mix(in srgb,var(--paper) 78%,transparent);backdrop-filter:saturate(1.6) blur(18px)}
+.pr-hero h1{font:600 clamp(2.6rem,6vw,4.4rem)/1 var(--display);letter-spacing:-.055em;font-variation-settings:normal}
+.pr-tag{color:var(--red);letter-spacing:.18em}
+.pr-btn-primary{background:var(--grad);border-color:transparent;color:#fff;border-radius:99px;box-shadow:0 10px 24px -12px var(--red),inset 0 1px 0 rgba(255,255,255,.28)}
+.pr-btn-primary:hover{filter:brightness(1.07)}
+.pr-key-banner{border-radius:var(--r-lg)}
