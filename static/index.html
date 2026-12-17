@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Ladybug Console — download media, search free licensed media and music metadata, generate images, run AI, scrape, and use 170+ developer utilities from one place.">
-<title>Ladybug API</title>
+<title>Ladybug API - Beta</title>
 <link rel="icon" type="image/svg+xml" href="/ui/brand/favicon.svg">
 <link rel="apple-touch-icon" href="/ui/brand/apple-touch-icon.png">
-<meta name="theme-color" content="#F6F1E7">
-<meta property="og:title" content="Ladybug API">
+<meta name="theme-color" content="#0C0A09">
+<meta property="og:title" content="Ladybug API Beta">
 <meta property="og:description" content="One API for media, free licensed media, music metadata, images, AI, scraping, anime and business tools.">
 <meta property="og:image" content="/ui/brand/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,31 +18,37 @@
   (function () {
     try {
       var t = localStorage.getItem('lb_theme');
-      if (!t) t = "light";
+      if (!t) t = "dark";
       document.documentElement.dataset.theme = t;
     } catch (e) {}
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/ui/style.css?v=4.0.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/ui/style.css?v=5.0.0-beta">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="lb-mark" viewBox="0 0 64 64">
-<defs><radialGradient id="lbShell" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#F26B58"/><stop offset=".55" stop-color="#E4382B"/><stop offset="1" stop-color="#BC2A1E"/></radialGradient><clipPath id="lbClip"><circle cx="32" cy="37" r="24"/></clipPath></defs>
-<path d="M25.5 11.5C23.5 6 19.5 4.2 14.5 5M38.5 11.5C40.5 6 44.5 4.2 49.5 5" fill="none" stroke-width="2.6" stroke-linecap="round" style="stroke:var(--mark-ant,var(--mark-ink,#16130F))"/>
-<circle cx="32" cy="37" r="24" fill="url(#lbShell)"/>
-<g clip-path="url(#lbClip)"><path d="M32 22V62" stroke-width="2.8" style="stroke:var(--mark-ink,#16130F)"/>
-<g style="fill:var(--mark-ink,#16130F)"><circle cx="21.5" cy="35" r="4.8"/><circle cx="23.5" cy="49" r="3.6"/><circle cx="42.5" cy="33.5" r="4"/><circle cx="41.5" cy="46.5" r="4.6"/></g>
-<path d="M13 40C11.5 30 17 21.5 25 19" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.4" stroke-linecap="round"/></g>
-<path d="M18 22.5C18 13.5 24.5 9 32 9s14 4.5 14 13.5C42 20.5 37 19.6 32 19.6S22 20.5 18 22.5Z" style="fill:var(--mark-head,#16130F)"/>
-<g style="fill:var(--mark-eye,#fff)"><circle cx="26.2" cy="15.2" r="1.7"/><circle cx="37.8" cy="15.2" r="1.7"/></g></symbol></svg>
+<defs>
+<linearGradient id="shS" x1="18%" y1="8%" x2="82%" y2="96%"><stop offset="0" stop-color="#FF7A5C"/><stop offset=".5" stop-color="#F23B2A"/><stop offset="1" stop-color="#A81F16"/></linearGradient>
+<clipPath id="clS"><path d="M32 17C20 17 9.5 26 9.5 38.6 9.5 51 19.6 60 32 60S54.5 51 54.5 38.6C54.5 26 44 17 32 17Z"/></clipPath>
+</defs>
+<path d="M24.2 14.4C21.6 8.6 17.4 6.4 12.4 7.4M39.8 14.4C42.4 8.6 46.6 6.4 51.6 7.4" fill="none" style="stroke:var(--mark-ant,#14100D)" stroke-width="2.8" stroke-linecap="round"/>
+<circle cx="12" cy="7.6" r="2.3" style="fill:var(--mark-ant,#14100D)"/><circle cx="52" cy="7.6" r="2.3" style="fill:var(--mark-ant,#14100D)"/>
+<path d="M32 17C20 17 9.5 26 9.5 38.6 9.5 51 19.6 60 32 60S54.5 51 54.5 38.6C54.5 26 44 17 32 17Z" fill="url(#shS)"/>
+<g clip-path="url(#clS)">
+<path d="M32 19V62" style="stroke:var(--mark-ink,#14100D)" stroke-width="3" stroke-linecap="round"/>
+<g style="fill:var(--mark-ink,#14100D)"><circle cx="20.6" cy="36" r="5"/><circle cx="23" cy="50" r="3.6"/><circle cx="43.4" cy="35" r="4.2"/><circle cx="41.2" cy="49.4" r="4.4"/></g>
+<path d="M13.5 41C12 32 16.6 25 23.4 22.4" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="2.6" stroke-linecap="round"/>
+</g>
+<path d="M17.4 25.4C17.4 15.6 24 11 32 11s14.6 4.6 14.6 14.4C42.6 23 37.6 22 32 22S21.6 23 17.4 25.4Z" style="fill:var(--mark-head,#14100D)"/>
+<circle cx="25.8" cy="17.2" r="2" style="fill:var(--mark-eye,#FAF6EF)"/><circle cx="38.2" cy="17.2" r="2" style="fill:var(--mark-eye,#FAF6EF)"/></symbol></svg>
 <header class="top">
   <button class="iconbtn navtoggle" id="navtoggle" type="button" aria-label="Open tools menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <a class="brand" href="#home" aria-label="Ladybug home">
     <svg class="mark" width="32" height="32" aria-hidden="true"><use href="#lb-mark"/></svg>
-    <span class="word">ladybug</span>
+    <span class="word">ladybug</span><span class="beta-chip" title="Public beta">BETA</span>
   </a>
   <button class="searchbtn" id="palettebtn" type="button" aria-label="Search tools (Ctrl+K)">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -70,7 +76,7 @@
 <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
 <!-- status pill must exist before app.js runs -->
 <button class="status-pill" id="statuspill" type="button" title="Click to check the API again"><span class="sp-dot"></span><span id="statustext">Checking…</span></button>
-<script src="/ui/app.js?v=4.0.0"></script>
+<script src="/ui/app.js?v=5.0.0-beta"></script>
 
 </body>
 </html>

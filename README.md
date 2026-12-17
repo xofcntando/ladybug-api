@@ -33,7 +33,7 @@ All under `/v1` need `X-API-Key`. Full interactive list at `/docs`.
 | Cards | `GET/POST /welcome` and `/goodbye` return a 1024x450 "Ladybug Crafting" card. Options: `username`, `avatar` (URL), `group`, `count`, `message`, `background` (URL), `theme` (ladybug, dark, light, sakura, ocean, forest), `format` (png, jpeg, webp), `brand` (true/false), `store`. Example: `/v1/welcome?username=Sam&avatar=URL&group=My%20Group&count=128&apikey=KEY` |
 | AI | `POST /ai/chat`, `/summarize`, `/translate`, `/product-description`, `/classify`, `/seo-meta`, `/customer-reply`, `/rewrite` |
 | Ladybug model | `POST /v1/chat/completions` (OpenAI-compatible, `stream` supported), `GET /v1/models`, `GET /v1/models/{id}`, `POST /v1/ai/ladybug`, `GET /v1/ai/ladybug/info` |
-| Internal (owner only) | `GET /v1/ytstream/links`, `/v1/mp36/links`, `/v1/shazam/recognize`, `/v1/bible/verse|chapter|books|random` and their `status` twins. Not in the console, and a customer key gets `403`: these are the RapidAPI services we resell, used internally by the download chain. |
+| Internal (owner only) | `GET /v1/ytstream/links`, `/v1/mp36/links`, `/v1/ytdl13/links`, `/v1/shazam/recognize`, `/v1/bible/verse|chapter|books|random` and their `status` twins. Not in the console, and a customer key gets `403`: these are the RapidAPI services we resell, used internally by the download chain. |
 | AI detector (owner only) | `POST /v1/aidetect/text` with `{"text": "..."}` returns `ai_percent`, `human_percent`, a `verdict` and the per-sentence list. `GET /v1/aidetect/status`. Wraps `ai-content-detector-ai-gpt.p.rapidapi.com`; set `AIDETECTOR_API_KEY`. |
 | RapidAPI gateway (owner only) | `GET/POST /v1/rapid/<provider>/<tool>` for providers `openai`, `flux`, `gsearch`, `spotifydl`, `spotify`, `social`, `tiktok`, `igdl`, `websearch` (Real-Time Web Search), `simplegpt`, `swiftai`, `copilot`, `openaitts` (see `GET /v1/rapid` for the live tool count, listed at `GET /v1/rapid`). Parameters come from the query string (GET) or a JSON body (POST). Set `RAPIDAPI_KEY` once, or one variable per provider. Catalog: `static/rapid_catalog.json`, rebuilt with `scripts/build_rapid_catalog.py`. |
 | Shazam audio or video | `GET /v1/shazam/recognize?url=` and `POST /v1/shazam/recognize` accept audio or video (mp4, mov, webm...). Video sound is cut to a 20 s clip with ffmpeg. Optional `start` (seconds). |
@@ -107,6 +107,22 @@ MP36_TIMEOUT=120          # how long to wait for a conversion (it polls every 3 
 ```
 
 `GET /v1/mp36/links?url=...` returns `{title, duration, filesize, url}` and stores nothing.
+
+### YTDL13 (RapidAPI)
+`app/ytdl13.py` talks to `https://ytdl13.p.rapidapi.com/api.php?link=<youtube url>` (the same service the
+`mcp-remote ... x-api-host: ytdl13.p.rapidapi.com` block exposes to AI clients) and registers `ytdl13` in the
+engine chain right after `mp36`, so `/v1/media/ytmp3`, `/ytmp4`, `/download` and `/v1/yt/play` get one more fallback.
+The provider publishes no response schema, so the parser walks whatever JSON comes back, collects every direct
+media URL with its hints (quality, extension, mime, audio / video flags) and picks from those. Upstream errors
+become a clean 502 and the chain moves on. Answers are cached for `YTDL13_CACHE_SECONDS` because every call is metered.
+
+```
+YTDL13_API_KEY=...        # comma separated keys are rotated; a 429 key cools down for 10 min
+YTDL13_HOST=ytdl13.p.rapidapi.com
+YTDL13_CACHE_SECONDS=300
+```
+
+Owner-only routes: `GET /v1/ytdl13/status`, `/v1/ytdl13/links?url=&quality=360` (best audio + video link and every link found, nothing stored) and `/v1/ytdl13/raw?url=` (the untouched provider answer, for debugging).
 Add `cut=true&start=00:00:30&end=00:00:45` to have the service trim the file before you download
 it, which is also the cheapest way to use it (RapidAPI bills per minute of MP3).
 

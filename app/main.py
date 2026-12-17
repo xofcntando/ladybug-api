@@ -26,6 +26,7 @@ from .ai_media import router as ai_media_router
 from .ladybug_ai import router as ladybug_ai_router
 from .ytstream import router as ytstream_router
 from .mp36 import router as mp36_router
+from .ytdl13 import router as ytdl13_router
 from .shazam import router as shazam_router
 from .bible import router as bible_router
 from .aidetector import router as aidetect_router
@@ -143,6 +144,7 @@ app.include_router(ai_media_router, dependencies=auth)
 app.include_router(ladybug_ai_router, dependencies=auth)  # our own model: /v1/chat/completions, /v1/models
 app.include_router(ytstream_router, dependencies=internal)  # YTStream (RapidAPI): internal supply
 app.include_router(mp36_router, dependencies=internal)  # YouTube MP3 (RapidAPI): internal supply
+app.include_router(ytdl13_router, dependencies=internal)  # YTDL13 (RapidAPI): internal supply
 app.include_router(shazam_router, dependencies=internal)  # Shazam (RapidAPI): internal supply
 app.include_router(bible_router, dependencies=internal)  # NIV Bible (RapidAPI): internal supply
 app.include_router(aidetect_router, dependencies=internal)  # AI Content Detector (RapidAPI): owner-only

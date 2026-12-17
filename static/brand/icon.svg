@@ -1,14 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128" role="img" aria-label="Ladybug"><rect width="128" height="128" rx="30" fill="#F7F6F3"/><g transform="translate(14 17) scale(1.56)"><defs>
-<radialGradient id="shelli" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#F26B58"/><stop offset=".55" stop-color="#E4382B"/><stop offset="1" stop-color="#BC2A1E"/></radialGradient>
-<clipPath id="clipi"><circle cx="32" cy="37" r="24"/></clipPath></defs>
-<path d="M25.5 11.5C23.5 6 19.5 4.2 14.5 5" fill="none" stroke="#16130F" stroke-width="2.6" stroke-linecap="round"/>
-<path d="M38.5 11.5C40.5 6 44.5 4.2 49.5 5" fill="none" stroke="#16130F" stroke-width="2.6" stroke-linecap="round"/>
-<circle cx="32" cy="37" r="24" fill="url(#shelli)"/>
-<g clip-path="url(#clipi)">
-<path d="M32 22V62" stroke="#16130F" stroke-width="2.8"/>
-<circle cx="21.5" cy="35" r="4.8" fill="#16130F"/><circle cx="23.5" cy="49" r="3.6" fill="#16130F"/>
-<circle cx="42.5" cy="33.5" r="4" fill="#16130F"/><circle cx="41.5" cy="46.5" r="4.6" fill="#16130F"/>
-<path d="M13 40C11.5 30 17 21.5 25 19" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2.4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" role="img" aria-label="Ladybug Beta"><defs>
+<linearGradient id="bgi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B1F19"/><stop offset="1" stop-color="#0E0B09"/></linearGradient>
+<radialGradient id="gli" cx="50%" cy="58%" r="50%"><stop offset="0" stop-color="#F23B2A" stop-opacity=".42"/><stop offset="1" stop-color="#F23B2A" stop-opacity="0"/></radialGradient></defs>
+<rect width="64" height="64" rx="14.4" fill="url(#bgi)"/><rect width="64" height="64" rx="14.4" fill="url(#gli)"/>
+<g transform="translate(5.76 6.4) scale(.82)"><defs>
+<linearGradient id="shi" x1="18%" y1="8%" x2="82%" y2="96%"><stop offset="0" stop-color="#FF7A5C"/><stop offset=".5" stop-color="#F23B2A"/><stop offset="1" stop-color="#A81F16"/></linearGradient>
+<clipPath id="cli"><path d="M32 17C20 17 9.5 26 9.5 38.6 9.5 51 19.6 60 32 60S54.5 51 54.5 38.6C54.5 26 44 17 32 17Z"/></clipPath>
+</defs>
+<path d="M24.2 14.4C21.6 8.6 17.4 6.4 12.4 7.4M39.8 14.4C42.4 8.6 46.6 6.4 51.6 7.4" fill="none" stroke="#F4EDE2" stroke-width="2.8" stroke-linecap="round"/>
+<circle cx="12" cy="7.6" r="2.3" fill="#F4EDE2"/><circle cx="52" cy="7.6" r="2.3" fill="#F4EDE2"/>
+<path d="M32 17C20 17 9.5 26 9.5 38.6 9.5 51 19.6 60 32 60S54.5 51 54.5 38.6C54.5 26 44 17 32 17Z" fill="url(#shi)"/>
+<g clip-path="url(#cli)">
+<path d="M32 19V62" stroke="#14100D" stroke-width="3" stroke-linecap="round"/>
+<g fill="#14100D"><circle cx="20.6" cy="36" r="5"/><circle cx="23" cy="50" r="3.6"/><circle cx="43.4" cy="35" r="4.2"/><circle cx="41.2" cy="49.4" r="4.4"/></g>
+<path d="M13.5 41C12 32 16.6 25 23.4 22.4" fill="none" stroke="#fff" stroke-opacity=".34" stroke-width="2.6" stroke-linecap="round"/>
 </g>
-<path d="M18 22.5C18 13.5 24.5 9 32 9s14 4.5 14 13.5C42 20.5 37 19.6 32 19.6S22 20.5 18 22.5Z" fill="#16130F"/>
-<circle cx="26.2" cy="15.2" r="1.7" fill="#fff"/><circle cx="37.8" cy="15.2" r="1.7" fill="#fff"/></g></svg>
+<path d="M17.4 25.4C17.4 15.6 24 11 32 11s14.6 4.6 14.6 14.4C42.6 23 37.6 22 32 22S21.6 23 17.4 25.4Z" fill="#F4EDE2"/>
+<circle cx="25.8" cy="17.2" r="2" fill="#14100D"/><circle cx="38.2" cy="17.2" r="2" fill="#14100D"/></g>
+<circle cx="53" cy="11" r="3.4" fill="#FFB547"/></svg>
