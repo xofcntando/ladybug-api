@@ -24,6 +24,7 @@ All under `/v1` need `X-API-Key`. Full interactive list at `/docs`.
 | Info | `GET /info/weather?city=|lat=&lon=&units=&days=`, `/info/geocode?q=`, `/info/holidays?country=&year=&upcoming=`, `/info/crypto?ids=&vs=`, `/info/wiki?q=`, `/info/books?q=`, `/info/hn?kind=top|new|best|ask|show|job`, `/info/ip?ip=`, `/info/dictionary?word=&related=` (definitions, phonetics, audio, examples, synonyms, antonyms, rhymes), `/info/trivia?amount=&category=&difficulty=&type=` (quiz questions with shuffled answers), `/info/song?q=|title=&artist=&limit=` (artist, album, cover, 30s preview, release date, genre, store links; Deezer + iTunes), `/info/time?city=|lat=&lon=|tz=` (local time, UTC offset, DST, sunrise/sunset) |
 | Supadata | `GET /supadata/status`, `/supadata/video?url=|id=`, `/supadata/channel?id=`, `/supadata/channel/videos?id=&limit=&type=all|video|short|live`, `/supadata/playlist?id=`, `/supadata/playlist/videos?id=`, `/supadata/search?query=&type=&upload_date=&duration=&sort_by=&limit=&next_page_token=`, `/supadata/transcript?url=&lang=&text=&mode=auto|native|generate` (YouTube, TikTok, Instagram, X, Facebook, file URLs; long media returns a job, poll `/supadata/transcript/job/{id}`), `/supadata/translate?lang=&url=|id=`, `/supadata/metadata?url=`; `POST /supadata/batch/transcripts`, `/supadata/batch/videos` (`videoIds` / `playlistId` / `channelId`), `GET /supadata/batch/{jobId}`. Needs `SUPADATA_API_KEY`. |
 | YouTube Scraper API | `GET /ysa/status`, `/ysa/video?url=|id=`, `/ysa/shorts?url=|id=`, `/ysa/search?query=`, `/ysa/channel?channel=|page_token=`, `/ysa/playlist?url=|id=`, `/ysa/comments?url=|id=&sort=top|newest&page_token=`, `/ysa/transcript?url=|id=&format=both|segments|text&units=seconds|ms`, `/ysa/email?channel=`. Primary data provider for `/yt/search`, `/yt/transcript`, `/yt/channel`, `/yt/playlist`, `/media/info` and (when no `YOUTUBE_API_KEY` is set) `/youtube/*`, tried before Supadata. Metadata only, no media files; 5 credits per call, results cached `YTSCRAPER_CACHE_SECONDS` (900). Needs `YTSCRAPER_API_KEY` (several keys: comma separated). |
+| YT-API (RapidAPI) | `GET /ytrapid/search?query=` (filters: `type`, `duration`, `upload_date`, `sort_by`; page with `token`), `/ytrapid/suggest`, `/ytrapid/video?id=|link`, `/ytrapid/shorts`, `/ytrapid/shorts/sequence`, `/ytrapid/related`, `/ytrapid/comments?sort_by=top|newest`, `/ytrapid/transcript?id=&lang=`, `/ytrapid/subtitles`, `/ytrapid/subtitle?url=&format=&targetLang=`, `/ytrapid/playlist`, `/ytrapid/mix`, `/ytrapid/trending`, `/ytrapid/hype`, `/ytrapid/charts`, `/ytrapid/hashtag?tag=`, `/ytrapid/resolve?url=`, `/ytrapid/channel?id=|@handle|link` plus `/ytrapid/channel/home|videos|shorts|livestreams|playlists|community|channels|store|search`, `/ytrapid/post`, `/ytrapid/post/comments`, `/ytrapid/status`. Video params take a full YouTube link, channel params take `@handle`. Results cached `YTRAPID_CACHE_SECONDS` (600). Needs `YTRAPID_API_KEY`. |
 | Vid Kraken | `GET /vidkraken/status`, `/vidkraken/info?url=`, `/vidkraken/link?url=&format=audio-mp3|audio|audio-aac|360|480|720|1080&start=&end=&language=&wait=true` (returns Vid Kraken's CDN link, nothing stored here), `/vidkraken/job/{id}`; `POST /vidkraken/channel` (account add-on). Needs `VIDKRAKEN_API_KEY`. |
 | Media | `GET /media/ytmp3?url=&kbps=128`, `/media/ytmp4?url=&quality=360`, `/media/download?url=&type=audio|video`, `/media/info?url=` |
 | Music | `GET /music/sources`, `/music/search?q=&source=all|archive|ccmixter|openverse|audius&limit=&commercial_only=`, `/music/trending`, `/music/info?id=`, `/music/download?id=&stream=true` |
@@ -33,7 +34,7 @@ All under `/v1` need `X-API-Key`. Full interactive list at `/docs`.
 | Cards | `GET/POST /welcome` and `/goodbye` return a 1024x450 "Ladybug Crafting" card. Options: `username`, `avatar` (URL), `group`, `count`, `message`, `background` (URL), `theme` (ladybug, dark, light, sakura, ocean, forest), `format` (png, jpeg, webp), `brand` (true/false), `store`. Example: `/v1/welcome?username=Sam&avatar=URL&group=My%20Group&count=128&apikey=KEY` |
 | AI | `POST /ai/chat`, `/summarize`, `/translate`, `/product-description`, `/classify`, `/seo-meta`, `/customer-reply`, `/rewrite` |
 | Ladybug model | `POST /v1/chat/completions` (OpenAI-compatible, `stream` supported), `GET /v1/models`, `GET /v1/models/{id}`, `POST /v1/ai/ladybug`, `GET /v1/ai/ladybug/info` |
-| Internal (owner only) | `GET /v1/ytstream/links`, `/v1/mp36/links`, `/v1/ytdl13/links`, `/v1/shazam/recognize`, `/v1/bible/verse|chapter|books|random` and their `status` twins. Not in the console, and a customer key gets `403`: these are the RapidAPI services we resell, used internally by the download chain. |
+| Internal (owner only) | `GET /v1/ytstream/links`, `/v1/mp36/links`, `/v1/ytdl13/links`, `/v1/ytrapid/links`, `/v1/shazam/recognize`, `/v1/bible/verse|chapter|books|random` and their `status` twins. Not in the console, and a customer key gets `403`: these are the RapidAPI services we resell, used internally by the download chain. |
 | AI detector (owner only) | `POST /v1/aidetect/text` with `{"text": "..."}` returns `ai_percent`, `human_percent`, a `verdict` and the per-sentence list. `GET /v1/aidetect/status`. Wraps `ai-content-detector-ai-gpt.p.rapidapi.com`; set `AIDETECTOR_API_KEY`. |
 | RapidAPI gateway (owner only) | `GET/POST /v1/rapid/<provider>/<tool>` for providers `openai`, `flux`, `gsearch`, `spotifydl`, `spotify`, `social`, `tiktok`, `igdl`, `websearch` (Real-Time Web Search), `simplegpt`, `swiftai`, `copilot`, `openaitts` (see `GET /v1/rapid` for the live tool count, listed at `GET /v1/rapid`). Parameters come from the query string (GET) or a JSON body (POST). Set `RAPIDAPI_KEY` once, or one variable per provider. Catalog: `static/rapid_catalog.json`, rebuilt with `scripts/build_rapid_catalog.py`. |
 | Shazam audio or video | `GET /v1/shazam/recognize?url=` and `POST /v1/shazam/recognize` accept audio or video (mp4, mov, webm...). Video sound is cut to a 20 s clip with ffmpeg. Optional `start` (seconds). |
@@ -107,6 +108,24 @@ MP36_TIMEOUT=120          # how long to wait for a conversion (it polls every 3 
 ```
 
 `GET /v1/mp36/links?url=...` returns `{title, duration, filesize, url}` and stores nothing.
+
+### YT-API (RapidAPI)
+`app/ytrapid.py` wraps `https://yt-api.p.rapidapi.com` (the `mcp-remote ... x-api-host: yt-api.p.rapidapi.com` block exposes
+the same service to AI clients). Every data route under `/v1/ytrapid/*` is generated from one table (`ENDPOINTS`), validates the
+required parameter, forwards only the parameters the provider documents, caches the answer (each call is metered) and turns
+provider failures into a clean 4xx/5xx. A full YouTube link works wherever a video id is expected, `@handle` or a channel link
+wherever a channel id is expected. The console lists them under the **YT-API** group.
+
+```
+YTRAPID_API_KEY=...       # the same RapidAPI key works for every host you are subscribed to; comma separated keys are rotated
+YTRAPID_HOST=yt-api.p.rapidapi.com
+YTRAPID_CACHE_SECONDS=600
+YTRAPID_DOWNLOADS=0       # 1 = also use /dl as a server-side download fallback (see below)
+```
+
+`GET /v1/ytrapid/links?url=` (owner only) returns the CDN links from the provider's `/dl`. Those links carry an `ip=` parameter and
+are bound to the network that requested them, so a download from this server answers **403** (checked 2026-12-17). That is why
+the download fallback is opt-in; keep it off unless the server egresses through an address the links accept.
 
 ### YTDL13 (RapidAPI)
 `app/ytdl13.py` talks to `https://ytdl13.p.rapidapi.com/api.php?link=<youtube url>` (the same service the
