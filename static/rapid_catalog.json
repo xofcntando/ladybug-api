@@ -5469,5 +5469,294 @@
     ]
    }
   ]
+ },
+ "ytcloud": {
+  "host": "cloud-api-hub-youtube-downloader.p.rapidapi.com",
+  "group": "YouTube Downloader (Cloud API Hub)",
+  "env": "YTCLOUD_API_KEY",
+  "blurb": "YouTube download links, muxed audio/video, and video metadata",
+  "tools": [
+   {
+    "id": "googlevideocom-download-links",
+    "name": "Googlevideocom download links",
+    "desc": "**object**\nGrabs Youtube download links directly from Google Video server valid for 6 hours. Includes additional formats, and ready to download deciphered URL. Note that high quality videos are muted.",
+    "method": "GET",
+    "path": "/download",
+    "params": [
+     {
+      "k": "filter",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "SAmeMF1b_jU"
+     },
+     {
+      "k": "quality",
+      "type": "text",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "video-audiostreams-muxer",
+    "name": "Video audiostreams muxer",
+    "desc": "**object**\nVideo & Audio Muxer which generates directly downloadable links and subtitles from a Youtube video.",
+    "method": "GET",
+    "path": "/mux",
+    "params": [
+     {
+      "k": "audioFormat",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "audioOnly",
+      "type": "boolean",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "codec",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "endTime",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "SAmeMF1b_jU"
+     },
+     {
+      "k": "language",
+      "type": "text",
+      "in": "query",
+      "required": false,
+      "default": "en"
+     },
+     {
+      "k": "quality",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "startTime",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "subtitleLang",
+      "type": "text",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "videoOnly",
+      "type": "boolean",
+      "in": "query",
+      "required": false
+     },
+     {
+      "k": "watermark",
+      "type": "json",
+      "in": "query",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "video-metainfo",
+    "name": "Video metainfo",
+    "desc": "**Object**\nGets metainfo from a video.",
+    "method": "GET",
+    "path": "/info",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "SAmeMF1b_jU"
+     }
+    ]
+   },
+   {
+    "id": "video-channel-owner-name",
+    "name": "Video channel owner name",
+    "desc": "**string**\nChannel title for the channel that the video belongs to.",
+    "method": "GET",
+    "path": "/info/channelName",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "SAmeMF1b_jU"
+     }
+    ]
+   },
+   {
+    "id": "video-thumbnails",
+    "name": "Video thumbnails",
+    "desc": "**object**\nA map of thumbnail images associated with the video. For each object in the map, the key is the name of the thumbnail image, and the value is an object that contains other information about",
+    "method": "GET",
+    "path": "/info/thumbnails",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "SAmeMF1b_jU"
+     }
+    ]
+   },
+   {
+    "id": "video-height",
+    "name": "Video height",
+    "desc": "**unsigned integer**\nThe encoded video content's maximum height in pixels.",
+    "method": "GET",
+    "path": "/info/height",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "SAmeMF1b_jU"
+     }
+    ]
+   },
+   {
+    "id": "video-width",
+    "name": "Video width",
+    "desc": "**unsigned integer**\nThe encoded video content's maximum width in pixels.",
+    "method": "GET",
+    "path": "/info/width",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "SAmeMF1b_jU"
+     }
+    ]
+   },
+   {
+    "id": "video-title",
+    "name": "Video title",
+    "desc": "**string**\nThe localized video title.",
+    "method": "GET",
+    "path": "/info/title",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "SAmeMF1b_jU"
+     }
+    ]
+   },
+   {
+    "id": "video-description",
+    "name": "Video description",
+    "desc": "**string**\nThe localized video description.",
+    "method": "GET",
+    "path": "/info/description",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "SAmeMF1b_jU"
+     }
+    ]
+   },
+   {
+    "id": "video-duration",
+    "name": "Video duration",
+    "desc": "**string**\nThe length of the video. The property value is an [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601#Durations) duration.",
+    "method": "GET",
+    "path": "/info/duration",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "v4zTAkLKgm4"
+     }
+    ]
+   },
+   {
+    "id": "video-view-count",
+    "name": "Video view count",
+    "desc": "**unsigned long**\nThe number of times the video has been viewed.",
+    "method": "GET",
+    "path": "/info/viewCount",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "SAmeMF1b_jU"
+     }
+    ]
+   },
+   {
+    "id": "video-category",
+    "name": "Video category",
+    "desc": "**string**\nThe YouTube video category associated with the video.",
+    "method": "GET",
+    "path": "/info/category",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "SAmeMF1b_jU"
+     }
+    ]
+   },
+   {
+    "id": "video-channel-owner-id",
+    "name": "Video channel owner ID",
+    "desc": "**string**\nThe ID that YouTube uses to uniquely identify the channel that the video was uploaded to.",
+    "method": "GET",
+    "path": "/info/channelId",
+    "params": [
+     {
+      "k": "id",
+      "type": "text",
+      "in": "query",
+      "required": true,
+      "default": "SAmeMF1b_jU"
+     }
+    ]
+   }
+  ]
  }
 }

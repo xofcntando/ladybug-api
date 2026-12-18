@@ -26,6 +26,7 @@ PROVIDERS = [
     ("adultgpt", "adult-gpt.p.rapidapi.com", "Adult GPT (18+)", "ADULTGPT_API_KEY", "Adults-only companion chat. Owner-only, 18+ audiences only"),
     ("nsfw", "nsfw-detector5.p.rapidapi.com", "NSFW Detector", "NSFW_API_KEY", "Check an image URL for nudity, explicit or harmful content (moderation)"),
     ("phototoanime", "phototoanime1.p.rapidapi.com", "Photo to Anime", "PHOTOTOANIME_API_KEY", "Turn a portrait into anime, cartoon or Studio Ghibli style"),
+    ("ytcloud", "cloud-api-hub-youtube-downloader.p.rapidapi.com", "YouTube Downloader (Cloud API Hub)", "YTCLOUD_API_KEY", "YouTube download links, muxed audio/video, and video metadata"),
     ("openaitts", "open-ai-text-to-speech1.p.rapidapi.com", "OpenAI Text to Speech", "OPENAITTS_API_KEY", "Text to speech with OpenAI voices"),
 ]
 # The MCP listing names some inputs `x-<name>`. Upstream they are plain body fields, except Swift AI's

@@ -133,6 +133,8 @@ services:
         sync: false
       - key: PHOTOTOANIME_API_KEY   # RapidAPI "PhotoToAnime": /v1/rapid/phototoanime/* (cartoonize, cartoonize-pro, ghibli). Falls back to RAPIDAPI_KEY
         sync: false
+      - key: YTCLOUD_API_KEY   # RapidAPI "Cloud Api Hub YouTube Downloader": /v1/rapid/ytcloud/* (download links, mux, info). Falls back to RAPIDAPI_KEY
+        sync: false
       - key: BGREMOVER_API_KEY   # RapidAPI "AI Background Remover": /v1/bgremove/* (remove, mask, color, gradient, blur, shadow, generate). Falls back to RAPIDAPI_KEY
         sync: false
       - key: OPENAITTS_API_KEY   # RapidAPI "Open AI Text to Speech": /v1/rapid/openaitts/*. Falls back to RAPIDAPI_KEY
