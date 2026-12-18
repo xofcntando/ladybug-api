@@ -12,7 +12,7 @@ the catalog and never from the caller, so this cannot be pointed at another host
 
 Keys: each provider reads its own env var (OPENAI21_API_KEY, FLUX_API_KEY, GSEARCH_API_KEY,
 SPOTIFYDL_API_KEY, SPOTIFY_API_KEY, SOCIALDL_API_KEY, TIKTOK_API_KEY, WEBSEARCH_API_KEY, SIMPLEGPT_API_KEY, SWIFTAI_API_KEY,
-CHATGPT26_API_KEY, ADULTGPT_API_KEY, NSFW_API_KEY, COPILOT_API_KEY, OPENAITTS_API_KEY). When that is empty it
+CHATGPT26_API_KEY, ADULTGPT_API_KEY, NSFW_API_KEY, PHOTOTOANIME_API_KEY, COPILOT_API_KEY, OPENAITTS_API_KEY). When that is empty it
 falls back to `RAPIDAPI_KEY`, so one RapidAPI key can power all of them. Rebuild the catalog with
 scripts/build_rapid_catalog.py.
 """

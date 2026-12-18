@@ -503,6 +503,7 @@ Limits and gotchas:
 - `GET/POST /v1/rapid/chatgpt26/<tool>` Chat GPT 26: `supported-models`, `chat`, `responses`, `chat-completion`. Env `CHATGPT26_API_KEY`.
 - `GET/POST /v1/rapid/adultgpt/<tool>` Adult GPT (18+ companion chat). Env `ADULTGPT_API_KEY`. Never expose to the public.
 - `GET/POST /v1/rapid/nsfw/<tool>` NSFW Detector (`detect-multi-class-from-url`, `detect-nudity-from-url`): image moderation by URL. Env `NSFW_API_KEY`.
+- `GET/POST /v1/rapid/phototoanime/<tool>` PhotoToAnime (`cartoonize`, `cartoonize-pro`, `ghibli`): send `image_url`. Env `PHOTOTOANIME_API_KEY`.
 - `POST /v1/bgremove/<remove|mask|color|gradient|blur|shadow|generate>` AI Background Remover (`app/bgremove.py`): send a `file` upload or an image `url`, get a PNG. Env `BGREMOVER_API_KEY`.
 
 All three fall back to `RAPIDAPI_KEY` when their own variable is empty.

@@ -5390,5 +5390,84 @@
     ]
    }
   ]
+ },
+ "phototoanime": {
+  "host": "phototoanime1.p.rapidapi.com",
+  "group": "Photo to Anime",
+  "env": "PHOTOTOANIME_API_KEY",
+  "blurb": "Turn a portrait into anime, cartoon or Studio Ghibli style",
+  "tools": [
+   {
+    "id": "cartoonize",
+    "name": "Cartoonize",
+    "desc": "Transform a portrait photo into an anime/cartoon style. Upload a file directly or provide a public image URL. Choose from 7 styles: anime, 3d, handdrawn, sketch, artstyle, design, illustration.",
+    "method": "POST",
+    "path": "/cartoonize",
+    "params": [
+     {
+      "k": "image_url",
+      "type": "text",
+      "in": "body",
+      "required": true
+     },
+     {
+      "k": "style",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "default": "anime"
+     }
+    ]
+   },
+   {
+    "id": "cartoonizepro",
+    "name": "CartoonizePro",
+    "desc": "Transform a portrait photo using premium high-quality artistic styles. Choose from 6 styles: cartoon, caricature, arcane, comic, pixar, illustration. Optionally specify a style_id for sub-style variat",
+    "method": "POST",
+    "path": "/cartoonize-pro",
+    "params": [
+     {
+      "k": "image_url",
+      "type": "text",
+      "in": "body",
+      "required": true
+     },
+     {
+      "k": "style",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "default": "cartoon"
+     },
+     {
+      "k": "style_degree",
+      "type": "number",
+      "in": "body",
+      "required": false
+     },
+     {
+      "k": "style_id",
+      "type": "text",
+      "in": "body",
+      "required": false
+     }
+    ]
+   },
+   {
+    "id": "ghibli",
+    "name": "Ghibli",
+    "desc": "Transform a photo into Studio Ghibli anime style. Automatically detects and enhances faces for high-quality results. Upload a file directly or provide a public image URL.",
+    "method": "POST",
+    "path": "/ghibli",
+    "params": [
+     {
+      "k": "image_url",
+      "type": "text",
+      "in": "body",
+      "required": true
+     }
+    ]
+   }
+  ]
  }
 }
