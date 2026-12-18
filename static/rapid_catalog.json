@@ -5758,5 +5758,36 @@
     ]
    }
   ]
+ },
+ "funfacts": {
+  "host": "fun-facts1.p.rapidapi.com",
+  "group": "Fun Facts",
+  "env": "FUNFACTS_API_KEY",
+  "blurb": "Random fun facts",
+  "tools": [
+   {
+    "id": "fun-fact",
+    "name": "Fun fact",
+    "desc": "returns radomly generated facts on each all",
+    "method": "GET",
+    "path": "/api/fun-facts",
+    "params": [
+     {
+      "k": "key1",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "value"
+     },
+     {
+      "k": "key2",
+      "type": "text",
+      "in": "body",
+      "required": false,
+      "example": "value"
+     }
+    ]
+   }
+  ]
  }
 }

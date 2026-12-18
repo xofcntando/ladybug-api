@@ -505,6 +505,8 @@ Limits and gotchas:
 - `GET/POST /v1/rapid/nsfw/<tool>` NSFW Detector (`detect-multi-class-from-url`, `detect-nudity-from-url`): image moderation by URL. Env `NSFW_API_KEY`.
 - `GET/POST /v1/rapid/phototoanime/<tool>` PhotoToAnime (`cartoonize`, `cartoonize-pro`, `ghibli`): send `image_url`. Env `PHOTOTOANIME_API_KEY`.
 - `GET /v1/rapid/ytcloud/<tool>` Cloud API Hub YouTube Downloader (`googlevideocom-download-links`, `video-audiostreams-muxer`, `video-metainfo` and single-field info tools; param `id` = video id). Env `YTCLOUD_API_KEY`.
+- `GET /v1/rapid/funfacts/fun-fact` Fun Facts. Env `FUNFACTS_API_KEY`.
+- **Ntandomods Quotes API** (`app/ntandomods.py`, any valid API key): `GET /v1/ntandomods/quotes/random|daily|{id}`, `GET /v1/ntandomods/quotes?q=&author=&page=&limit=`, `/authors`, `/stats`. 1,000 quotes bundled in `app/data/ntandomods_quotes.json`, no upstream.
 - `POST /v1/bgremove/<remove|mask|color|gradient|blur|shadow|generate>` AI Background Remover (`app/bgremove.py`): send a `file` upload or an image `url`, get a PNG. Env `BGREMOVER_API_KEY`.
 
 All three fall back to `RAPIDAPI_KEY` when their own variable is empty.
