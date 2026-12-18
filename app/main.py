@@ -33,6 +33,7 @@ from .bible import router as bible_router
 from .aidetector import router as aidetect_router
 from .rapid import router as rapid_router
 from .chatgpt42 import router as chatgpt42_router
+from .bgremove import router as bgremove_router
 from .genius import router as genius_router
 from .movies import router as movies_router
 from .imdb import router as imdb_router
@@ -153,6 +154,7 @@ app.include_router(bible_router, dependencies=internal)  # NIV Bible (RapidAPI):
 app.include_router(aidetect_router, dependencies=internal)  # AI Content Detector (RapidAPI): owner-only
 app.include_router(rapid_router, dependencies=internal)  # OpenAI, Flux, Google, Spotify x2, social + TikTok downloaders (RapidAPI): owner-only
 app.include_router(chatgpt42_router, dependencies=internal)  # ChatGPT-42 (RapidAPI): internal supply
+app.include_router(bgremove_router, dependencies=internal)  # AI Background Remover (RapidAPI): owner-only
 app.include_router(genius_router, dependencies=internal)  # Genius lyrics (RapidAPI): internal supply
 # Movies / TV streaming availability (RapidAPI). Owner-only like the other resold services; set MOVIES_PUBLIC=1 to open it to every API key.
 app.include_router(movies_router, dependencies=auth if os.getenv("MOVIES_PUBLIC", "").strip().lower() in ("1", "true", "yes") else internal)

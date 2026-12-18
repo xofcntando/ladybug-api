@@ -22,6 +22,8 @@ PROVIDERS = [
     ("simplegpt", "simple-gpt1.p.rapidapi.com", "Simple GPT", "SIMPLEGPT_API_KEY", "OpenAI-style chat, embeddings, moderation and speech"),
     ("swiftai", "swift-ai.p.rapidapi.com", "Swift AI", "SWIFTAI_API_KEY", "GPT, Claude and Gemini through chat, responses, messages and generateContent"),
     ("copilot", "copilot5.p.rapidapi.com", "Copilot", "COPILOT_API_KEY", "Microsoft Copilot chat with web access and continuing conversations"),
+    ("chatgpt26", "chat-gpt26.p.rapidapi.com", "Chat GPT 26", "CHATGPT26_API_KEY", "OpenAI-style chat, responses and model list (GPT-6 family)"),
+    ("adultgpt", "adult-gpt.p.rapidapi.com", "Adult GPT (18+)", "ADULTGPT_API_KEY", "Adults-only companion chat. Owner-only, 18+ audiences only"),
     ("openaitts", "open-ai-text-to-speech1.p.rapidapi.com", "OpenAI Text to Speech", "OPENAITTS_API_KEY", "Text to speech with OpenAI voices"),
 ]
 # The MCP listing names some inputs `x-<name>`. Upstream they are plain body fields, except Swift AI's

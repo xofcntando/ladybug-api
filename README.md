@@ -497,3 +497,11 @@ Limits and gotchas:
 - Per-key rate limiting on Render relies on `X-Forwarded-For`, so keep that header forwarded in the function.
 - `HEAD /health` returns 405 (the route is GET only). Point uptime monitors at a GET check.
 - Render still serves the same UI at its own URL, so it works as a fallback.
+
+## Added RapidAPI providers (owner only)
+
+- `GET/POST /v1/rapid/chatgpt26/<tool>` Chat GPT 26: `supported-models`, `chat`, `responses`, `chat-completion`. Env `CHATGPT26_API_KEY`.
+- `GET/POST /v1/rapid/adultgpt/<tool>` Adult GPT (18+ companion chat). Env `ADULTGPT_API_KEY`. Never expose to the public.
+- `POST /v1/bgremove/<remove|mask|color|gradient|blur|shadow|generate>` AI Background Remover (`app/bgremove.py`): send a `file` upload or an image `url`, get a PNG. Env `BGREMOVER_API_KEY`.
+
+All three fall back to `RAPIDAPI_KEY` when their own variable is empty.

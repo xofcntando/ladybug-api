@@ -46,7 +46,7 @@ def fake(monkeypatch):
 
 def test_catalog_has_all_providers_and_no_keys():
     assert set(rapid.CATALOG) == {"openai", "flux", "gsearch", "spotifydl", "spotify", "social", "tiktok", "igdl",
-                                "websearch", "simplegpt", "swiftai", "copilot", "openaitts"}
+                                "websearch", "simplegpt", "swiftai", "copilot", "openaitts", "chatgpt26", "adultgpt"}
     raw = rapid.CATALOG_PATH.read_text()
     assert "32032eaf" not in raw and "x-api-key" not in raw.lower()
     for p in rapid.CATALOG.values():
@@ -173,7 +173,8 @@ def test_recognize_media_sends_the_clip_to_shazam(tmp_path, monkeypatch):
 def test_new_rapidapi_providers_are_in_the_catalog():
     for pid, host in [("websearch", "real-time-web-search.p.rapidapi.com"), ("simplegpt", "simple-gpt1.p.rapidapi.com"),
                       ("swiftai", "swift-ai.p.rapidapi.com"), ("copilot", "copilot5.p.rapidapi.com"),
-                      ("openaitts", "open-ai-text-to-speech1.p.rapidapi.com")]:
+                      ("openaitts", "open-ai-text-to-speech1.p.rapidapi.com"),
+                      ("chatgpt26", "chat-gpt26.p.rapidapi.com")]:
         assert rapid.CATALOG[pid]["host"] == host and rapid.CATALOG[pid]["tools"]
         assert pid in rapid.POOLS
 
