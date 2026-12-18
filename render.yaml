@@ -129,6 +129,8 @@ services:
         sync: false
       - key: ADULTGPT_API_KEY   # RapidAPI "Adult GPT" (18+): /v1/rapid/adultgpt/*, owner only. Falls back to RAPIDAPI_KEY
         sync: false
+      - key: NSFW_API_KEY   # RapidAPI "NSFW Detector": /v1/rapid/nsfw/* image moderation. Falls back to RAPIDAPI_KEY
+        sync: false
       - key: BGREMOVER_API_KEY   # RapidAPI "AI Background Remover": /v1/bgremove/* (remove, mask, color, gradient, blur, shadow, generate). Falls back to RAPIDAPI_KEY
         sync: false
       - key: OPENAITTS_API_KEY   # RapidAPI "Open AI Text to Speech": /v1/rapid/openaitts/*. Falls back to RAPIDAPI_KEY

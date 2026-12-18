@@ -46,7 +46,7 @@ def fake(monkeypatch):
 
 def test_catalog_has_all_providers_and_no_keys():
     assert set(rapid.CATALOG) == {"openai", "flux", "gsearch", "spotifydl", "spotify", "social", "tiktok", "igdl",
-                                "websearch", "simplegpt", "swiftai", "copilot", "openaitts", "chatgpt26", "adultgpt"}
+                                "websearch", "simplegpt", "swiftai", "copilot", "openaitts", "chatgpt26", "adultgpt", "nsfw"}
     raw = rapid.CATALOG_PATH.read_text()
     assert "32032eaf" not in raw and "x-api-key" not in raw.lower()
     for p in rapid.CATALOG.values():

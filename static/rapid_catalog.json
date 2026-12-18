@@ -5352,5 +5352,43 @@
     "params": []
    }
   ]
+ },
+ "nsfw": {
+  "host": "nsfw-detector5.p.rapidapi.com",
+  "group": "NSFW Detector",
+  "env": "NSFW_API_KEY",
+  "blurb": "Check an image URL for nudity, explicit or harmful content (moderation)",
+  "tools": [
+   {
+    "id": "detectmulticlassfromurl",
+    "name": "DetectMultiClassFromURL",
+    "desc": "Detect explicit & harmful NSFW image with multi-class AI: nudity, anime_porn, gore",
+    "method": "POST",
+    "path": "/score",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "body",
+      "required": true
+     }
+    ]
+   },
+   {
+    "id": "detectnudityfromurl",
+    "name": "DetectNudityFromURL",
+    "desc": "detect for nudity content from static URL",
+    "method": "POST",
+    "path": "/nsfw",
+    "params": [
+     {
+      "k": "url",
+      "type": "text",
+      "in": "body",
+      "required": true
+     }
+    ]
+   }
+  ]
  }
 }
