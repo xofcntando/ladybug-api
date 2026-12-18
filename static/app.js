@@ -923,13 +923,80 @@ const GROUP_INFO = {
   'Music info': 'Deezer + iTunes metadata, covers and 30-second previews',
 };
 const FEATURED = new Set(['Media', 'YouTube', 'YouTube Scraper API', 'YT-API', 'Free media', 'AI', 'Music info', 'Business', 'Anime']);
-const QUICK = [['dl', 'Download a video'], ['free-search', 'Find free media'], ['mi-search', 'Music metadata'], ['yt-engines', 'Check engines'], ['x-rmbg', 'Remove a background'], ['i-weather', 'Weather'], ['b-inv', 'Build an invoice'], ['a-rec', 'Anime recommendations'], ['desc', 'Write a product description'], ['qr', 'Make a QR code']];
+/* Plain-language starting points for new users: [tool id, title, one-line promise] */
+const TASKS = [
+  ['dl', 'Save a video or song', 'Paste a YouTube, TikTok or Instagram link and get an MP3 or MP4.'],
+  ['yt-search', 'Search YouTube', 'Find videos by name and see their details.'],
+  ['free-search', 'Find free photos and videos', 'Licensed images, video and audio you can use.'],
+  ['x-rmbg', 'Remove a photo background', 'Paste an image link, get a transparent PNG.'],
+  ['qr', 'Make a QR code', 'Turn any link or text into a QR code.'],
+  ['desc', 'Write a product description', 'Let AI draft the text for your product.'],
+  ['chat', 'Ask AI anything', 'Type a question or request and get an answer.'],
+  ['b-inv', 'Create an invoice', 'Totals, tax and due date in one printable page.'],
+  ['mi-search', 'Look up a song or artist', 'Cover art, release date and a 30-second preview.'],
+  ['i-weather', 'Check the weather', 'Current weather and forecast for any city.'],
+];
+
+/* One-click free key (50 test requests). Shared by the header, home page and tool pages. */
+async function getFreeKey(btn) {
+  const label = btn && btn.textContent;
+  if (btn) { btn.disabled = true; btn.textContent = 'Creating your key…'; }
+  let key = '';
+  try { const r = await fetch('/v1/pricing/free-key', { method: 'POST' }); key = (await r.json()).key || ''; } catch { /* handled below */ }
+  if (btn) { btn.disabled = false; btn.textContent = label; }
+  if (!key) { toast('Could not create a free key right now. Wait a few seconds and try again.', 'bad'); return; }
+  localStorage.setItem('ladybug_key', key);
+  $('#apikey').value = key;
+  try { await navigator.clipboard.writeText(key); } catch { /* clipboard is optional */ }
+  toast('Free key created and saved. You have 50 free requests.', 'ok');
+  keyChanged();
+}
+/* Everything that depends on "do we have a key?" listens here. */
+function keyChanged() {
+  checkKey(); refreshUsage();
+  document.querySelectorAll('[data-needs-key]').forEach(n => { n.hidden = !!getKey(); });
+  document.querySelectorAll('[data-has-key]').forEach(n => { n.hidden = !getKey(); });
+  const fb = $('#freekeybtn'); if (fb) fb.hidden = !!getKey();
+}
+/* Turn raw errors into something a first-time user can act on. */
+function friendlyError(err) {
+  const st = err && err.status, m = (err && err.message) || '';
+  if (st === 401 || st === 403) return { t: 'Your key is missing or not working', m: 'Get a free key in one click, or paste your own key in the box at the top and press Save.', key: true };
+  if (st === 429 || /quota|limit/i.test(m) && st >= 400) return { t: 'You have used all your requests for now', m: 'Free keys include 50 requests. See the plans to keep going.', plans: true };
+  if (st >= 500) return { t: 'The server had a problem', m: 'This is not your fault. Wait a moment and press the button again. ' + (m ? 'Details: ' + m : '') };
+  if (!st) return { t: 'Could not reach the server', m: 'Check your internet connection and try again.' };
+  return { t: 'That did not work', m: m || 'Check the boxes above and try again.' };
+}
+function friendlyErrBox(err) {
+  const f = friendlyError(err);
+  return el('div', { class: 'card err' }, el('b', {}, f.t), f.m,
+    f.key ? el('div', { class: 'erract' }, el('button', { class: 'go sm', type: 'button', onclick: e => getFreeKey(e.target) }, 'Get a free key')) : '',
+    f.plans ? el('div', { class: 'erract' }, el('a', { class: 'go sm', href: '/pricing' }, 'See plans')) : '');
+}
+/* A small banner shown only while there is no key. */
+const keyBanner = () => {
+  const b = el('div', { class: 'keybanner', 'data-needs-key': '' },
+    el('span', {}, el('b', {}, 'First, you need a key. '), 'It is free and takes one click.'),
+    el('button', { type: 'button', class: 'go sm', onclick: e => getFreeKey(e.target) }, 'Get my free key'));
+  b.hidden = !!getKey();
+  return b;
+};
+function stepsBlock() {
+  const has = !!getKey();
+  const step = (n, title, text, extra) => el('li', { class: 'step' }, el('span', { class: 'sn' }, n), el('div', {}, el('b', {}, title), el('p', {}, text), extra || ''));
+  return el('ol', { class: 'steps', 'aria-label': 'How it works' },
+    step('1', has ? 'Key saved' : 'Get your free key', has ? 'You are all set. Your key is saved in this browser.' : 'Free, no sign-up. You get 50 test requests.',
+      has ? el('a', { class: 'steplink', href: '/pricing' }, 'Plans and limits')
+          : el('button', { class: 'go sm', type: 'button', 'data-needs-key': '', onclick: e => getFreeKey(e.target).then(home) }, 'Get free key')),
+    step('2', 'Pick what you want to do', 'Choose a task below, or type what you need in the search box.'),
+    step('3', 'Fill in the box, press the button', 'Your result shows up right on the page, ready to play, copy or download.'));
+}
 function home() {
   current = null;
   history.replaceState(null, '', '#home');
   const all = [...new Set(TOOLS.map(t => t.g))];
   const groups = [...all.filter(g => FEATURED.has(g)), ...all.filter(g => !FEATURED.has(g))];
-  const input = el('input', { type: 'search', id: 'homeq', placeholder: 'What do you need? Try “vat”, “mp3” or “weather”', 'aria-label': 'Find a tool', autocomplete: 'off', spellcheck: 'false' });
+  const input = el('input', { type: 'search', id: 'homeq', placeholder: 'What do you want to do? Try “mp3”, “qr” or “weather”', 'aria-label': 'Find a tool', autocomplete: 'off', spellcheck: 'false' });
   const body = el('div');
   const open1 = id => { open(id); };
   const draw = () => {
@@ -941,7 +1008,11 @@ function home() {
         : el('div', { class: 'empty' }, `Nothing matches “${input.value.trim()}”. Try a shorter word.`));
       return;
     }
-    body.append(el('h2', {}, 'Browse by group'), el('div', { class: 'tiles' }, groups.map(g => {
+    body.append(el('h2', {}, 'What would you like to do?'), el('div', { class: 'tasks' }, TASKS.filter(([id]) => TOOLS.some(t => t.id === id)).map(([id, title, text]) => {
+      const t = TOOLS.find(x => x.id === id);
+      return el('button', { class: 'task', type: 'button', onclick: () => open1(id) }, el('span', { class: 'ic', html: groupIcon(t.g) }), el('b', {}, title), el('span', {}, text), el('i', {}, 'Open →'));
+    })));
+    body.append(el('h2', { class: 'h2b' }, `Or browse all ${TOOLS.length} tools`), el('div', { class: 'tiles' }, groups.map(g => {
       const ts = TOOLS.filter(t => t.g === g);
       return el('button', { class: 'tile' + (FEATURED.has(g) ? ' big' : ''), type: 'button', onclick: () => open1(ts[0].id) },
         el('span', { class: 'ic', html: groupIcon(g) }),
@@ -949,52 +1020,19 @@ function home() {
         el('p', {}, GROUP_INFO[g] || ts.slice(0, 3).map(t => t.name).join(', ')),
         el('span', { class: 'ex' }, ts.slice(0, 3).map(t => t.name).join(' · ')));
     })));
-    if (!getKey()) body.append(el('div', { class: 'keyhint' }, 'Paste your API key in the box at the top and press Save. Every tool on this page uses it — no VDA or Google key required.'));
   };
   input.addEventListener('input', draw);
   input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const f = body.querySelector('.res'); if (f) f.click(); } });
   const hero = el('div', { class: 'hero' },
     el('div', {}, el('span', { class: 'eyebrow', html: '<b>BETA</b> New console, new logo, more YouTube engines' }),
       el('h1', { html: `One key. ${TOOLS.length} <em>tools.</em>` }),
-      el('p', { class: 'lede' }, `${TOOLS.length} tools across ${groups.length} groups, one key. Media, music, images and YouTube work with no extra service — the paid engines are optional fallbacks.`),
+      el('p', { class: 'lede' }, 'Pick a task, fill in one box and press the button. No coding and no sign-up needed to try it.'),
       el('div', { class: 'bigsearch', html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' }, input, el('span', { class: 'kbd' }, '/')),
-      el('div', { class: 'quick' }, QUICK.filter(([id]) => TOOLS.some(t => t.id === id)).map(([id, label]) => el('button', { type: 'button', onclick: () => open1(id) }, label)))),
+      ),
     el('span', { html: MARK(176, 'mark heromark') }));
   
 
-  const onGetFreeKey = async () => {
-    try {
-      const res = await fetch('/v1/pricing/free-key', { method: 'POST' });
-      const data = await res.json();
-      if (data.key) {
-        localStorage.setItem('ladybug_key', data.key);
-        $('#apikey').value = data.key;
-        toast('Free Test Key (50 requests) generated & saved!', 'ok');
-        checkKey();
-        home();
-        navigator.clipboard.writeText(data.key);
-      }
-    } catch {
-      const k = 'lb_test_' + Math.random().toString(36).substring(2, 10);
-      localStorage.setItem('ladybug_key', k);
-      $('#apikey').value = k;
-      toast('Free Test Key generated & saved: ' + k, 'ok');
-      checkKey();
-      home();
-    }
-  };
-
-  const keyNow = getKey();
-  const strip = el('div', { class: 'keystrip' + (keyNow ? ' has' : '') },
-    keyNow
-      ? [el('span', { class: 'ks-dot' }), el('span', { class: 'ks-text' }, 'Key saved in this browser. Every tool below uses it.'),
-         el('a', { class: 'ks-link', href: '/pricing' }, 'Plans and limits')]
-      : [el('span', { class: 'ks-text' }, el('b', {}, 'No key yet?'), ' Get 50 free test requests, saved to this browser.'),
-         el('button', { class: 'ks-btn', type: 'button', onclick: onGetFreeKey }, 'Get a free key'),
-         el('a', { class: 'ks-link', href: '/pricing' }, 'See plans')]);
-
-
-  $('#tool').replaceChildren(el('div', { class: 'home' }, hero, strip, body));
+  $('#tool').replaceChildren(el('div', { class: 'home' }, hero, stepsBlock(), body));
 
   document.querySelectorAll('nav button').forEach(b => b.removeAttribute('aria-current'));
   if ($('#nav')._render) $('#nav')._render();
@@ -1037,23 +1075,30 @@ function open(id, preset = {}) {
     grid.append(wrap[f.k]);
   });
   const btn = el('button', { class: 'go', type: 'submit' }, current.submit);
-  form.append(grid, el('div', { class: 'actions' }, btn));
+  const hasEx = current.fields.some(f => f.ph && f.type !== 'file' && f.type !== 'select' && (vals[f.k] === '' || vals[f.k] == null));
+  const exBtn = hasEx ? el('button', { class: 'ghostbtn', type: 'button', title: 'Fill the empty boxes with sample values so you can see how it works', onclick: () => {
+    current.fields.forEach(f => { if (f.ph && f.type !== 'file' && f.type !== 'select' && !vals[f.k]) { vals[f.k] = f.ph; $('#f_' + f.k).value = f.ph; } });
+    refresh(); toast('Example filled in. Now press the button.');
+  } }, 'Try an example') : '';
+  form.append(grid, el('div', { class: 'actions' }, btn, exBtn, el('span', { class: 'hint' }, 'Results appear below.')));
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (!getKey()) { out.replaceChildren(errBox('Add your API key', 'Paste it in the field at the top and press Save.')); $('#apikey').focus(); return; }
+    if (!getKey()) { out.replaceChildren(friendlyErrBox({ status: 401 })); $('#apikey').focus(); return; }
     CALLS = [];
     btn.disabled = true; out.replaceChildren(el('div', { class: 'loading' }, el('span', { class: 'crawl', html: MARK(22) }), 'Working…'));
     try {
       const { kind, data } = await current.run({ ...vals });
       const node = kind === 'files' ? await R.files() : R[kind](data);
-      out.replaceChildren(apiBox(CALLS.find(c => c.path.startsWith('/v1/') && !c.path.includes('/files/'))), node);
+      const dev = apiBox(CALLS.find(c => c.path.startsWith('/v1/') && !c.path.includes('/files/')));
+      out.replaceChildren(node, dev ? el('details', { class: 'devbox' }, el('summary', {}, 'For developers: show the API request'), dev) : '');
+      out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (err) {
-      out.replaceChildren(errBox(err.status === 401 ? 'API key rejected' : 'Something went wrong', err.status === 401 ? 'Check the key in the box at the top and press Save.' : err.message), apiBox(CALLS.find(c => c.path.startsWith('/v1/'))));
+      out.replaceChildren(friendlyErrBox(err));
     }
     btn.disabled = false; refreshUsage();
   });
   refresh();
-  $('#tool').replaceChildren(el('div', { class: 'toolhead' }, el('span', { class: 'crumb' }, current.g), el('h1', {}, current.name), el('p', {}, current.desc)), form, out);
+  $('#tool').replaceChildren(keyBanner(), el('div', { class: 'toolhead' }, el('a', { class: 'back', href: '#home' }, '← All tasks'), el('span', { class: 'crumb' }, current.g), el('h1', {}, current.name), el('p', {}, current.desc)), form, out);
   if ($('#nav')._render) $('#nav')._render();
 }
 const fullKey = u => u + (u.includes('?') ? '&' : '?') + 'apikey=' + encodeURIComponent(getKey());
@@ -1184,12 +1229,14 @@ document.addEventListener('keydown', e => {
 
 /* ---------- boot ---------- */
 $('#apikey').value = getKey();
+$('#freekeybtn')?.addEventListener('click', e => getFreeKey(e.target));
+keyChanged();
 $('#keyform').addEventListener('submit', e => {
   e.preventDefault();
   const k = $('#apikey').value.trim();
   localStorage.setItem('ladybug_key', k);
   toast(k ? 'API key saved' : 'API key cleared', k ? 'ok' : '');
-  checkKey();
+  keyChanged();
 });
 /* ---------- RapidAPI catalog (owner-only providers): tools are generated from /ui/rapid_catalog.json ---------- */
 async function loadRapidTools() {

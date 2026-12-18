@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/ui/style.css?v=5.0.0-beta">
+<link rel="stylesheet" href="/ui/style.css?v=5.1.0">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="lb-mark" viewBox="0 0 64 64">
@@ -56,14 +56,15 @@
   </button>
   <div class="usage" id="usage" hidden title="Requests used in the last 24 hours"><span class="un" id="usagenum"></span><span class="ub"><i id="usagebar"></i></span></div>
   <form class="key" id="keyform" autocomplete="off" action="javascript:void(0)">
-    <label for="apikey">API key</label>
-    <input id="apikey" type="text" name="ladybug-key" autocomplete="off" autocapitalize="off" data-lpignore="true" data-1p-ignore placeholder="Paste your key" spellcheck="false">
+    <label for="apikey" title="Your key is like a password that lets you use the tools">Your key</label>
+    <input id="apikey" type="text" name="ladybug-key" autocomplete="off" autocapitalize="off" data-lpignore="true" data-1p-ignore placeholder="Paste key, or get a free one" spellcheck="false">
     <button type="submit" class="ghost" id="keybtn">Save</button>
     <span id="keystate" class="keystate" role="status"></span>
+    <button type="button" class="freekey" id="freekeybtn" hidden>Get free key</button>
   </form>
   <div class="toplinks">
     <a class="docs" href="/pricing">Pricing</a>
-    <a class="docs" href="/docs" target="_blank" rel="noopener">API docs</a>
+    <a class="docs" href="/docs" target="_blank" rel="noopener" title="For developers">API docs</a>
   </div>
   <button class="iconbtn" id="themebtn" type="button" aria-label="Toggle dark mode" title="Toggle dark mode"></button>
 </header>
@@ -76,7 +77,7 @@
 <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
 <!-- status pill must exist before app.js runs -->
 <button class="status-pill" id="statuspill" type="button" title="Click to check the API again"><span class="sp-dot"></span><span id="statustext">Checking…</span></button>
-<script src="/ui/app.js?v=5.0.0-beta"></script>
+<script src="/ui/app.js?v=5.1.0"></script>
 
 </body>
 </html>
