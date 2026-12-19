@@ -1054,11 +1054,15 @@ function home() {
   input.addEventListener('input', draw);
   input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const f = body.querySelector('.res'); if (f) f.click(); } });
   const hero = el('div', { class: 'hero' },
-    el('div', {}, el('span', { class: 'eyebrow', html: '<b>BETA</b> New console, new logo, more YouTube engines' }),
+    el('div', {}, el('span', { class: 'eyebrow', html: '<b>BETA</b> New console, LadybugOS desktop, 360+ tools' }),
       el('h1', { html: `One key. ${TOOLS.length} <em>tools.</em>` }),
-      el('p', { class: 'lede' }, 'Pick a task, fill in one box and press the button. No coding and no sign-up needed to try it.'),
+      el('p', { class: 'lede' }, 'Pick a task, fill in one box and press the button. No coding and no sign-up needed to try it. Or open LadybugOS — a full desktop for every tool.'),
       el('div', { class: 'bigsearch', html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' }, input, el('span', { class: 'kbd' }, '/')),
       ),
+    el('div', { class: 'herocta' },
+      el('a', { class: 'cta', href: '/os' }, '🖥️ Open LadybugOS'),
+      el('a', { class: 'cta alt', href: '/pricing' }, 'Pricing & API keys'),
+      el('a', { class: 'cta alt', href: '/docs', target: '_blank', rel: 'noopener' }, 'API docs ↗')),
     el('span', { html: MARK(176, 'mark heromark') }));
   
 
