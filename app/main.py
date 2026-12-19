@@ -38,6 +38,7 @@ from .ntandomods import router as ntandomods_router
 from .ntandomods_anime import router as ntandomods_anime_router
 from .ntandomods_watch import router as ntandomods_watch_router
 from .dstv import router as dstv_router
+from .testvideo import router as testvideo_router
 from .genius import router as genius_router
 from .movies import router as movies_router
 from .imdb import router as imdb_router
@@ -161,6 +162,7 @@ app.include_router(chatgpt42_router, dependencies=internal)  # ChatGPT-42 (Rapid
 app.include_router(ntandomods_router, dependencies=auth)  # Ntandomods Quotes API: 1,000 bundled quotes
 app.include_router(ntandomods_anime_router, dependencies=auth)  # Ntandomods Anime GIFs + Zim Anime (Harare time)
 app.include_router(ntandomods_watch_router, dependencies=auth)  # Ntandomods Watch: movies, TV shows, what is on now (TVmaze + Wikipedia, no key)
+app.include_router(testvideo_router, dependencies=auth)  # GET /v1/test/video: short video when a call passes
 app.include_router(dstv_router, dependencies=auth)  # DStv free-to-air directory + free live streams (iptv-org), incl. ZBC
 app.include_router(bgremove_router, dependencies=internal)  # AI Background Remover (RapidAPI): owner-only
 app.include_router(genius_router, dependencies=internal)  # Genius lyrics (RapidAPI): internal supply

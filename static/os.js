@@ -55,7 +55,7 @@ function terminal() {
     const e = encodeURIComponent;
     switch (cmd) {
       case '': return;
-      case 'help': return print('help  clear  date  whoami\nget /v1/...            raw GET request\nquote [word]           random Ntandomods quote\ngif <action>           anime GIF (hug, pat, dance...)\nzim                    anime airing today (Harare time)\nshow <name>            search a TV show\nmovie <name>           search a film\ndstv                   DStv free channels\nzbc                    ZBC TV / News\nfree [country]         free live channels (default ZA)\napps                   list every app\nopen <app name>        open an app\nkey <your-key>         save your API key', 'c-g');
+      case 'help': return print('help  clear  date  whoami\nget /v1/...            raw GET request\nquote [word]           random Ntandomods quote\ngif <action>           anime GIF (hug, pat, dance...)\nzim                    anime airing today (Harare time)\nshow <name>            search a TV show\nmovie <name>           search a film\ndstv                   DStv free channels\nzbc                    ZBC TV / News\ntest                   run the API test (plays the test video)\nfree [country]         free live channels (default ZA)\napps                   list every app\nopen <app name>        open an app\nkey <your-key>         save your API key', 'c-g');
       case 'clear': out.textContent = ''; return;
       case 'date': return print(new Date().toLocaleString('en-ZW', { timeZone: 'Africa/Harare' }) + ' CAT');
       case 'whoami': return print(key() ? 'api key set (' + key().slice(0, 4) + '...)' : 'guest, no API key');
@@ -65,6 +65,7 @@ function terminal() {
       case 'zim': return call('/v1/ntandomods/zim/today?limit=10');
       case 'show': return call('/v1/ntandomods/watch/shows/search?limit=3&q=' + e(arg));
       case 'movie': return call('/v1/ntandomods/watch/movies/search?limit=3&q=' + e(arg));
+      case 'test': return fetch('/v1/test/video?format=json', { headers: { 'X-API-Key': key() } }).then(r => r.json()).then(d => { print(JSON.stringify(d, null, 2), d.ok ? 'c-g' : 'c-r'); if (d.ok) BUILTIN.find(b => b[0] === 'API Test')?.[4](); });
       case 'dstv': return call('/v1/dstv/channels');
       case 'zbc': return call('/v1/dstv/zbc');
       case 'free': return call('/v1/dstv/free?streams=false&limit=30&country=' + e(arg || 'ZA'));

@@ -90,6 +90,15 @@ function wallpapers() {
   return box;
 }
 
+/* API Test: runs a real authenticated call and plays the video the API sends back */
+function testApp() {
+  const vid = el('video', { controls: '', playsinline: '', style: 'width:100%;background:#000;border-radius:10px;aspect-ratio:16/9', hidden: '' }), st = el('p', { style: 'margin:10px 0;font-family:var(--mono);font-size:13px' }, 'Press Run test.');
+  const run = async () => { st.textContent = 'Testing...'; vid.hidden = true; const t0 = performance.now();
+    try { const r = await fetch('/v1/test/video', { headers: { 'X-API-Key': key() } }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.status); const b = await r.blob(); vid.src = URL.createObjectURL(b); vid.hidden = false; vid.play().catch(() => {}); st.style.color = '#6fd49a'; st.textContent = `PASSED  ${r.status}  ${Math.round(performance.now() - t0)} ms  ${(b.size / 1024).toFixed(0)} KB mp4`; }
+    catch (e) { st.style.color = '#ff7a68'; st.textContent = 'FAILED: ' + e.message + (key() ? '' : ' (add your API key in Settings)'); } };
+  setTimeout(run, 0); return el('div', { class: 'note' }, el('h2', {}, 'API Test'), el('p', {}, 'Calls ', el('code', {}, 'GET /v1/test/video'), ' with your key. If it works, the API sends back a short video.'), vid, st, el('button', { onclick: run }, 'Run test again'));
+}
+
 /* Register apps (BUILTIN is declared in os.js) */
 const NEW_APPS = [
   ['Quotes', '💬', '#8a5cf6', '#3b1d8a', () => openWin('quotes', '💬 Quotes', quotesApp(), { w: 520, h: 520 })],
@@ -99,6 +108,7 @@ const NEW_APPS = [
   ['Movies', '🎬', '#0ea5e9', '#0b4a6f', () => openWin('watch', '🎬 Movies and Shows', watchApp(), { w: 640, h: 540 })],
   ['Notes', '📝', '#eab308', '#713f12', () => openWin('notes', '📝 Notes', notesApp(), { w: 560, h: 380 })],
   ['Calculator', '🧮', '#14b8a6', '#134e4a', () => openWin('calc', '🧮 Calculator', calcApp(), { w: 300, h: 400 })],
+  ['API Test', '✅', '#22c55e', '#14532d', () => openWin('apitest', '✅ API Test', testApp(), { w: 520, h: 440 })],
   ['Wallpaper', '🎨', '#f59e0b', '#7a4a05', () => openWin('wp', '🎨 Wallpaper', wallpapers(), { w: 460, h: 300 })],
 ];
 BUILTIN.unshift(...NEW_APPS);
@@ -117,7 +127,7 @@ jget('/v1/ntandomods/quotes/daily').then(d => { $('#wq').textContent = `\u201c${
 const ctx = el('div', { id: 'ctx', hidden: '' }); document.body.append(ctx);
 $('#desktop').addEventListener('contextmenu', e => {
   if (e.target.closest('.win')) return; e.preventDefault(); ctx.textContent = '';
-  [['New note', () => NEW_APPS[5][4]()], ['Open terminal', () => BUILTIN.find(b => b[0] === 'Terminal')[4]()], ['Change wallpaper', () => NEW_APPS[7][4]()], ['Refresh', () => location.reload()]].forEach(([l, f]) => ctx.append(el('button', { onclick: () => { ctx.hidden = true; f(); } }, l)));
+  [['New note', () => NEW_APPS.find(a => a[0] === 'Notes')[4]()], ['Open terminal', () => BUILTIN.find(b => b[0] === 'Terminal')[4]()], ['Change wallpaper', () => NEW_APPS.find(a => a[0] === 'Wallpaper')[4]()], ['Refresh', () => location.reload()]].forEach(([l, f]) => ctx.append(el('button', { onclick: () => { ctx.hidden = true; f(); } }, l)));
   ctx.hidden = false; ctx.style.left = Math.min(e.clientX, innerWidth - 200) + 'px'; ctx.style.top = Math.min(e.clientY, innerHeight - 190) + 'px';
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#ctx')) ctx.hidden = true; });
