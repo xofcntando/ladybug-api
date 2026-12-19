@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LadybugOS</title>
+<link rel="icon" type="image/svg+xml" href="/ui/brand/favicon.svg">
+<meta name="theme-color" content="#0C0A09">
+<link rel="stylesheet" href="/ui/os.css?v=1">
+</head>
+<body>
+<div id="boot"><img src="/ui/brand/icon.svg" alt="" width="84" height="84"><h1>Ladybug<span>OS</span></h1><div class="bar"><i></i></div><p>Starting micro kernel...</p></div>
+<main id="desktop"><div id="icons"></div><div id="wins"></div></main>
+<div id="menu" hidden>
+  <input id="msearch" placeholder="Search apps and tools..." autocomplete="off">
+  <div id="mlist"></div>
+  <footer><button id="mkey">API key</button><button id="mfull">Full console</button><button id="mlock">Restart</button></footer>
+</div>
+<nav id="taskbar">
+  <button id="start" title="Start"><img src="/ui/brand/icon.svg" alt="" width="22" height="22"><b>Start</b></button>
+  <div id="tasks"></div>
+  <div id="tray"><span id="keystat" title="API key status">key: ?</span><span id="clock"></span></div>
+</nav>
+<script src="/ui/os.js?v=1"></script>
+</body>
+</html>

@@ -216,6 +216,11 @@ async def root():
     return FileResponse(STATIC / "index.html")
 
 
+@app.get("/os", include_in_schema=False)
+async def os_page():
+    return FileResponse(STATIC / "os.html")
+
+
 @app.get("/health")
 async def health():
     """Liveness: must stay instant and dependency-free (it is what the platform restarts us on)."""
