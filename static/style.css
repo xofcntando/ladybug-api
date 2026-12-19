@@ -562,3 +562,11 @@ form.tool .actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
   .steps{grid-template-columns:1fr}
 }
 a.go.sm{background:var(--grad);color:#fff;font-weight:600;border:0}
+
+/* ---- v6: OS link, hero CTA ---- */
+.docs.oslink{color:var(--ink);font-weight:600}
+.docs.oslink::after{transform:scaleX(1)}
+.herocta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0;position:relative;z-index:1}
+.herocta .cta{display:inline-flex;align-items:center;gap:7px;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px;background:var(--grad);color:#fff;box-shadow:0 8px 22px rgba(228,56,43,.25)}
+.herocta .cta.alt{background:var(--panel2,#241d18);color:var(--ink);border:1px solid var(--line,#3a2f27);box-shadow:none}
+.herocta .cta:hover{filter:brightness(1.08)}
