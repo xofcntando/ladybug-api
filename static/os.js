@@ -24,7 +24,9 @@ function openWin(id, title, content, o = {}) {
     if (e.target.tagName === 'BUTTON' || w.classList.contains('max')) return;
     const sx = e.clientX - w.offsetLeft, sy = e.clientY - w.offsetTop; w.classList.add('drag'); bar.setPointerCapture(e.pointerId);
     const mv = ev => { w.style.left = Math.min(Math.max(ev.clientX - sx, -W + 80), innerWidth - 80) + 'px'; w.style.top = Math.min(Math.max(ev.clientY - sy, 0), innerHeight - 90) + 'px'; };
-    const up = () => { w.classList.remove('drag'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); };
+    const up = ev => { w.classList.remove('drag'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up);
+      const h = innerHeight - 46, x = ev.clientX;  // snap to edges
+      if (ev.clientY <= 4) w.classList.add('max'); else if (x <= 4) Object.assign(w.style, { left: '0px', top: '0px', width: innerWidth / 2 + 'px', height: h + 'px' }); else if (x >= innerWidth - 5) Object.assign(w.style, { left: innerWidth / 2 + 'px', top: '0px', width: innerWidth / 2 + 'px', height: h + 'px' }); };
     bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up);
   });
   focusWin(rec); return rec;
