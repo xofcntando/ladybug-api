@@ -507,6 +507,8 @@ Limits and gotchas:
 - `GET /v1/rapid/ytcloud/<tool>` Cloud API Hub YouTube Downloader (`googlevideocom-download-links`, `video-audiostreams-muxer`, `video-metainfo` and single-field info tools; param `id` = video id). Env `YTCLOUD_API_KEY`.
 - `GET /v1/rapid/funfacts/fun-fact` Fun Facts. Env `FUNFACTS_API_KEY`.
 - **Ntandomods Quotes API** (`app/ntandomods.py`, any valid API key): `GET /v1/ntandomods/quotes/random|daily|{id}`, `GET /v1/ntandomods/quotes?q=&author=&page=&limit=`, `/authors`, `/stats`. 1,000 quotes bundled in `app/data/ntandomods_quotes.json`, no upstream.
+- **Ntandomods Anime** (`app/ntandomods_anime.py`, any valid API key, SFW, no extra key): GIFs `GET /v1/ntandomods/gifs?action=hug&count=1&raw=`, `/gifs/random?group=`, `/gifs/actions`, `/gifs/search?q=`, `/gifs/pair?action=&from=&to=`. Zim Anime (Harare time, CAT): `/v1/ntandomods/zim/airing?days=&limit=`, `/zim/today`, `/zim/daily`, `/zim/moods`, `/zim/picks?mood=hype|chill|funny|emotional|romance|dark|classic|starter|sports`, `/zim/card?mood=` (anime + quote + GIF).
+- **Ntandomods Watch** (`app/ntandomods_watch.py`, any valid API key, no extra key; TVmaze + Wikipedia): `GET /v1/ntandomods/watch/shows/search?q=`, `/shows/{id}`, `/shows/{id}/episodes?season=`, `/shows/{id}/cast`, `/live/tv?country=US&date=`, `/live/streaming?date=`, `/live/now?country=`, `/movies/search?q=`, `/movies/info?title=`.
 - `POST /v1/bgremove/<remove|mask|color|gradient|blur|shadow|generate>` AI Background Remover (`app/bgremove.py`): send a `file` upload or an image `url`, get a PNG. Env `BGREMOVER_API_KEY`.
 
 All three fall back to `RAPIDAPI_KEY` when their own variable is empty.
