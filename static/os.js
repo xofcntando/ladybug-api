@@ -3,7 +3,7 @@ const el = (t, a = {}, ...k) => { const e = document.createElement(t); for (cons
 const key = () => localStorage.getItem('ladybug_key') || '';
 const ICONS = { 'Ntandomods Quotes': ['💬', '#8a5cf6', '#3b1d8a'], 'Ntandomods Anime': ['🎌', '#ec4899', '#7a1d4f'], 'Ntandomods Watch': ['🎬', '#0ea5e9', '#0b4a6f'], 'DStv': ['📺', '#F03A27', '#6e1109'], 'Images': ['🖼️', '#22c55e', '#14532d'], 'AI': ['🤖', '#14b8a6', '#0b4f48'], 'Cards': ['🪪', '#f59e0b', '#7a4a05'], 'More': ['🧰', '#64748b', '#1e293b'], 'Anime': ['🎌', '#ec4899', '#7a1d4f'], 'Music': ['🎵', '#a855f7', '#4c1d95'], 'Business': ['💼', '#10b981', '#064e3b'] };
 const ico = g => ICONS[g] || ['📁', '#78716c', '#292524'];
-const DESKTOP = ['DStv', 'Ntandomods Anime', 'Ntandomods Watch', 'Ntandomods Quotes', 'Images', 'AI'];
+const DESKTOP = ['DStv', 'Images', 'AI', 'Cards', 'Business'];
 let TOOLS = [], z = 10, n = 0; const wins = new Map();
 
 /* ---- windows ---- */
