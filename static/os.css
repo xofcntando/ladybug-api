@@ -128,3 +128,10 @@ body[data-wp="zim"] #desktop::before{opacity:.25}
 #plist button:hover,#plist button.sel{background:rgba(240,58,39,.2)}
 #palhint{font:600 11px var(--mono);padding:3px 7px;border:1px solid var(--line);border-radius:6px;color:var(--ink2);cursor:pointer}
 #palhint:hover{border-color:var(--red);color:var(--ink)}
+
+#login{position:fixed;inset:0;z-index:90;display:grid;place-items:center;background:rgba(8,6,5,.82);backdrop-filter:blur(10px)}
+#login form{width:min(360px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;text-align:center;box-shadow:0 24px 70px #000a}
+#login img{margin-bottom:6px}#login h2{margin:0 0 4px;font:700 22px 'Space Grotesk'}#login p{margin:0 0 14px;color:var(--ink2);font-size:13px}
+#login input{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:#120d0a;color:var(--ink);font:13px var(--mono);margin-bottom:10px;user-select:text}
+#login button{width:100%;padding:10px;border:0;border-radius:9px;background:var(--red);font-weight:700}#login .skip{background:none;color:var(--ink2);margin-top:6px;font-weight:500}#login em{display:block;color:#ff7a68;font-size:12.5px;font-style:normal;min-height:18px;margin-bottom:6px}
+.stat{width:100%;border-collapse:collapse;font:12.5px var(--mono)}.stat td{padding:7px 8px;border-bottom:1px solid var(--line)}.stat .ok{color:#6fd49a}.stat .bad{color:#ff7a68}

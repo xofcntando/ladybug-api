@@ -99,6 +99,15 @@ function testApp() {
   setTimeout(run, 0); return el('div', { class: 'note' }, el('h2', {}, 'API Test'), el('p', {}, 'Calls ', el('code', {}, 'GET /v1/test/video'), ' with your key. If it works, the API sends back a short video.'), vid, st, el('button', { onclick: run }, 'Run test again'));
 }
 
+/* API Status: pings every new endpoint and shows latency */
+function statusApp() {
+  const T = [['Health', '/health'], ['Test video', '/v1/test/video?format=json'], ['Quotes', '/v1/ntandomods/quotes/daily'], ['Anime GIFs', '/v1/ntandomods/gifs?action=hug'], ['Zim Anime', '/v1/ntandomods/zim/today?limit=1'], ['TV shows', '/v1/ntandomods/watch/shows/search?q=lucifer&limit=1'], ['Movies', '/v1/ntandomods/watch/movies/search?q=inception&limit=1'], ['On air now', '/v1/ntandomods/watch/live/now?limit=1'], ['DStv channels', '/v1/dstv/channels'], ['ZBC', '/v1/dstv/zbc'], ['Free ZA streams', '/v1/dstv/free?limit=1&streams=false']];
+  const tb = el('tbody', {}), sum = el('p', { style: 'margin:8px 0;color:var(--ink2)' });
+  const run = async () => { tb.textContent = ''; let ok = 0; await Promise.all(T.map(async ([n, p], i) => { const tr = el('tr', {}, el('td', {}, n), el('td', { class: 'bad' }, '...'), el('td', {}, '')); tb.append(tr); const t0 = performance.now();
+    try { const r = await fetch(p, { headers: { 'X-API-Key': key() } }); const g = r.ok; if (g) ok++; tr.children[1].className = g ? 'ok' : 'bad'; tr.children[1].textContent = g ? 'OK ' + r.status : 'FAIL ' + r.status; } catch { tr.children[1].textContent = 'OFFLINE'; } tr.children[2].textContent = Math.round(performance.now() - t0) + ' ms'; })); sum.textContent = `${ok} of ${T.length} endpoints healthy`; };
+  setTimeout(run, 0); return el('div', { class: 'note' }, el('h2', {}, 'API Status'), sum, el('table', { class: 'stat' }, tb), el('button', { onclick: run }, 'Check again'));
+}
+
 /* Register apps (BUILTIN is declared in os.js) */
 const NEW_APPS = [
   ['Quotes', '💬', '#8a5cf6', '#3b1d8a', () => openWin('quotes', '💬 Quotes', quotesApp(), { w: 520, h: 520 })],
@@ -109,6 +118,7 @@ const NEW_APPS = [
   ['Notes', '📝', '#eab308', '#713f12', () => openWin('notes', '📝 Notes', notesApp(), { w: 560, h: 380 })],
   ['Calculator', '🧮', '#14b8a6', '#134e4a', () => openWin('calc', '🧮 Calculator', calcApp(), { w: 300, h: 400 })],
   ['API Test', '✅', '#22c55e', '#14532d', () => openWin('apitest', '✅ API Test', testApp(), { w: 520, h: 440 })],
+  ['API Status', '📡', '#06b6d4', '#164e63', () => openWin('status', '📡 API Status', statusApp(), { w: 520, h: 470 })],
   ['Wallpaper', '🎨', '#f59e0b', '#7a4a05', () => openWin('wp', '🎨 Wallpaper', wallpapers(), { w: 460, h: 300 })],
 ];
 BUILTIN.unshift(...NEW_APPS);
@@ -132,3 +142,15 @@ $('#desktop').addEventListener('contextmenu', e => {
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#ctx')) ctx.hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') ctx.hidden = true; if (e.altKey && e.key === 'w') { const f = [...wins.values()].find(x => x.el.classList.contains('focus')); f?.el.querySelector('.x')?.click(); } });
+
+/* Login screen when no key is saved */
+function loginScreen() {
+  if (key()) return; const msg = el('em', {}), inp = el('input', { placeholder: 'Paste your API key', autocomplete: 'off', spellcheck: 'false' });
+  const box = el('div', { id: 'login' }, el('form', {}, el('img', { src: '/ui/brand/icon.svg', width: '60', height: '60', alt: '' }), el('h2', {}, 'Welcome to LadybugOS'), el('p', {}, 'Enter your API key to unlock the desktop.'), inp, msg, el('button', {}, 'Unlock'), el('button', { type: 'button', class: 'skip', onclick: () => box.remove() }, 'Continue without a key')));
+  box.querySelector('form').addEventListener('submit', async e => { e.preventDefault(); const k = inp.value.trim(); if (!k) return; msg.textContent = 'Checking...'; try { const r = await fetch('/v1/test', { headers: { 'X-API-Key': k } }); if (!r.ok) throw 0; localStorage.setItem('ladybug_key', k); box.remove(); checkKey(); toast('Unlocked'); setTimeout(() => location.reload(), 400); } catch { msg.textContent = 'That key was rejected. Try again.'; } });
+  document.body.append(box); setTimeout(() => inp.focus(), 1700);
+}
+setTimeout(loginScreen, 1500);
+
+/* Deep links: /os#tv, /os#status, /os#terminal ... open that app on load */
+setTimeout(() => { const h = decodeURIComponent(location.hash.slice(1)).toLowerCase().replace(/[-_]/g, ' '); if (!h) return; const t = BUILTIN.find(b => b[0].toLowerCase() === h || b[0].toLowerCase().replace(/ /g, '') === h.replace(/ /g, '')); if (t) t[4](); }, 1800);
