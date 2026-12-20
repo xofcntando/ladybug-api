@@ -100,7 +100,7 @@ function testApp() {
 }
 
 /* API Status: pings every new endpoint and shows latency */
-function statusApp() {
+function pingApp() {
   const T = [['Health', '/health'], ['Test video', '/v1/test/video?format=json'], ['Quotes', '/v1/ntandomods/quotes/daily'], ['Anime GIFs', '/v1/ntandomods/gifs?action=hug'], ['Zim Anime', '/v1/ntandomods/zim/today?limit=1'], ['TV shows', '/v1/ntandomods/watch/shows/search?q=lucifer&limit=1'], ['Movies', '/v1/ntandomods/watch/movies/search?q=inception&limit=1'], ['On air now', '/v1/ntandomods/watch/live/now?limit=1'], ['DStv channels', '/v1/dstv/channels'], ['ZBC', '/v1/dstv/zbc'], ['Free ZA streams', '/v1/dstv/free?limit=1&streams=false']];
   const tb = el('tbody', {}), sum = el('p', { style: 'margin:8px 0;color:var(--ink2)' });
   const run = async () => { tb.textContent = ''; let ok = 0; await Promise.all(T.map(async ([n, p], i) => { const tr = el('tr', {}, el('td', {}, n), el('td', { class: 'bad' }, '...'), el('td', {}, '')); tb.append(tr); const t0 = performance.now();
@@ -118,7 +118,7 @@ const NEW_APPS = [
   ['Notes', '📝', '#eab308', '#713f12', () => openWin('notes', '📝 Notes', notesApp(), { w: 560, h: 380 })],
   ['Calculator', '🧮', '#14b8a6', '#134e4a', () => openWin('calc', '🧮 Calculator', calcApp(), { w: 300, h: 400 })],
   ['API Test', '✅', '#22c55e', '#14532d', () => openWin('apitest', '✅ API Test', testApp(), { w: 520, h: 440 })],
-  ['API Status', '📡', '#06b6d4', '#164e63', () => openWin('status', '📡 API Status', statusApp(), { w: 520, h: 470 })],
+  ['API Status', '📡', '#06b6d4', '#164e63', () => openWin('ping', '📡 API Status', pingApp(), { w: 520, h: 470 })],
   ['Wallpaper', '🎨', '#f59e0b', '#7a4a05', () => openWin('wp', '🎨 Wallpaper', wallpapers(), { w: 460, h: 300 })],
 ];
 BUILTIN.unshift(...NEW_APPS);
