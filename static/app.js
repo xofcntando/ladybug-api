@@ -1096,6 +1096,44 @@ function openTour() {
   paint();
   timer = setInterval(() => go(i + 1), 7000);
 }
+
+function whyBlock() {
+  const items = [
+    ['⚡', 'Ship in minutes, not weeks', 'No scraping scripts, no proxies to rotate, no broken libraries. One key and one request gets you the result — media, AI, images, data.'],
+    ['🧩', '390+ endpoints in one place', 'Media downloads, YouTube, music, AI chat and images, scraping, business tools, anime, movies and developer utilities. One base URL, one auth header.'],
+    ['🛡️', 'Reliable by design', 'Cached results, retries, key pools and clean JSON errors. Every response carries rate-limit headers so your app can back off before it is blocked.'],
+    ['💸', 'Free to start, fair to scale', 'Claim a free test key with 50 requests in one click. Upgrade only when your project grows — no contract, no minimum.'],
+    ['🔌', 'Drop-in for any stack', 'Works from JavaScript, Python, PHP, curl, a bot, a mobile app or no-code tools. Copy the ready-made snippet from any tool page.'],
+    ['📊', 'See everything in one dashboard', 'Your key, today’s quota, 24-hour history and top endpoints live in the My key page — plus a 2-minute tour of what you can build.'],
+  ];
+  return el('section', { class: 'cin-section why-section', 'aria-label': 'Why you need an API' },
+    el('div', { class: 'cin-sec-head' },
+      el('span', { class: 'kicker' }, 'Why an API?'),
+      el('h2', {}, 'Why you need APIs'),
+      el('p', {}, 'Instead of rebuilding downloaders, AI wrappers, scrapers and validators yourself, you call one endpoint and get a finished result. Here is what that buys you.')),
+    el('div', { class: 'why-grid' }, items.map(([ic, t, d]) =>
+      el('article', { class: 'why-card' }, el('span', { class: 'why-ic' }, ic), el('h3', {}, t), el('p', {}, d)))));
+}
+
+function animeBlock() {
+  const anime = TOOLS.filter(t => /anime/i.test(t.g) || /anime|waifu|neko|konachan|manga|otaku/i.test(t.name + ' ' + (t.desc || ''))).slice(0, 8);
+  const list = anime.length ? anime : TOOLS.filter(t => t.g === 'Anime').slice(0, 8);
+  return el('section', { class: 'cin-section anime-section', 'aria-label': 'Anime tools' },
+    el('div', { class: 'cin-sec-head' },
+      el('span', { class: 'kicker' }, 'Anime · powered by Ntandomods'),
+      el('h2', {}, 'Anime, built in.'),
+      el('p', {}, 'Anime search, reactions, pictures and lookups are part of the same key — Ladybug APIs, powered by Ntandomods.')),
+    el('div', { class: 'anime-grid' }, (list.length ? list : [{ id: 'anime', name: 'Anime', desc: 'Anime tools on Ladybug API' }]).map(t =>
+      el('button', { class: 'anime-card', type: 'button', onclick: () => { if (t.id) open(t.id); } },
+        el('span', { class: 'anime-art', 'aria-hidden': 'true' }, '🐞'),
+        el('b', {}, t.name),
+        el('span', {}, t.desc || 'Anime tool'),
+        el('i', {}, 'Open →')))),
+    el('div', { class: 'anime-credit' },
+      el('span', { class: 'anime-credit-mark', html: MARK(18) }),
+      el('span', {}, 'Ladybug APIs ', el('b', {}, 'powered by Ntandomods'))));
+}
+
 function home() {
   current = null;
   history.replaceState(null, '', '#home');
@@ -1148,7 +1186,11 @@ function home() {
       el('span', { class: 'sub' }, 'Media, music, AI, scraping, business and dev tools — see what the API does in two minutes.'),
       el('span', { class: 'playrow' }, el('i', {}, '▶'), 'Play the tour')));
 
-  $('#tool').replaceChildren(el('div', { class: 'home' }, hero, strip, stepsBlock(), body));
+  $('#tool').replaceChildren(el('div', { class: 'home' }, hero, strip, stepsBlock(), whyBlock(), body, animeBlock(), el('footer', { class: 'cin-foot' },
+    el('span', { class: 'cin-foot-mark', html: MARK(22) }),
+    el('b', {}, 'Ladybug APIs'),
+    el('span', {}, 'powered by Ntandomods'),
+    el('span', { class: 'cin-foot-links' }, el('a', { href: '/docs', target: '_blank', rel: 'noopener' }, 'Docs'), el('a', { href: '/pricing' }, 'Pricing'), el('a', { href: '/os' }, 'LadybugOS'), el('a', { href: '/status', target: '_blank', rel: 'noopener' }, 'Status')))));
 
   document.querySelectorAll('nav button').forEach(b => b.removeAttribute('aria-current'));
   if ($('#nav')._render) $('#nav')._render();
