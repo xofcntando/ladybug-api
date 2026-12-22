@@ -1,6 +1,58 @@
 const $ = (s, r = document) => r.querySelector(s);
 const el = (t, a = {}, ...kids) => { const e = document.createElement(t); for (const [k, v] of Object.entries(a)) k === 'class' ? e.className = v : k === 'html' ? e.innerHTML = v : k.startsWith('on') ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v); kids.flat().forEach(c => e.append(c?.nodeType ? c : document.createTextNode(c ?? ''))); return e; };
 const getKey = () => localStorage.getItem('ladybug_key') || '';
+/* ---------- languages (i18n) ---------- */
+const I18N = {"en": {"mykey": "My key", "os": "LadybugOS", "pricing": "Pricing", "docs": "API docs", "search_tools": "Search tools", "your_key": "Your key", "save": "Save", "get_free_key": "Get free key", "eyebrow": "New console, LadybugOS desktop, 360+ tools", "hero_one_key": "One key.", "hero_tools": "tools.", "hero_lede": "Pick a task, fill in one box and press the button. No coding and no sign-up needed to try it. Or open LadybugOS — a full desktop for every tool.", "hero_search": "What do you want to do? Try “mp3”, “qr” or “weather”", "cta_os": "🖥️ Open LadybugOS", "cta_tour": "Watch the 2-min tour", "cta_pricing": "Pricing & API keys", "cta_docs": "API docs ↗", "strip_kicker": "Ladybug API · 2 min film", "strip_title": "Every tool you need. One key.", "strip_sub": "Media, music, AI, scraping, business and dev tools — see what the API does in two minutes.", "strip_play": "Play the tour", "step1_saved_t": "Key saved", "step1_saved_d": "You are all set. Your key is saved in this browser.", "step1_t": "Get your free key", "step1_d": "Free, no sign-up. You get 50 test requests.", "step1_btn": "Get free key", "step1_link": "Plans and limits", "step2_t": "Pick what you want to do", "step2_d": "Choose a task below, or type what you need in the search box.", "step3_t": "Fill in the box, press the button", "step3_d": "Your result shows up right on the page, ready to play, copy or download.", "why_kicker": "Why an API?", "why_h2": "Why you need APIs", "why_p": "Instead of rebuilding downloaders, AI wrappers, scrapers and validators yourself, you call one endpoint and get a finished result. Here is what that buys you.", "why1_t": "Ship in minutes, not weeks", "why1_d": "No scraping scripts, no proxies to rotate, no broken libraries. One key and one request gets you the result — media, AI, images, data.", "why2_t": "390+ endpoints in one place", "why2_d": "Media downloads, YouTube, music, AI chat and images, scraping, business tools, anime, movies and developer utilities. One base URL, one auth header.", "why3_t": "Reliable by design", "why3_d": "Cached results, retries, key pools and clean JSON errors. Every response carries rate-limit headers so your app can back off before it is blocked.", "why4_t": "Free to start, fair to scale", "why4_d": "Claim a free test key with 50 requests in one click. Upgrade only when your project grows — no contract, no minimum.", "why5_t": "Drop-in for any stack", "why5_d": "Works from JavaScript, Python, PHP, curl, a bot, a mobile app or no-code tools. Copy the ready-made snippet from any tool page.", "why6_t": "See everything in one dashboard", "why6_d": "Your key, today’s quota, 24-hour history and top endpoints live in the My key page — plus a 2-minute tour of what you can build.", "anime_kicker": "Anime · powered by Ntandomods", "anime_h2": "Anime, built in.", "anime_p": "Anime search, reactions, pictures and lookups are part of the same key — Ladybug APIs, powered by Ntandomods.", "anime_credit": "Ladybug APIs", "powered_by": "powered by Ntandomods", "tasks_h2": "What would you like to do?", "browse_h2": "Or browse all {n} tools", "tools_count": "{n} tools", "open": "Open →", "nothing": "Nothing matches “{q}”. Try a shorter word.", "recent_h2": "Recently used", "recent_clear": "Clear", "recent_none": "", "tour_title": "Ladybug API — the 2-minute tour", "kd_title": "My key & usage", "kd_sub": "Your API key, today’s quota, and the endpoints you call most.", "kd_empty_t": "You do not have a key yet", "kd_empty_p": "Claim your one free test key (50 requests) or paste a key in the box at the top and press Save.", "kd_claim": "Claim my free test key", "kd_loading": "Loading your key…", "tier_free": "Free test key", "tier_admin": "Admin unlimited", "tier_paid": "Paid plan", "kd_left": "left", "kd_unlimited": "unlimited", "kd_unlimited_req": "Unlimited requests", "kd_used_of": "{u} of {l} used", "kd_reset_in": "resets in {h}h {m}m", "kd_no_limit": "No limit", "kd_window": "Window: rolling 24h", "kd_limit": "Free test keys: 1 per user", "kd_created": "Created {d}", "kd_copy": "Copy key", "kd_copied": "Copied", "kd_rotate": "Rotate key", "kd_need_more": "Need more requests? See plans →", "kd_last24": "Last 24 hours", "kd_ago": "24h ago", "kd_now": "now", "kd_top": "Top endpoints today", "kd_no_calls": "No calls yet today. Open any tool and run it — your calls will show up here.", "kd_calls": "{n} calls", "kd_call": "{n} call", "all_tasks": "← All tasks", "account": "Account", "try_example": "Try an example", "results_hint": "Results appear below.", "working": "Working…", "api_request": "API request", "copy_url": "Copy URL", "copy_curl": "Copy cURL", "nav_filter": "Search {n} tools…", "nav_more": "more", "nav_collapse": "Collapse"}, "fr": {"mykey": "Ma clé", "os": "LadybugOS", "pricing": "Tarifs", "docs": "Doc API", "search_tools": "Rechercher un outil", "your_key": "Votre clé", "save": "Enregistrer", "get_free_key": "Obtenir une clé gratuite", "eyebrow": "Nouvelle console, bureau LadybugOS, plus de 360 outils", "hero_one_key": "Une seule clé.", "hero_tools": "outils.", "hero_lede": "Choisissez une tâche, remplissez un champ et appuyez sur le bouton. Aucun code ni inscription pour essayer. Ou ouvrez LadybugOS — un bureau complet pour tous les outils.", "hero_search": "Que voulez-vous faire ? Essayez « mp3 », « qr » ou « météo »", "cta_os": "🖥️ Ouvrir LadybugOS", "cta_tour": "Voir la visite de 2 min", "cta_pricing": "Tarifs et clés API", "cta_docs": "Doc API ↗", "strip_kicker": "Ladybug API · film de 2 min", "strip_title": "Tous les outils dont vous avez besoin. Une clé.", "strip_sub": "Médias, musique, IA, scraping, business et outils dev — découvrez ce que l’API fait en deux minutes.", "strip_play": "Lancer la visite", "step1_saved_t": "Clé enregistrée", "step1_saved_d": "Tout est prêt. Votre clé est enregistrée dans ce navigateur.", "step1_t": "Obtenez votre clé gratuite", "step1_d": "Gratuit, sans inscription. Vous obtenez 50 requêtes de test.", "step1_btn": "Obtenir une clé gratuite", "step1_link": "Forfaits et limites", "step2_t": "Choisissez ce que vous voulez faire", "step2_d": "Sélectionnez une tâche ci-dessous ou tapez votre besoin dans la recherche.", "step3_t": "Remplissez le champ, appuyez sur le bouton", "step3_d": "Le résultat s’affiche sur la page, prêt à être lu, copié ou téléchargé.", "why_kicker": "Pourquoi une API ?", "why_h2": "Pourquoi vous avez besoin d’API", "why_p": "Au lieu de recréer téléchargeurs, wrappers IA, scrapers et validateurs, vous appelez un endpoint et obtenez un résultat fini. Voici ce que cela vous apporte.", "why1_t": "Livrez en minutes, pas en semaines", "why1_d": "Pas de scripts de scraping, pas de proxies à faire tourner, pas de bibliothèques cassées. Une clé et une requête suffisent — médias, IA, images, données.", "why2_t": "Plus de 390 endpoints au même endroit", "why2_d": "Téléchargements médias, YouTube, musique, chat IA et images, scraping, outils business, anime, films et utilitaires dev. Une seule URL, un seul en-tête d’auth.", "why3_t": "Fiable par conception", "why3_d": "Résultats en cache, nouvelles tentatives, pools de clés et erreurs JSON propres. Chaque réponse indique les limites pour que votre app ralentisse avant d’être bloquée.", "why4_t": "Gratuit pour commencer, juste à l’échelle", "why4_d": "Obtenez une clé de test gratuite avec 50 requêtes en un clic. Passez au payant seulement quand votre projet grandit — sans contrat ni minimum.", "why5_t": "Compatible avec n’importe quelle stack", "why5_d": "Fonctionne en JavaScript, Python, PHP, curl, bot, application mobile ou outils no-code. Copiez l’exemple prêt à l’emploi depuis chaque outil.", "why6_t": "Tout voir dans un seul tableau de bord", "why6_d": "Votre clé, le quota du jour, l’historique 24 h et les endpoints les plus appelés sont dans Ma clé — avec une visite de 2 minutes.", "anime_kicker": "Anime · propulsé par Ntandomods", "anime_h2": "L’anime, intégré.", "anime_p": "Recherche anime, réactions, images et fiches font partie de la même clé — Ladybug APIs, propulsé par Ntandomods.", "anime_credit": "Ladybug APIs", "powered_by": "propulsé par Ntandomods", "tasks_h2": "Que voulez-vous faire ?", "browse_h2": "Ou parcourir les {n} outils", "tools_count": "{n} outils", "open": "Ouvrir →", "nothing": "Rien ne correspond à « {q} ». Essayez un mot plus court.", "recent_h2": "Utilisés récemment", "recent_clear": "Effacer", "recent_none": "", "tour_title": "Ladybug API — la visite de 2 minutes", "kd_title": "Ma clé et utilisation", "kd_sub": "Votre clé API, le quota du jour et les endpoints les plus appelés.", "kd_empty_t": "Vous n’avez pas encore de clé", "kd_empty_p": "Obtenez votre clé de test gratuite (50 requêtes) ou collez une clé en haut et appuyez sur Enregistrer.", "kd_claim": "Obtenir ma clé de test gratuite", "kd_loading": "Chargement de votre clé…", "tier_free": "Clé de test gratuite", "tier_admin": "Admin illimité", "tier_paid": "Forfait payant", "kd_left": "restantes", "kd_unlimited": "illimité", "kd_unlimited_req": "Requêtes illimitées", "kd_used_of": "{u} sur {l} utilisées", "kd_reset_in": "réinitialisation dans {h}h {m}m", "kd_no_limit": "Sans limite", "kd_window": "Fenêtre : 24h glissantes", "kd_limit": "Clés de test gratuites : 1 par utilisateur", "kd_created": "Créée le {d}", "kd_copy": "Copier la clé", "kd_copied": "Copié", "kd_rotate": "Renouveler la clé", "kd_need_more": "Besoin de plus de requêtes ? Voir les forfaits →", "kd_last24": "Dernières 24 heures", "kd_ago": "il y a 24h", "kd_now": "maintenant", "kd_top": "Endpoints les plus appelés aujourd’hui", "kd_no_calls": "Aucun appel aujourd’hui. Ouvrez un outil et lancez-le — vos appels apparaîtront ici.", "kd_calls": "{n} appels", "kd_call": "{n} appel", "all_tasks": "← Toutes les tâches", "account": "Compte", "try_example": "Essayer un exemple", "results_hint": "Les résultats s’affichent ci-dessous.", "working": "En cours…", "api_request": "Requête API", "copy_url": "Copier l’URL", "copy_curl": "Copier cURL", "nav_filter": "Rechercher {n} outils…", "nav_more": "plus", "nav_collapse": "Réduire"}, "es": {"mykey": "Mi clave", "os": "LadybugOS", "pricing": "Precios", "docs": "Doc API", "search_tools": "Buscar herramientas", "your_key": "Tu clave", "save": "Guardar", "get_free_key": "Obtener clave gratis", "eyebrow": "Nueva consola, escritorio LadybugOS, más de 360 herramientas", "hero_one_key": "Una clave.", "hero_tools": "herramientas.", "hero_lede": "Elige una tarea, rellena un campo y pulsa el botón. Sin código ni registro para probar. O abre LadybugOS — un escritorio completo para todas las herramientas.", "hero_search": "¿Qué quieres hacer? Prueba «mp3», «qr» o «clima»", "cta_os": "🖥️ Abrir LadybugOS", "cta_tour": "Ver el tour de 2 min", "cta_pricing": "Precios y claves API", "cta_docs": "Doc API ↗", "strip_kicker": "Ladybug API · película de 2 min", "strip_title": "Todas las herramientas que necesitas. Una clave.", "strip_sub": "Medios, música, IA, scraping, negocios y herramientas dev — descubre qué hace la API en dos minutos.", "strip_play": "Reproducir el tour", "step1_saved_t": "Clave guardada", "step1_saved_d": "Todo listo. Tu clave está guardada en este navegador.", "step1_t": "Consigue tu clave gratis", "step1_d": "Gratis, sin registro. Obtienes 50 peticiones de prueba.", "step1_btn": "Obtener clave gratis", "step1_link": "Planes y límites", "step2_t": "Elige qué quieres hacer", "step2_d": "Selecciona una tarea abajo o escribe lo que necesitas en el buscador.", "step3_t": "Rellena el campo y pulsa el botón", "step3_d": "El resultado aparece en la página, listo para reproducir, copiar o descargar.", "why_kicker": "¿Por qué una API?", "why_h2": "Por qué necesitas APIs", "why_p": "En vez de reconstruir descargadores, wrappers de IA, scrapers y validadores, llamas a un endpoint y obtienes un resultado final. Esto es lo que te aporta.", "why1_t": "Lanza en minutos, no en semanas", "why1_d": "Sin scripts de scraping, sin proxies rotativos, sin librerías rotas. Una clave y una petición te dan el resultado — medios, IA, imágenes, datos.", "why2_t": "Más de 390 endpoints en un solo lugar", "why2_d": "Descargas de medios, YouTube, música, chat IA e imágenes, scraping, herramientas de negocio, anime, películas y utilidades dev. Una URL, una cabecera de auth.", "why3_t": "Fiable por diseño", "why3_d": "Resultados en caché, reintentos, pools de claves y errores JSON limpios. Cada respuesta incluye límites para que tu app frene antes de ser bloqueada.", "why4_t": "Gratis para empezar, justo para escalar", "why4_d": "Reclama una clave de prueba gratis con 50 peticiones en un clic. Mejora solo cuando tu proyecto crezca — sin contrato ni mínimo.", "why5_t": "Compatible con cualquier stack", "why5_d": "Funciona en JavaScript, Python, PHP, curl, un bot, una app móvil o herramientas no-code. Copia el ejemplo listo desde cualquier herramienta.", "why6_t": "Todo en un solo panel", "why6_d": "Tu clave, la cuota de hoy, el historial de 24 h y los endpoints más usados están en Mi clave — además de un tour de 2 minutos.", "anime_kicker": "Anime · impulsado por Ntandomods", "anime_h2": "Anime, integrado.", "anime_p": "Búsqueda de anime, reacciones, imágenes y fichas forman parte de la misma clave — Ladybug APIs, impulsado por Ntandomods.", "anime_credit": "Ladybug APIs", "powered_by": "impulsado por Ntandomods", "tasks_h2": "¿Qué te gustaría hacer?", "browse_h2": "O explora las {n} herramientas", "tools_count": "{n} herramientas", "open": "Abrir →", "nothing": "Nada coincide con «{q}». Prueba una palabra más corta.", "recent_h2": "Usadas recientemente", "recent_clear": "Borrar", "recent_none": "", "tour_title": "Ladybug API — el tour de 2 minutos", "kd_title": "Mi clave y uso", "kd_sub": "Tu clave API, la cuota de hoy y los endpoints que más llamas.", "kd_empty_t": "Aún no tienes una clave", "kd_empty_p": "Reclama tu clave de prueba gratis (50 peticiones) o pega una clave arriba y pulsa Guardar.", "kd_claim": "Reclamar mi clave de prueba gratis", "kd_loading": "Cargando tu clave…", "tier_free": "Clave de prueba gratis", "tier_admin": "Admin ilimitado", "tier_paid": "Plan de pago", "kd_left": "restantes", "kd_unlimited": "ilimitado", "kd_unlimited_req": "Peticiones ilimitadas", "kd_used_of": "{u} de {l} usadas", "kd_reset_in": "se reinicia en {h}h {m}m", "kd_no_limit": "Sin límite", "kd_window": "Ventana: 24h móviles", "kd_limit": "Claves de prueba gratis: 1 por usuario", "kd_created": "Creada el {d}", "kd_copy": "Copiar clave", "kd_copied": "Copiado", "kd_rotate": "Rotar clave", "kd_need_more": "¿Necesitas más peticiones? Ver planes →", "kd_last24": "Últimas 24 horas", "kd_ago": "hace 24h", "kd_now": "ahora", "kd_top": "Endpoints más usados hoy", "kd_no_calls": "Aún no hay llamadas hoy. Abre una herramienta y ejecútala — tus llamadas aparecerán aquí.", "kd_calls": "{n} llamadas", "kd_call": "{n} llamada", "all_tasks": "← Todas las tareas", "account": "Cuenta", "try_example": "Probar un ejemplo", "results_hint": "Los resultados aparecen abajo.", "working": "Trabajando…", "api_request": "Petición API", "copy_url": "Copiar URL", "copy_curl": "Copiar cURL", "nav_filter": "Buscar {n} herramientas…", "nav_more": "más", "nav_collapse": "Contraer"}, "pt": {"mykey": "Minha chave", "os": "LadybugOS", "pricing": "Preços", "docs": "Doc API", "search_tools": "Pesquisar ferramentas", "your_key": "Sua chave", "save": "Salvar", "get_free_key": "Obter chave grátis", "eyebrow": "Nova consola, ambiente LadybugOS, mais de 360 ferramentas", "hero_one_key": "Uma chave.", "hero_tools": "ferramentas.", "hero_lede": "Escolha uma tarefa, preencha um campo e clique no botão. Sem código nem cadastro para testar. Ou abra o LadybugOS — um ambiente completo para todas as ferramentas.", "hero_search": "O que você quer fazer? Tente “mp3”, “qr” ou “clima”", "cta_os": "🖥️ Abrir LadybugOS", "cta_tour": "Ver o tour de 2 min", "cta_pricing": "Preços e chaves API", "cta_docs": "Doc API ↗", "strip_kicker": "Ladybug API · filme de 2 min", "strip_title": "Todas as ferramentas que você precisa. Uma chave.", "strip_sub": "Mídia, música, IA, scraping, negócios e ferramentas dev — veja o que a API faz em dois minutos.", "strip_play": "Reproduzir o tour", "step1_saved_t": "Chave salva", "step1_saved_d": "Tudo pronto. Sua chave está salva neste navegador.", "step1_t": "Obtenha sua chave grátis", "step1_d": "Grátis, sem cadastro. Você recebe 50 requisições de teste.", "step1_btn": "Obter chave grátis", "step1_link": "Planos e limites", "step2_t": "Escolha o que quer fazer", "step2_d": "Selecione uma tarefa abaixo ou digite o que precisa na busca.", "step3_t": "Preencha o campo e clique no botão", "step3_d": "O resultado aparece na página, pronto para reproduzir, copiar ou baixar.", "why_kicker": "Por que uma API?", "why_h2": "Por que você precisa de APIs", "why_p": "Em vez de reconstruir downloaders, wrappers de IA, scrapers e validadores, você chama um endpoint e recebe um resultado pronto. Veja o que isso traz.", "why1_t": "Entregue em minutos, não semanas", "why1_d": "Sem scripts de scraping, sem proxies rotativos, sem bibliotecas quebradas. Uma chave e uma requisição trazem o resultado — mídia, IA, imagens, dados.", "why2_t": "Mais de 390 endpoints em um só lugar", "why2_d": "Downloads de mídia, YouTube, música, chat IA e imagens, scraping, ferramentas de negócios, anime, filmes e utilitários dev. Uma URL, um cabeçalho de auth.", "why3_t": "Confiável por design", "why3_d": "Resultados em cache, novas tentativas, pools de chaves e erros JSON limpos. Cada resposta traz limites para seu app desacelerar antes de ser bloqueado.", "why4_t": "Grátis para começar, justo para escalar", "why4_d": "Obtenha uma chave de teste grátis com 50 requisições em um clique. Faça upgrade só quando o projeto crescer — sem contrato nem mínimo.", "why5_t": "Funciona com qualquer stack", "why5_d": "Funciona em JavaScript, Python, PHP, curl, um bot, app mobile ou ferramentas no-code. Copie o exemplo pronto de qualquer ferramenta.", "why6_t": "Tudo em um só painel", "why6_d": "Sua chave, a cota de hoje, o histórico de 24 h e os endpoints mais usados estão em Minha chave — além de um tour de 2 minutos.", "anime_kicker": "Anime · powered by Ntandomods", "anime_h2": "Anime, integrado.", "anime_p": "Busca de anime, reações, imagens e fichas fazem parte da mesma chave — Ladybug APIs, powered by Ntandomods.", "anime_credit": "Ladybug APIs", "powered_by": "powered by Ntandomods", "tasks_h2": "O que você gostaria de fazer?", "browse_h2": "Ou explore as {n} ferramentas", "tools_count": "{n} ferramentas", "open": "Abrir →", "nothing": "Nada corresponde a “{q}”. Tente uma palavra mais curta.", "recent_h2": "Usadas recentemente", "recent_clear": "Limpar", "recent_none": "", "tour_title": "Ladybug API — o tour de 2 minutos", "kd_title": "Minha chave e uso", "kd_sub": "Sua chave API, a cota de hoje e os endpoints que você mais chama.", "kd_empty_t": "Você ainda não tem uma chave", "kd_empty_p": "Resgate sua chave de teste grátis (50 requisições) ou cole uma chave acima e clique em Salvar.", "kd_claim": "Resgatar minha chave de teste grátis", "kd_loading": "Carregando sua chave…", "tier_free": "Chave de teste grátis", "tier_admin": "Admin ilimitado", "tier_paid": "Plano pago", "kd_left": "restantes", "kd_unlimited": "ilimitado", "kd_unlimited_req": "Requisições ilimitadas", "kd_used_of": "{u} de {l} usadas", "kd_reset_in": "reinicia em {h}h {m}m", "kd_no_limit": "Sem limite", "kd_window": "Janela: 24h móveis", "kd_limit": "Chaves de teste grátis: 1 por usuário", "kd_created": "Criada em {d}", "kd_copy": "Copiar chave", "kd_copied": "Copiado", "kd_rotate": "Rotacionar chave", "kd_need_more": "Precisa de mais requisições? Ver planos →", "kd_last24": "Últimas 24 horas", "kd_ago": "há 24h", "kd_now": "agora", "kd_top": "Endpoints mais usados hoje", "kd_no_calls": "Nenhuma chamada hoje. Abra uma ferramenta e execute — suas chamadas aparecerão aqui.", "kd_calls": "{n} chamadas", "kd_call": "{n} chamada", "all_tasks": "← Todas as tarefas", "account": "Conta", "try_example": "Testar um exemplo", "results_hint": "Os resultados aparecem abaixo.", "working": "Trabalhando…", "api_request": "Requisição API", "copy_url": "Copiar URL", "copy_curl": "Copiar cURL", "nav_filter": "Pesquisar {n} ferramentas…", "nav_more": "mais", "nav_collapse": "Recolher"}, "sw": {"mykey": "Ufunguo wangu", "os": "LadybugOS", "pricing": "Bei", "docs": "Nyaraka za API", "search_tools": "Tafuta zana", "your_key": "Ufunguo wako", "save": "Hifadhi", "get_free_key": "Pata ufunguo bila malipo", "eyebrow": "Konsoli mpya, dawati la LadybugOS, zana 360+", "hero_one_key": "Ufunguo mmoja.", "hero_tools": "zana.", "hero_lede": "Chagua kazi, jaza sehemu moja na bonyeza kitufe. Hakuna kodi wala usajili ili kujaribu. Au fungua LadybugOS — dawati kamili kwa kila zana.", "hero_search": "Unataka kufanya nini? Jaribu “mp3”, “qr” au “hali ya hewa”", "cta_os": "🖥️ Fungua LadybugOS", "cta_tour": "Tazama ziara ya dakika 2", "cta_pricing": "Bei na funguo za API", "cta_docs": "Nyaraka za API ↗", "strip_kicker": "Ladybug API · filamu ya dakika 2", "strip_title": "Zana zote unazohitaji. Ufunguo mmoja.", "strip_sub": "Midia, muziki, AI, scraping, biashara na zana za dev — ona API inafanya nini kwa dakika mbili.", "strip_play": "Cheza ziara", "step1_saved_t": "Ufunguo umehifadhiwa", "step1_saved_d": "Uko tayari. Ufunguo wako umehifadhiwa kwenye kivinjari hiki.", "step1_t": "Pata ufunguo wako bila malipo", "step1_d": "Bila malipo, hakuna usajili. Unapata maombi 50 ya majaribio.", "step1_btn": "Pata ufunguo bila malipo", "step1_link": "Mipango na mipaka", "step2_t": "Chagua unachotaka kufanya", "step2_d": "Chagua kazi hapa chini, au andika unachohitaji kwenye sehemu ya utafutaji.", "step3_t": "Jaza sehemu, bonyeza kitufe", "step3_d": "Matokeo yanaonekana kwenye ukurasa, tayari kucheza, kunakili au kupakua.", "why_kicker": "Kwa nini API?", "why_h2": "Kwa nini unahitaji API", "why_p": "Badala ya kujenga upya downloaders, wrappers za AI, scrapers na validators, unapiga endpoint moja na kupata matokeo tayari. Hivi ndivyo inavyokusaidia.", "why1_t": "Sambaza kwa dakika, si wiki", "why1_d": "Hakuna script za scraping, proxies za kuzungusha, au libraries zilizovunjika. Ufunguo mmoja na ombi moja hukupa matokeo — midia, AI, picha, data.", "why2_t": "Endpoints 390+ mahali pamoja", "why2_d": "Upakuaji wa midia, YouTube, muziki, gumzo la AI na picha, scraping, zana za biashara, anime, filamu na huduma za dev. URL moja, kichwa kimoja cha uthibitishaji.", "why3_t": "Inategemewa kwa muundo", "why3_d": "Matokeo yaliyohifadhiwa, kurudia, pools za funguo na makosa safi ya JSON. Kila jibu lina mipaka ili app yako ipunguze kasi kabla ya kuzuiwa.", "why4_t": "Bila malipo kuanza, haki kukua", "why4_d": "Pata ufunguo wa majaribio bila malipo na maombi 50 kwa mbofyo mmoja. Boresha tu mradi wako unapokua — hakuna mkataba wala kiwango cha chini.", "why5_t": "Inafanya kazi na stack yoyote", "why5_d": "Inafanya kazi kwa JavaScript, Python, PHP, curl, bot, app ya simu au zana za no-code. Nakili mfano tayari kutoka zana yoyote.", "why6_t": "Ona kila kitu kwenye dashibodi moja", "why6_d": "Ufunguo wako, kiwango cha leo, historia ya saa 24 na endpoints zinazotumika zaidi ziko kwenye Ufunguo wangu — pamoja na ziara ya dakika 2.", "anime_kicker": "Anime · imeendeshwa na Ntandomods", "anime_h2": "Anime, imejengwa ndani.", "anime_p": "Utafutaji wa anime, miitikio, picha na taarifa ni sehemu ya ufunguo huo — Ladybug APIs, imeendeshwa na Ntandomods.", "anime_credit": "Ladybug APIs", "powered_by": "imeendeshwa na Ntandomods", "tasks_h2": "Ungependa kufanya nini?", "browse_h2": "Au vinjari zana zote {n}", "tools_count": "zana {n}", "open": "Fungua →", "nothing": "Hakuna kinacholingana na “{q}”. Jaribu neno fupi.", "recent_h2": "Zilizotumika hivi karibuni", "recent_clear": "Futa", "recent_none": "", "tour_title": "Ladybug API — ziara ya dakika 2", "kd_title": "Ufunguo wangu na matumizi", "kd_sub": "Ufunguo wako wa API, kiwango cha leo, na endpoints unazopiga zaidi.", "kd_empty_t": "Huna ufunguo bado", "kd_empty_p": "Pata ufunguo wako wa majaribio bila malipo (maombi 50) au bandika ufunguo juu na bonyeza Hifadhi.", "kd_claim": "Pata ufunguo wangu wa majaribio", "kd_loading": "Inapakia ufunguo wako…", "tier_free": "Ufunguo wa majaribio bila malipo", "tier_admin": "Admin bila kikomo", "tier_paid": "Mpango wa malipo", "kd_left": "zimesalia", "kd_unlimited": "bila kikomo", "kd_unlimited_req": "Maombi bila kikomo", "kd_used_of": "{u} kati ya {l} yametumika", "kd_reset_in": "inaanza upya baada ya {h}h {m}m", "kd_no_limit": "Hakuna kikomo", "kd_window": "Dirisha: saa 24 zinazosogea", "kd_limit": "Funguo za majaribio bila malipo: 1 kwa mtumiaji", "kd_created": "Imeundwa {d}", "kd_copy": "Nakili ufunguo", "kd_copied": "Imenakiliwa", "kd_rotate": "Badilisha ufunguo", "kd_need_more": "Unahitaji maombi zaidi? Tazama mipango →", "kd_last24": "Saa 24 zilizopita", "kd_ago": "saa 24 zilizopita", "kd_now": "sasa", "kd_top": "Endpoints zinazotumika zaidi leo", "kd_no_calls": "Hakuna miito bado leo. Fungua zana yoyote na iendeshe — miito yako itaonekana hapa.", "kd_calls": "miito {n}", "kd_call": "mti {n}", "all_tasks": "← Kazi zote", "account": "Akaunti", "try_example": "Jaribu mfano", "results_hint": "Matokeo yanaonekana hapa chini.", "working": "Inafanya kazi…", "api_request": "Ombi la API", "copy_url": "Nakili URL", "copy_curl": "Nakili cURL", "nav_filter": "Tafuta zana {n}…", "nav_more": "zaidi", "nav_collapse": "Kunja"}};
+
+const LANGS = [['en', 'English'], ['fr', 'Français'], ['es', 'Español'], ['pt', 'Português'], ['sw', 'Kiswahili']];
+let LANG = (() => { try { const l = localStorage.getItem('lb_lang'); return I18N[l] ? l : 'en'; } catch { return 'en'; } })();
+function tr(key, vars) {
+  const d = I18N[LANG] || I18N.en;
+  let out = (d && d[key] != null ? d[key] : I18N.en[key]);
+  if (out == null) out = key;
+  if (vars) for (const [k, v] of Object.entries(vars)) out = out.replace(new RegExp('\\{' + k + '\\}', 'g'), v);
+  return out;
+}
+function setLang(l) {
+  if (!I18N[l]) return;
+  LANG = l;
+  try { localStorage.setItem('lb_lang', l); } catch {}
+  document.documentElement.lang = l;
+  const sel = document.getElementById('langsel'); if (sel) sel.value = l;
+  applyStaticI18n();
+  const id = location.hash.slice(1) || 'home';
+  if (id === 'key') keyDashboard(); else if (id && id !== 'home') open(id); else home();
+  toast(({ en: 'Language: English', fr: 'Langue : Français', es: 'Idioma: Español', pt: 'Idioma: Português', sw: 'Lugha: Kiswahili' })[l] || 'Language changed');
+}
+function applyStaticI18n() {
+  const set = (sel, txt) => { const n = document.querySelector(sel); if (n) n.textContent = txt; };
+  set('#mykeylink', tr('mykey'));
+  const os = document.querySelector('.oslink'); if (os) os.textContent = tr('os');
+  const links = document.querySelectorAll('.toplinks .docs');
+  if (links[2]) links[2].textContent = tr('pricing');
+  if (links[3]) links[3].textContent = tr('docs');
+  const st = document.querySelector('#palettebtn .st'); if (st) st.textContent = tr('search_tools');
+  const kl = document.querySelector('#keyform label'); if (kl) kl.textContent = tr('your_key');
+  const kb = document.getElementById('keybtn'); if (kb) kb.textContent = tr('save');
+  const fk = document.getElementById('freekeybtn'); if (fk && !getKey()) fk.textContent = tr('get_free_key');
+  const inp = document.getElementById('apikey'); if (inp) inp.placeholder = tr('get_free_key');
+  document.documentElement.lang = LANG;
+}
+/* Recently used tools (stored in this browser only). */
+function recentTools() { try { const a = JSON.parse(localStorage.getItem('lb_recent') || '[]'); return Array.isArray(a) ? a.filter(id => TOOLS.some(t => t.id === id)) : []; } catch { return []; } }
+function rememberTool(id) {
+  if (!id || id === 'key' || id === 'home') return;
+  try { const a = recentTools().filter(x => x !== id); a.unshift(id); localStorage.setItem('lb_recent', JSON.stringify(a.slice(0, 8))); } catch {}
+}
+function clearRecent() { try { localStorage.removeItem('lb_recent'); } catch {} home(); }
+function recentBlock() {
+  const ids = recentTools();
+  if (!ids.length) return el('span', { hidden: '' });
+  return el('section', { class: 'recent-block', 'aria-label': tr('recent_h2') },
+    el('div', { class: 'recent-head' }, el('h2', {}, tr('recent_h2')), el('button', { class: 'recent-clear', type: 'button', onclick: clearRecent }, tr('recent_clear'))),
+    el('div', { class: 'recent-row' }, ids.map(id => { const tl = TOOLS.find(x => x.id === id); return el('button', { class: 'recent-chip', type: 'button', onclick: () => open(id) }, el('span', { class: 'ic', html: groupIcon(tl.g) }), el('b', {}, tl.name)); })));
+}
+
 
 let CALLS = [];
 async function api(path, { method = 'GET', json, form, blob } = {}) {
@@ -1034,8 +1086,8 @@ function friendlyErrBox(err) {
 /* A small banner shown only while there is no key. */
 const keyBanner = () => {
   const b = el('div', { class: 'keybanner', 'data-needs-key': '' },
-    el('span', {}, el('b', {}, 'First, you need a key. '), 'It is free and takes one click.'),
-    el('button', { type: 'button', class: 'go sm', onclick: e => getFreeKey(e.target) }, 'Get my free key'));
+    el('span', {}, el('b', {}, tr('step1_t') + ' '), tr('step1_d')),
+    el('button', { type: 'button', class: 'go sm', onclick: e => getFreeKey(e.target) }, tr('step1_btn')));
   b.hidden = !!getKey();
   return b;
 };
@@ -1043,11 +1095,11 @@ function stepsBlock() {
   const has = !!getKey();
   const step = (n, title, text, extra) => el('li', { class: 'step' }, el('span', { class: 'sn' }, n), el('div', {}, el('b', {}, title), el('p', {}, text), extra || ''));
   return el('ol', { class: 'steps', 'aria-label': 'How it works' },
-    step('1', has ? 'Key saved' : 'Get your free key', has ? 'You are all set. Your key is saved in this browser.' : 'Free, no sign-up. You get 50 test requests.',
-      has ? el('a', { class: 'steplink', href: '/pricing' }, 'Plans and limits')
-          : el('button', { class: 'go sm', type: 'button', 'data-needs-key': '', onclick: e => getFreeKey(e.target).then(home) }, 'Get free key')),
-    step('2', 'Pick what you want to do', 'Choose a task below, or type what you need in the search box.'),
-    step('3', 'Fill in the box, press the button', 'Your result shows up right on the page, ready to play, copy or download.'));
+    step('1', has ? tr('step1_saved_t') : tr('step1_t'), has ? tr('step1_saved_d') : tr('step1_d'),
+      has ? el('a', { class: 'steplink', href: '/pricing' }, tr('step1_link'))
+          : el('button', { class: 'go sm', type: 'button', 'data-needs-key': '', onclick: e => getFreeKey(e.target).then(home) }, tr('step1_btn'))),
+    step('2', tr('step2_t'), tr('step2_d')),
+    step('3', tr('step3_t'), tr('step3_d')));
 }
 const TOUR_SCENES = [
   { k: '01 · MEDIA', t: 'Every idea starts with a question.', s: 'YouTube audio and video, music, shorts, playlists and transcripts — send a link and Ladybug finds the media.', chips: ['ytmp3', 'ytmp4', 'playlist', 'transcript', 'music'] },
@@ -1099,39 +1151,39 @@ function openTour() {
 
 function whyBlock() {
   const items = [
-    ['⚡', 'Ship in minutes, not weeks', 'No scraping scripts, no proxies to rotate, no broken libraries. One key and one request gets you the result — media, AI, images, data.'],
-    ['🧩', '390+ endpoints in one place', 'Media downloads, YouTube, music, AI chat and images, scraping, business tools, anime, movies and developer utilities. One base URL, one auth header.'],
-    ['🛡️', 'Reliable by design', 'Cached results, retries, key pools and clean JSON errors. Every response carries rate-limit headers so your app can back off before it is blocked.'],
-    ['💸', 'Free to start, fair to scale', 'Claim a free test key with 50 requests in one click. Upgrade only when your project grows — no contract, no minimum.'],
-    ['🔌', 'Drop-in for any stack', 'Works from JavaScript, Python, PHP, curl, a bot, a mobile app or no-code tools. Copy the ready-made snippet from any tool page.'],
-    ['📊', 'See everything in one dashboard', 'Your key, today’s quota, 24-hour history and top endpoints live in the My key page — plus a 2-minute tour of what you can build.'],
+    ['⚡', tr('why1_t'), tr('why1_d')],
+    ['🧩', tr('why2_t'), tr('why2_d')],
+    ['🛡️', tr('why3_t'), tr('why3_d')],
+    ['💸', tr('why4_t'), tr('why4_d')],
+    ['🔌', tr('why5_t'), tr('why5_d')],
+    ['📊', tr('why6_t'), tr('why6_d')],
   ];
-  return el('section', { class: 'cin-section why-section', 'aria-label': 'Why you need an API' },
+  return el('section', { class: 'cin-section why-section', 'aria-label': tr('why_h2') },
     el('div', { class: 'cin-sec-head' },
-      el('span', { class: 'kicker' }, 'Why an API?'),
-      el('h2', {}, 'Why you need APIs'),
-      el('p', {}, 'Instead of rebuilding downloaders, AI wrappers, scrapers and validators yourself, you call one endpoint and get a finished result. Here is what that buys you.')),
-    el('div', { class: 'why-grid' }, items.map(([ic, t, d]) =>
-      el('article', { class: 'why-card' }, el('span', { class: 'why-ic' }, ic), el('h3', {}, t), el('p', {}, d)))));
+      el('span', { class: 'kicker' }, tr('why_kicker')),
+      el('h2', {}, tr('why_h2')),
+      el('p', {}, tr('why_p'))),
+    el('div', { class: 'why-grid' }, items.map(([ic, ti, d]) =>
+      el('article', { class: 'why-card' }, el('span', { class: 'why-ic' }, ic), el('h3', {}, ti), el('p', {}, d)))));
 }
 
 function animeBlock() {
-  const anime = TOOLS.filter(t => /anime/i.test(t.g) || /anime|waifu|neko|konachan|manga|otaku/i.test(t.name + ' ' + (t.desc || ''))).slice(0, 8);
-  const list = anime.length ? anime : TOOLS.filter(t => t.g === 'Anime').slice(0, 8);
+  const anime = TOOLS.filter(t2 => /anime/i.test(t2.g) || /anime|waifu|neko|konachan|manga|otaku/i.test(t2.name + ' ' + (t2.desc || ''))).slice(0, 8);
+  const list = anime.length ? anime : TOOLS.filter(t2 => t2.g === 'Anime').slice(0, 8);
   return el('section', { class: 'cin-section anime-section', 'aria-label': 'Anime tools' },
     el('div', { class: 'cin-sec-head' },
-      el('span', { class: 'kicker' }, 'Anime · powered by Ntandomods'),
-      el('h2', {}, 'Anime, built in.'),
-      el('p', {}, 'Anime search, reactions, pictures and lookups are part of the same key — Ladybug APIs, powered by Ntandomods.')),
-    el('div', { class: 'anime-grid' }, (list.length ? list : [{ id: 'anime', name: 'Anime', desc: 'Anime tools on Ladybug API' }]).map(t =>
-      el('button', { class: 'anime-card', type: 'button', onclick: () => { if (t.id) open(t.id); } },
+      el('span', { class: 'kicker' }, tr('anime_kicker')),
+      el('h2', {}, tr('anime_h2')),
+      el('p', {}, tr('anime_p'))),
+    el('div', { class: 'anime-grid' }, (list.length ? list : [{ id: 'anime', name: 'Anime', desc: 'Anime tools on Ladybug API' }]).map(tl =>
+      el('button', { class: 'anime-card', type: 'button', onclick: () => { if (tl.id) open(tl.id); } },
         el('span', { class: 'anime-art', 'aria-hidden': 'true' }, '🐞'),
-        el('b', {}, t.name),
-        el('span', {}, t.desc || 'Anime tool'),
-        el('i', {}, 'Open →')))),
+        el('b', {}, tl.name),
+        el('span', {}, tl.desc || 'Anime tool'),
+        el('i', {}, tr('open'))))),
     el('div', { class: 'anime-credit' },
       el('span', { class: 'anime-credit-mark', html: MARK(18) }),
-      el('span', {}, 'Ladybug APIs ', el('b', {}, 'powered by Ntandomods'))));
+      el('span', {}, tr('anime_credit') + ' ', el('b', {}, tr('powered_by')))));
 }
 
 function home() {
@@ -1139,7 +1191,7 @@ function home() {
   history.replaceState(null, '', '#home');
   const all = [...new Set(TOOLS.map(t => t.g))];
   const groups = [...all.filter(g => FEATURED.has(g)), ...all.filter(g => !FEATURED.has(g))];
-  const input = el('input', { type: 'search', id: 'homeq', placeholder: 'What do you want to do? Try “mp3”, “qr” or “weather”', 'aria-label': 'Find a tool', autocomplete: 'off', spellcheck: 'false' });
+  const input = el('input', { type: 'search', id: 'homeq', placeholder: tr('hero_search'), 'aria-label': 'Find a tool', autocomplete: 'off', spellcheck: 'false' });
   const body = el('div');
   const open1 = id => { open(id); };
   const draw = () => {
@@ -1148,18 +1200,18 @@ function home() {
     if (q) {
       const hits = TOOLS.filter(t => (t.name + ' ' + t.g + ' ' + (t.desc || '')).toLowerCase().includes(q)).slice(0, 12);
       body.append(hits.length ? el('div', { class: 'results' }, hits.map((t, i) => el('button', { class: 'res' + (i ? '' : ' sel'), type: 'button', onclick: () => open1(t.id) }, el('b', {}, t.name), el('span', {}, t.desc || ''), el('i', {}, t.g))))
-        : el('div', { class: 'empty' }, `Nothing matches “${input.value.trim()}”. Try a shorter word.`));
+        : el('div', { class: 'empty' }, tr('nothing', { q: input.value.trim() })));
       return;
     }
-    body.append(el('h2', {}, 'What would you like to do?'), el('div', { class: 'tasks' }, TASKS.filter(([id]) => TOOLS.some(t => t.id === id)).map(([id, title, text]) => {
+    body.append(el('h2', {}, tr('tasks_h2')), el('div', { class: 'tasks' }, TASKS.filter(([id]) => TOOLS.some(t => t.id === id)).map(([id, title, text]) => {
       const t = TOOLS.find(x => x.id === id);
-      return el('button', { class: 'task', type: 'button', onclick: () => open1(id) }, el('span', { class: 'ic', html: groupIcon(t.g) }), el('b', {}, title), el('span', {}, text), el('i', {}, 'Open →'));
+      return el('button', { class: 'task', type: 'button', onclick: () => open1(id) }, el('span', { class: 'ic', html: groupIcon(t.g) }), el('b', {}, title), el('span', {}, text), el('i', {}, tr('open')));
     })));
-    body.append(el('h2', { class: 'h2b' }, `Or browse all ${TOOLS.length} tools`), el('div', { class: 'tiles' }, groups.map(g => {
+    body.append(el('h2', { class: 'h2b' }, tr('browse_h2', { n: TOOLS.length })), el('div', { class: 'tiles' }, groups.map(g => {
       const ts = TOOLS.filter(t => t.g === g);
       return el('button', { class: 'tile' + (FEATURED.has(g) ? ' big' : ''), type: 'button', onclick: () => open1(ts[0].id) },
         el('span', { class: 'ic', html: groupIcon(g) }),
-        el('span', { class: 'th' }, el('b', {}, g), el('span', { class: 'n' }, ts.length + ' tools')),
+        el('span', { class: 'th' }, el('b', {}, g), el('span', { class: 'n' }, tr('tools_count', { n: ts.length }))),
         el('p', {}, GROUP_INFO[g] || ts.slice(0, 3).map(t => t.name).join(', ')),
         el('span', { class: 'ex' }, ts.slice(0, 3).map(t => t.name).join(' · ')));
     })));
@@ -1167,30 +1219,30 @@ function home() {
   input.addEventListener('input', draw);
   input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const f = body.querySelector('.res'); if (f) f.click(); } });
   const hero = el('div', { class: 'hero' },
-    el('div', {}, el('span', { class: 'eyebrow', html: '<b>BETA</b> New console, LadybugOS desktop, 360+ tools' }),
-      el('h1', { html: `One key. ${TOOLS.length} <em>tools.</em>` }),
-      el('p', { class: 'lede' }, 'Pick a task, fill in one box and press the button. No coding and no sign-up needed to try it. Or open LadybugOS — a full desktop for every tool.'),
+    el('div', {}, el('span', { class: 'eyebrow', html: `<b>BETA</b> ${tr('eyebrow')}` }),
+      el('h1', { html: `${tr('hero_one_key')} ${TOOLS.length} <em>${tr('hero_tools')}</em>` }),
+      el('p', { class: 'lede' }, tr('hero_lede')),
       el('div', { class: 'bigsearch', html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' }, input, el('span', { class: 'kbd' }, '/')),
       ),
     el('div', { class: 'herocta' },
-      el('a', { class: 'cta', href: '/os' }, '🖥️ Open LadybugOS'),
-      el('button', { class: 'cta watch', type: 'button', onclick: openTour }, el('span', { class: 'play' }, '▶'), 'Watch the 2-min tour'),
-      el('a', { class: 'cta alt', href: '/pricing' }, 'Pricing & API keys'),
-      el('a', { class: 'cta alt', href: '/docs', target: '_blank', rel: 'noopener' }, 'API docs ↗')),
+      el('a', { class: 'cta', href: '/os' }, tr('cta_os')),
+      el('button', { class: 'cta watch', type: 'button', onclick: openTour }, el('span', { class: 'play' }, '▶'), tr('cta_tour')),
+      el('a', { class: 'cta alt', href: '/pricing' }, tr('cta_pricing')),
+      el('a', { class: 'cta alt', href: '/docs', target: '_blank', rel: 'noopener' }, tr('cta_docs'))),
     el('span', { html: MARK(176, 'mark heromark') }));
-  const strip = el('button', { class: 'cin-strip', type: 'button', 'aria-label': 'Watch the Ladybug API tour', onclick: openTour },
+  const strip = el('button', { class: 'cin-strip', type: 'button', 'aria-label': tr('tour_title'), onclick: openTour },
     el('img', { src: '/ui/brand/promo-poster.svg', alt: '', loading: 'lazy' }),
     el('span', { class: 'copy' },
-      el('span', { class: 'kicker' }, 'Ladybug API · 2 min film'),
-      el('span', { class: 'title' }, 'Every tool you need. One key.'),
-      el('span', { class: 'sub' }, 'Media, music, AI, scraping, business and dev tools — see what the API does in two minutes.'),
-      el('span', { class: 'playrow' }, el('i', {}, '▶'), 'Play the tour')));
+      el('span', { class: 'kicker' }, tr('strip_kicker')),
+      el('span', { class: 'title' }, tr('strip_title')),
+      el('span', { class: 'sub' }, tr('strip_sub')),
+      el('span', { class: 'playrow' }, el('i', {}, '▶'), tr('strip_play'))));
 
-  $('#tool').replaceChildren(el('div', { class: 'home' }, hero, strip, stepsBlock(), whyBlock(), body, animeBlock(), el('footer', { class: 'cin-foot' },
+  $('#tool').replaceChildren(el('div', { class: 'home' }, hero, recentBlock(), strip, stepsBlock(), whyBlock(), body, animeBlock(), el('footer', { class: 'cin-foot' },
     el('span', { class: 'cin-foot-mark', html: MARK(22) }),
-    el('b', {}, 'Ladybug APIs'),
-    el('span', {}, 'powered by Ntandomods'),
-    el('span', { class: 'cin-foot-links' }, el('a', { href: '/docs', target: '_blank', rel: 'noopener' }, 'Docs'), el('a', { href: '/pricing' }, 'Pricing'), el('a', { href: '/os' }, 'LadybugOS'), el('a', { href: '/status', target: '_blank', rel: 'noopener' }, 'Status')))));
+    el('b', {}, tr('anime_credit')),
+    el('span', {}, tr('powered_by')),
+    el('span', { class: 'cin-foot-links' }, el('a', { href: '/docs', target: '_blank', rel: 'noopener' }, tr('docs')), el('a', { href: '/pricing' }, tr('pricing')), el('a', { href: '/os' }, tr('os')), el('a', { href: '/status', target: '_blank', rel: 'noopener' }, 'Status')))));
 
   document.querySelectorAll('nav button').forEach(b => b.removeAttribute('aria-current'));
   if ($('#nav')._render) $('#nav')._render();
@@ -1216,7 +1268,7 @@ async function keyDashboard() {
   document.querySelectorAll('nav button').forEach(b => b.removeAttribute('aria-current'));
   if ($('#nav')._render) $('#nav')._render();
   const root = el('div', { class: 'home keydash' });
-  const head = el('div', { class: 'toolhead' }, el('a', { class: 'back', href: '#home' }, '← All tasks'), el('span', { class: 'crumb' }, 'Account'), el('h1', {}, 'My key & usage'), el('p', {}, 'Your API key, today\'s quota, and the endpoints you call most.'));
+  const head = el('div', { class: 'toolhead' }, el('a', { class: 'back', href: '#home' }, tr('all_tasks')), el('span', { class: 'crumb' }, tr('account')), el('h1', {}, tr('kd_title')), el('p', {}, tr('kd_sub')));
   root.append(head);
   const body = el('div', {});
   root.append(body);
@@ -1224,28 +1276,28 @@ async function keyDashboard() {
   const key = getKey();
   if (!key) {
     body.append(el('div', { class: 'card kd-empty' },
-      el('b', {}, 'You do not have a key yet'),
-      el('p', {}, 'Claim your one free test key (50 requests) or paste a key in the box at the top and press Save.'),
-      el('div', { class: 'erract' }, el('button', { class: 'go sm', type: 'button', onclick: e => getFreeKey(e.target) }, 'Claim my free test key'))));
+      el('b', {}, tr('kd_empty_t')),
+      el('p', {}, tr('kd_empty_p')),
+      el('div', { class: 'erract' }, el('button', { class: 'go sm', type: 'button', onclick: e => getFreeKey(e.target) }, tr('kd_claim')))));
     return;
   }
-  body.append(el('div', { class: 'loading' }, el('span', { class: 'crawl', html: MARK(22) }), 'Loading your key…'));
+  body.append(el('div', { class: 'loading' }, el('span', { class: 'crawl', html: MARK(22) }), tr('kd_loading')));
   let d;
   try { d = await api('/v1/account/overview'); }
   catch (e) { body.replaceChildren(friendlyErrBox(e)); return; }
   const u = d.usage || {};
   const pct = u.enabled && u.limit ? Math.min(100, Math.round((u.used || 0) / u.limit * 100)) : 0;
-  const tierLabel = { free_test: 'Free test key', admin_unlimited: 'Admin unlimited', paid: 'Paid plan' }[d.tier] || d.tier;
-  const resetTxt = u.is_unlimited ? 'No limit' : (u.reset_in ? `resets in ${Math.floor(u.reset_in / 3600)}h ${Math.floor((u.reset_in % 3600) / 60)}m` : '—');
-  const copyKey = el('button', { class: 'sm', type: 'button', onclick: e => { navigator.clipboard.writeText(getKey()); e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy key', 1400); } }, 'Copy key');
+  const tierLabel = { free_test: tr('tier_free'), admin_unlimited: tr('tier_admin'), paid: tr('tier_paid') }[d.tier] || d.tier;
+  const resetTxt = u.is_unlimited ? tr('kd_no_limit') : (u.reset_in ? tr('kd_reset_in', { h: Math.floor(u.reset_in / 3600), m: Math.floor((u.reset_in % 3600) / 60) }) : '—');
+  const copyKey = el('button', { class: 'sm', type: 'button', onclick: e => { navigator.clipboard.writeText(getKey()); e.target.textContent = tr('kd_copied'); setTimeout(() => e.target.textContent = tr('kd_copy'), 1400); } }, tr('kd_copy'));
   const cardKey = el('div', { class: 'kd-card kd-key' },
     el('div', { class: 'kd-top' }, el('span', { class: 'kd-badge ' + (d.tier === 'admin_unlimited' ? 'admin' : d.tier === 'paid' ? 'paid' : 'free') }, tierLabel), el('span', { class: 'kd-mask mono' }, d.key_masked || '***'), copyKey),
     el('div', { class: 'kd-usage' },
-      el('div', { class: 'kd-ring' + (pct > 80 ? ' warn' : ''), style: `--p:${pct}` }, el('b', {}, u.is_unlimited ? '∞' : String(u.remaining ?? '—')), el('span', {}, u.is_unlimited ? 'unlimited' : 'left')),
+      el('div', { class: 'kd-ring' + (pct > 80 ? ' warn' : ''), style: `--p:${pct}` }, el('b', {}, u.is_unlimited ? '∞' : String(u.remaining ?? '—')), el('span', {}, u.is_unlimited ? tr('kd_unlimited') : tr('kd_left'))),
       el('div', { class: 'kd-meterwrap' },
-        el('div', { class: 'kd-meterhead' }, el('b', {}, u.is_unlimited ? 'Unlimited requests' : `${(u.used || 0).toLocaleString()} of ${(u.limit || 0).toLocaleString()} used`), el('span', {}, resetTxt)),
+        el('div', { class: 'kd-meterhead' }, el('b', {}, u.is_unlimited ? tr('kd_unlimited_req') : tr('kd_used_of', { u: (u.used || 0).toLocaleString(), l: (u.limit || 0).toLocaleString() })), el('span', {}, resetTxt)),
         el('div', { class: 'kd-bar' }, el('i', { style: `width:${pct}%` })),
-        el('div', { class: 'kd-meta' }, el('span', {}, `Window: rolling 24h`), el('span', {}, `Free test keys: 1 per user`), el('span', {}, d.created_at ? `Created ${new Date(d.created_at).toLocaleDateString()}` : '')))),
+        el('div', { class: 'kd-meta' }, el('span', {}, tr('kd_window')), el('span', {}, tr('kd_limit')), el('span', {}, d.created_at ? tr('kd_created', { d: new Date(d.created_at).toLocaleDateString() }) : '')))),
     d.tier === 'free_test' ? el('div', { class: 'kd-actions' },
       el('button', { class: 'sm', type: 'button', onclick: async e => {
         e.target.disabled = true;
@@ -1257,21 +1309,21 @@ async function keyDashboard() {
           try { await navigator.clipboard.writeText(j.key); } catch {}
           toast('Key rotated and copied. Your old key no longer works.', 'ok'); keyChanged(); keyDashboard();
         } catch (err) { toast(err.message || 'Could not rotate the key', 'bad'); e.target.disabled = false; }
-      } }, 'Rotate key'),
-      el('a', { class: 'sm', href: '/pricing' }, 'Need more requests? See plans →')) : '');
+      } }, tr('kd_rotate')),
+      el('a', { class: 'sm', href: '/pricing' }, tr('kd_need_more'))) : '');
   // 24h history chart
   const hist = d.history || [];
   const maxH = Math.max(1, ...hist.map(h => h.count));
   const chart = el('div', { class: 'kd-card kd-chart' },
-    el('h3', {}, 'Last 24 hours'),
+    el('h3', {}, tr('kd_last24')),
     el('div', { class: 'kd-bars' }, hist.map(h => el('i', { title: `${h.count} request${h.count === 1 ? '' : 's'} at ${new Date(h.hour * 1000).getHours()}:00`, style: `height:${Math.max(3, Math.round(h.count / maxH * 100))}%` }))),
-    el('div', { class: 'kd-axis' }, el('span', {}, '24h ago'), el('span', {}, 'now')));
+    el('div', { class: 'kd-axis' }, el('span', {}, tr('kd_ago')), el('span', {}, tr('kd_now'))));
   // endpoints table
   const eps = d.endpoints || [];
   const epCard = el('div', { class: 'kd-card kd-eps' },
-    el('h3', {}, 'Top endpoints today'),
-    eps.length ? el('div', { class: 'kd-eplist' }, eps.map(e => el('div', { class: 'kd-eprow' }, el('code', {}, e.endpoint), el('span', {}, `${e.count} call${e.count === 1 ? '' : 's'}`))))
-      : el('p', { class: 'kd-muted' }, 'No calls yet today. Open any tool and run it — your calls will show up here.'));
+    el('h3', {}, tr('kd_top')),
+    eps.length ? el('div', { class: 'kd-eplist' }, eps.map(e => el('div', { class: 'kd-eprow' }, el('code', {}, e.endpoint), el('span', {}, e.count === 1 ? tr('kd_call', { n: e.count }) : tr('kd_calls', { n: e.count })))))
+      : el('p', { class: 'kd-muted' }, tr('kd_no_calls')));
   body.replaceChildren(el('div', { class: 'kd-grid' }, cardKey, chart, epCard));
   refreshUsage();
 }
@@ -1279,6 +1331,7 @@ function open(id, preset = {}) {
   if (id === 'key') return keyDashboard();
   if (!id || id === 'home' || !TOOLS.some(t => t.id === id)) return home();
   current = TOOLS.find(t => t.id === id);
+  rememberTool(id);
   COLLAPSED.delete(current.g);  // always show the group you are working in
   history.replaceState(null, '', '#' + current.id);
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.id === current.id));
@@ -1452,6 +1505,16 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- boot ---------- */
+(function initLang() {
+  const sel = document.createElement('select');
+  sel.id = 'langsel'; sel.className = 'langsel'; sel.setAttribute('aria-label', 'Language');
+  sel.title = 'Language';
+  for (const [code, name] of LANGS) { const o = document.createElement('option'); o.value = code; o.textContent = name; sel.append(o); }
+  sel.value = LANG;
+  sel.addEventListener('change', () => setLang(sel.value));
+  const tb = $('#themebtn'); if (tb && tb.parentNode) tb.parentNode.insertBefore(sel, tb);
+  applyStaticI18n();
+})();
 $('#apikey').value = getKey();
 $('#freekeybtn')?.addEventListener('click', e => getFreeKey(e.target));
 keyChanged();
