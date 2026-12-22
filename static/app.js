@@ -45,6 +45,34 @@ function rememberTool(id) {
   try { const a = recentTools().filter(x => x !== id); a.unshift(id); localStorage.setItem('lb_recent', JSON.stringify(a.slice(0, 8))); } catch {}
 }
 function clearRecent() { try { localStorage.removeItem('lb_recent'); } catch {} home(); }
+/* Favorites: star any tool, stored in this browser only. */
+function favTools() { try { const a = JSON.parse(localStorage.getItem('lb_favs') || '[]'); return Array.isArray(a) ? a.filter(id => TOOLS.some(t => t.id === id)) : []; } catch { return []; } }
+function isFav(id) { return favTools().includes(id); }
+function toggleFav(id) {
+  if (!id) return false;
+  let a = favTools();
+  const had = a.includes(id);
+  a = had ? a.filter(x => x !== id) : [id, ...a];
+  try { localStorage.setItem('lb_favs', JSON.stringify(a.slice(0, 30))); } catch {}
+  toast(had ? 'Removed from favorites' : 'Added to favorites ★');
+  return !had;
+}
+function starBtn(id, cls) {
+  const on = isFav(id);
+  const b = el('button', { class: (cls || 'star') + (on ? ' on' : ''), type: 'button', 'aria-label': on ? 'Remove from favorites' : 'Add to favorites', title: on ? 'Remove from favorites' : 'Add to favorites' }, on ? '★' : '☆');
+  b.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); const now = toggleFav(id); b.textContent = now ? '★' : '☆'; b.classList.toggle('on', now); b.setAttribute('aria-label', now ? 'Remove from favorites' : 'Add to favorites'); if (location.hash === '#home' || location.hash === '') home(); });
+  return b;
+}
+function favBlock() {
+  const ids = favTools();
+  if (!ids.length) return el('span', { hidden: '' });
+  return el('section', { class: 'recent-block fav-block', 'aria-label': 'Favorites' },
+    el('div', { class: 'recent-head' }, el('h2', {}, '★ Favorites'), el('span', { class: 'recent-count' }, ids.length + (ids.length === 1 ? ' tool' : ' tools'))),
+    el('div', { class: 'recent-row' }, ids.map(id => { const tl = TOOLS.find(x => x.id === id); return el('span', { class: 'fav-chip' },
+      el('button', { class: 'recent-chip', type: 'button', onclick: () => open(id) }, el('span', { class: 'ic', html: groupIcon(tl.g) }), el('b', {}, tl.name)),
+      starBtn(id, 'star small')) })));
+}
+
 function recentBlock() {
   const ids = recentTools();
   if (!ids.length) return el('span', { hidden: '' });
@@ -1328,7 +1356,7 @@ function home() {
       el('span', { class: 'sub' }, tr('strip_sub')),
       el('span', { class: 'playrow' }, el('i', {}, '▶'), tr('strip_play'))));
 
-  $('#tool').replaceChildren(el('div', { class: 'home' }, hero, recentBlock(), strip, stepsBlock(), whyBlock(), body, animeBlock(), el('footer', { class: 'cin-foot' },
+  $('#tool').replaceChildren(el('div', { class: 'home' }, hero, favBlock(), recentBlock(), strip, stepsBlock(), whyBlock(), body, animeBlock(), el('footer', { class: 'cin-foot' },
     el('span', { class: 'cin-foot-mark', html: MARK(22) }),
     el('b', {}, tr('anime_credit')),
     el('span', {}, tr('powered_by') + ' · Built with love 🤍'),
@@ -1465,22 +1493,64 @@ function open(id, preset = {}) {
     btn.disabled = false; refreshUsage();
   });
   refresh();
-  $('#tool').replaceChildren(keyBanner(), el('div', { class: 'toolhead' }, el('a', { class: 'back', href: '#home' }, '← All tasks'), el('span', { class: 'crumb' }, current.g), el('h1', {}, current.name), el('p', {}, current.desc)), form, out);
+  $('#tool').replaceChildren(keyBanner(), el('div', { class: 'toolhead' }, el('a', { class: 'back', href: '#home' }, tr('all_tasks')), el('span', { class: 'crumb' }, current.g), el('div', { class: 'toolhead-row' }, el('h1', {}, current.name), starBtn(current.id, 'star big')), el('p', {}, current.desc)), form, out);
   if ($('#nav')._render) $('#nav')._render();
 }
 const fullKey = u => u + (u.includes('?') ? '&' : '?') + 'apikey=' + encodeURIComponent(getKey());
+function snippetFor(lang, c, url) {
+  const key = getKey() || 'YOUR_KEY';
+  const body = c.json ? JSON.stringify(c.json) : null;
+  const cleanUrl = url.replace(/[?&]+$/, '');
+  url = cleanUrl;
+  const qsUrl = c.method === 'GET' ? cleanUrl + (cleanUrl.includes('?') ? '&' : '?') + 'apikey=' + key : url;
+  if (lang === 'curl') {
+    return c.method === 'GET'
+      ? `curl -H "X-API-Key: ${key}" "${url}"`
+      : `curl -X ${c.method} -H "X-API-Key: ${key}" -H "Content-Type: application/json" -d '${body}' "${url}"`;
+  }
+  if (lang === 'js') {
+    const opts = c.method === 'GET'
+      ? `{ headers: { 'X-API-Key': '${key}' } }`
+      : `{\n  method: '${c.method}',\n  headers: { 'X-API-Key': '${key}', 'Content-Type': 'application/json' },\n  body: JSON.stringify(${body}) }`;
+    return `const res = await fetch('${qsUrl}', ${opts});\nconst data = await res.json();\nconsole.log(data);`;
+  }
+  if (lang === 'python') {
+    if (c.method === 'GET') return `import requests\n\nr = requests.get("${qsUrl}", headers={"X-API-Key": "${key}"})\nprint(r.json())`;
+    return `import requests\n\nr = requests.${c.method.toLowerCase()}(\n    "${url}",\n    headers={"X-API-Key": "${key}"},\n    json=${body.replace(/true/g, 'True').replace(/false/g, 'False').replace(/null/g, 'None')},\n)\nprint(r.json())`;
+  }
+  if (lang === 'php') {
+    const headers = c.method === 'GET'
+      ? `"X-API-Key: ${key}"`
+      : `"X-API-Key: ${key}",\r\n      "Content-Type: application/json"`;
+    const bodyLine = c.method === 'GET' ? '' : `\r\n  CURLOPT_POSTFIELDS => '${body.replace(/'/g, "\\'")}',`;
+    const methodLine = c.method === 'GET' ? '' : `\r\n  CURLOPT_CUSTOMREQUEST => '${c.method}',`;
+    return `<?php\n$ch = curl_init('${qsUrl}');\ncurl_setopt_array($ch, [\r\n  CURLOPT_RETURNTRANSFER => true,\r\n  CURLOPT_HTTPHEADER => [\r\n      ${headers}\r\n  ],${methodLine}${bodyLine}\r\n]);\n$res = curl_exec($ch);\ncurl_close($ch);\necho $res;`;
+  }
+  return '';
+}
+const SNIP_LANGS = [['curl', 'cURL'], ['js', 'JavaScript'], ['python', 'Python'], ['php', 'PHP']];
 function apiBox(c) {
   if (!c) return '';
   const url = location.origin + c.path;
-  const shown = c.method === 'GET' ? url + (url.includes('?') ? '&' : '?') + 'apikey=YOUR_KEY' : url;
-  const curl = c.method === 'GET' ? `curl -H "X-API-Key: ${getKey() || 'YOUR_KEY'}" "${url}"`
-    : `curl -X ${c.method} -H "X-API-Key: ${getKey() || 'YOUR_KEY'}" -H "Content-Type: application/json" -d '${JSON.stringify(c.json || {})}' "${url}"`;
-  const cp = (label, text) => el('button', { class: 'sm', onclick: e => { navigator.clipboard.writeText(text); const t = e.target; t.textContent = 'Copied'; setTimeout(() => t.textContent = label, 1200); } }, label);
+  const cleanShown = url.replace(/[?&]+$/, '');
+  const shown = c.method === 'GET' ? cleanShown + (cleanShown.includes('?') ? '&' : '?') + 'apikey=YOUR_KEY' : url;
+  const cp = (label, getText) => el('button', { class: 'sm', onclick: e => { navigator.clipboard.writeText(typeof getText === 'function' ? getText() : getText); const t = e.target; t.textContent = 'Copied'; setTimeout(() => t.textContent = label, 1200); } }, label);
   const timing = c.ms != null
     ? el('span', { class: 'pill' + (c.status >= 400 ? ' bad' : ''), style: 'margin-left:8px;font-size:11px' }, `${c.status || 200} · ${c.ms} ms`)
     : '';
-  return el('div', { class: 'card apibox' }, el('div', { class: 'bar' }, el('span', {}, 'API request', timing), el('span', { class: 'actions' }, c.method === 'GET' ? cp('Copy URL', fullKey(url)) : cp('Copy URL', url), cp('Copy cURL', curl))),
-    el('pre', { class: 'json mono', style: 'white-space:pre-wrap;word-break:break-all;margin:0' }, el('span', { class: 'tok-m' }, c.method), ' ', el('span', { class: 'tok-u' }, shown), c.json ? '\n' + JSON.stringify(c.json, null, 2) : ''));
+  // language tabs for the code snippet
+  const codePre = el('pre', { class: 'json mono snip', style: 'white-space:pre-wrap;word-break:break-word;margin:0' });
+  let lang = 'curl';
+  try { lang = localStorage.getItem('lb_snip_lang') || 'curl'; } catch (e) {}
+  if (!SNIP_LANGS.some(l => l[0] === lang)) lang = 'curl';
+  const paint = () => { codePre.textContent = snippetFor(lang, c, url); tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang)); };
+  const tabs = el('div', { class: 'snip-tabs' }, SNIP_LANGS.map(([id, label]) =>
+    el('button', { class: 'snip-tab' + (id === lang ? ' on' : ''), type: 'button', 'data-lang': id, onclick: () => { lang = id; try { localStorage.setItem('lb_snip_lang', id); } catch (e) {} paint(); } }, label)));
+  paint();
+  return el('div', { class: 'card apibox' },
+    el('div', { class: 'bar' }, el('span', {}, 'API request', timing), el('span', { class: 'actions' }, c.method === 'GET' ? cp('Copy URL', fullKey(url)) : cp('Copy URL', url), cp('Copy snippet', () => snippetFor(lang, c, url)))),
+    el('pre', { class: 'json mono', style: 'white-space:pre-wrap;word-break:break-all;margin:0' }, el('span', { class: 'tok-m' }, c.method), ' ', el('span', { class: 'tok-u' }, shown), c.json ? '\n' + JSON.stringify(c.json, null, 2) : ''),
+    el('div', { class: 'snip-wrap' }, el('div', { class: 'snip-head' }, el('span', {}, 'Use this in your app'), tabs), codePre));
 }
 const errBox = (t, m) => el('div', { class: 'card err' }, el('b', {}, t), m);
 
@@ -1594,6 +1664,50 @@ document.addEventListener('keydown', e => {
   if (!typing && e.key === '?') { e.preventDefault(); toast('Ctrl K search · / filter · Esc close'); }
 });
 
+/* ---------- Ntandomods promo voices (floating speaker widget) ---------- */
+function initPromoVoices() {
+  const clips = window.LB_PROMO_VOICES || [];
+  if (!clips.length || document.getElementById('lbVoiceFab')) return;
+  let idx = 0, audio = new Audio(), playing = false;
+  audio.preload = 'auto';
+  const cap = el('div', { class: 'voice-cap', 'aria-live': 'polite' });
+  const fab = el('button', { class: 'voice-fab', id: 'lbVoiceFab', type: 'button', 'aria-label': 'Hear a Ntandomods promo voice', title: 'Hear Ntandomods' },
+    el('span', { class: 'vf-ico', 'aria-hidden': 'true' }, '🔊'),
+    el('span', { class: 'vf-txt' }, 'Ntandomods'),
+    el('span', { class: 'vf-eq', 'aria-hidden': 'true' }, el('i'), el('i'), el('i'), el('i')));
+  const stop = () => { playing = false; try { audio.pause(); } catch (e) {} fab.classList.remove('playing'); cap.classList.remove('on'); };
+  const playClip = n => {
+    idx = (n + clips.length) % clips.length;
+    const c = clips[idx];
+    try { audio.pause(); } catch (e) {}
+    audio = new Audio(c.src);
+    audio.onended = () => { cap.classList.remove('on'); fab.classList.remove('playing'); playing = false; };
+    audio.play().then(() => {
+      playing = true; fab.classList.add('playing'); cap.classList.add('on');
+      cap.replaceChildren(
+        el('span', { class: 'vc-tag' }, '🐞 ' + c.label),
+        el('span', { class: 'vc-text' }, '“' + c.text + '”'),
+        el('span', { class: 'vc-ctrls' },
+          el('button', { type: 'button', title: 'Next promo', onclick: () => playClip(idx + 1) }, '⏭'),
+          el('button', { type: 'button', title: 'Stop', onclick: stop }, '✕')));
+      const t = setTimeout(() => { if (playing) playClip(idx + 1); }, Math.max(4000, ((audio.duration && isFinite(audio.duration)) ? audio.duration : 10) * 1000 + 500));
+      audio.onended = () => { clearTimeout(t); cap.classList.remove('on'); fab.classList.remove('playing'); playing = false; };
+    }).catch(() => { toast('Tap again to allow sound', 'bad'); });
+  };
+  fab.addEventListener('click', () => { if (playing) stop(); else playClip(idx); });
+  const wrap = el('div', { class: 'voice-widget' }, cap, fab);
+  document.body.append(wrap);
+  // one subtle mention in the hero CTA row on the home page
+  const watchHero = () => {
+    const cta = document.querySelector('.home .herocta');
+    if (!cta || cta.querySelector('.cta-voice')) return;
+    const b = el('button', { class: 'cta alt cta-voice', type: 'button', title: 'Play a Ntandomods promo', onclick: () => playClip(idx) }, '🔊 Hear Ntandomods');
+    cta.append(b);
+  };
+  watchHero();
+  window.addEventListener('hashchange', () => setTimeout(watchHero, 60));
+}
+
 /* ---------- boot ---------- */
 (function initLang() {
   const sel = document.createElement('select');
@@ -1646,7 +1760,7 @@ async function loadRapidTools() {
   } catch (e) { /* the console still works without the catalog */ }
 }
 
-loadRapidTools().finally(() => { buildNav(); open(location.hash.slice(1)); checkKey(); refreshUsage(); refreshFreeKeyButton(); });
+loadRapidTools().finally(() => { buildNav(); open(location.hash.slice(1)); checkKey(); refreshUsage(); refreshFreeKeyButton(); initPromoVoices(); });
 window.addEventListener('hashchange', () => open(location.hash.slice(1)));
 
 /* ---------- live API status (real /health ping, no made-up numbers) ---------- */
