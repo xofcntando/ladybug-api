@@ -219,27 +219,27 @@
         });
       });
 
-      // Free Test Key Request
+      // Free Test Key Request — one free test key per user, enforced by the server
       function fetchFreeKey() {
-        fetch('/v1/pricing/free-key', { method: 'POST' })
-          .then(function(r){ return r.json(); })
-          .then(function(data){
-            if (data.key) {
+        var fp = localStorage.getItem('lb_fp');
+        if (!fp) { fp = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('lb_fp', fp); }
+        fetch('/v1/pricing/free-key', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-LB-FP': fp }, body: JSON.stringify({ fingerprint: fp }) })
+          .then(function(r){ return r.json().then(function(j){ return { ok: r.ok, data: j }; }); })
+          .then(function(res){
+            var data = res.data || {};
+            if (res.ok && data.key) {
               activeKey = data.key;
               localStorage.setItem('ladybug-key', activeKey);
               localStorage.setItem('lb_key_tier', 'free_test');
               updateKeyDisplay();
-              navigator.clipboard.writeText(activeKey);
-              showToast('Free Test Key generated (50 requests) & copied to clipboard!', true);
+              try { navigator.clipboard.writeText(activeKey); } catch (e) {}
+              showToast(data.reused ? 'You already claimed your free key — loaded and copied it.' : 'Free Test Key generated (50 requests, one per user) & copied!', true);
+            } else {
+              showToast((data.detail && /already/i.test(data.detail)) ? 'You already requested your free test key — only one per user. Upgrade for more requests.' : 'Could not create a free key right now. Try again shortly.', false);
             }
           })
-          .catch(function(err){
-            // Fallback key generation if offline
-            var k = 'lb_test_' + Math.random().toString(36).substring(2, 10);
-            activeKey = k;
-            localStorage.setItem('ladybug-key', k);
-            updateKeyDisplay();
-            showToast('Free Test Key activated: ' + k, true);
+          .catch(function(){
+            showToast('Could not reach the server to create your free key. Check your connection and try again.', false);
           });
       }
 
