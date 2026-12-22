@@ -17,7 +17,7 @@ import re
 import shutil
 import tempfile
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
 
 import httpx
 from fastapi import APIRouter, HTTPException, Query
@@ -374,7 +374,71 @@ async def info(id: str, file: str | None = None):
             "files": r.get("files"), "attribution": _attr(r["title"], r["artist"], r["license"], r["license_url"], r["page"])}
 
 
+GV_CHUNK = 2 * 1048576  # googlevideo throttles one long GET to ~30 KB/s (a 3 MB song took > 2 min); ranged chunks are fast
+
+
+def _is_googlevideo(url: str) -> bool:
+    host = (urlparse(url).hostname or "").lower()
+    return host == "googlevideo.com" or host.endswith(".googlevideo.com")
+
+
+async def _fetch_chunked(url: str, dest: Path, ext: str) -> str:
+    """Download a googlevideo URL in `&range=a-b` chunks. A single plain GET of an audio-only stream
+    is throttled by YouTube to roughly playback speed, which made YTStream / YT-API / YTDL13 audio
+    downloads time out; ranged requests are not throttled. Stops on a short chunk or at `clen`."""
+    limit = config.MEDIA_MAX_MB * 1048576
+    c = client()
+    m = re.search(r"[?&]clen=(\d+)", url)
+    total = int(m.group(1)) if m else 0
+    if total > limit:
+        raise HTTPException(413, f"File is larger than {config.MEDIA_MAX_MB} MB")
+    base = re.sub(r"([?&])range=[^&]*&?", r"\1", url).rstrip("?&")
+    pos, ctype = 0, ""
+    try:
+        with dest.open("wb") as fh:
+            while True:
+                start = pos
+                end = pos + GV_CHUNK - 1
+                if total:
+                    end = min(end, total - 1)
+                cur = f"{base}{'&' if '?' in base else '?'}range={pos}-{end}"
+                got, done = 0, False
+                for _ in range(6):  # redirector.googlevideo.com answers 302 to the real edge host once
+                    await assert_public_url(cur)
+                    async with c.stream("GET", cur, headers=UA, timeout=httpx.Timeout(60, connect=10)) as r:
+                        if r.is_redirect:
+                            base = re.sub(r"([?&])range=[^&]*&?", r"\1", str(r.url.join(r.headers["location"]))).rstrip("?&")
+                            cur = f"{base}{'&' if '?' in base else '?'}range={pos}-{end}"
+                            continue
+                        if r.status_code == 416 and pos > 0:  # asked past the end of an exact-multiple file
+                            done = True
+                            break
+                        if r.status_code >= 400:
+                            raise HTTPException(502, f"Source returned {r.status_code}")
+                        ctype = ctype or r.headers.get("content-type", "").split(";")[0].strip()
+                        if ctype.startswith("text/") or ctype in ("application/json", "application/xml"):
+                            raise HTTPException(502, "Source did not return a media file")
+                        async for chunk in r.aiter_bytes(65536):
+                            got += len(chunk)
+                            if pos + got > limit:
+                                raise HTTPException(413, f"File is larger than {config.MEDIA_MAX_MB} MB")
+                            fh.write(chunk)
+                        break
+                else:
+                    raise HTTPException(502, "Too many redirects")
+                pos += got
+                if done or got == 0 or got < end - start + 1 or (total and pos >= total):
+                    break
+    except httpx.HTTPError as e:
+        raise HTTPException(504, f"Download failed ({type(e).__name__})")
+    if pos == 0:
+        raise HTTPException(502, "Source returned no data")
+    return AUDIO_EXT.get(ext) or (ctype if ctype.startswith(("audio/", "video/")) else "application/octet-stream")
+
+
 async def _fetch(url: str, dest: Path, ext: str) -> str:
+    if _is_googlevideo(url):
+        return await _fetch_chunked(url, dest, ext)
     limit = config.MEDIA_MAX_MB * 1048576
     c = client()
     for _ in range(6):
