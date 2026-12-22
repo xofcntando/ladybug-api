@@ -1668,40 +1668,50 @@ document.addEventListener('keydown', e => {
 function initPromoVoices() {
   const clips = window.LB_PROMO_VOICES || [];
   if (!clips.length || document.getElementById('lbVoiceFab')) return;
-  let idx = 0, audio = new Audio(), playing = false;
-  audio.preload = 'auto';
+  let idx = 0, playing = false, musicOn = true;
+  let audio = new Audio(); audio.preload = 'auto';
+  let bed = null;
+  if (window.LB_PROMO_MUSIC) { bed = new Audio(window.LB_PROMO_MUSIC); bed.loop = true; bed.volume = 0.16; bed.preload = 'auto'; }
   const cap = el('div', { class: 'voice-cap', 'aria-live': 'polite' });
   const fab = el('button', { class: 'voice-fab', id: 'lbVoiceFab', type: 'button', 'aria-label': 'Hear a Ntandomods promo voice', title: 'Hear Ntandomods' },
     el('span', { class: 'vf-ico', 'aria-hidden': 'true' }, '🔊'),
     el('span', { class: 'vf-txt' }, 'Ntandomods'),
     el('span', { class: 'vf-eq', 'aria-hidden': 'true' }, el('i'), el('i'), el('i'), el('i')));
-  const stop = () => { playing = false; try { audio.pause(); } catch (e) {} fab.classList.remove('playing'); cap.classList.remove('on'); };
+  const stopBed = () => { if (!bed) return; try { bed.pause(); } catch (e) {} };
+  const startBed = () => {
+    if (!bed || !musicOn) return;
+    try { bed.volume = 0.16; bed.currentTime = 0; const p = bed.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  };
+  const stop = () => { playing = false; try { audio.pause(); } catch (e) {} stopBed(); fab.classList.remove('playing'); cap.classList.remove('on'); };
   const playClip = n => {
     idx = (n + clips.length) % clips.length;
     const c = clips[idx];
     try { audio.pause(); } catch (e) {}
     audio = new Audio(c.src);
-    audio.onended = () => { cap.classList.remove('on'); fab.classList.remove('playing'); playing = false; };
+    audio.onended = () => { stopBed(); cap.classList.remove('on'); fab.classList.remove('playing'); playing = false; };
     audio.play().then(() => {
       playing = true; fab.classList.add('playing'); cap.classList.add('on');
+      startBed();
       cap.replaceChildren(
-        el('span', { class: 'vc-tag' }, '🐞 ' + c.label),
+        el('span', { class: 'vc-tag' }, '🐞 ' + c.label + ' · ' + c.voice),
         el('span', { class: 'vc-text' }, '“' + c.text + '”'),
         el('span', { class: 'vc-ctrls' },
+          el('button', { type: 'button', title: musicOn ? 'Mute background music' : 'Unmute background music', onclick: e => { musicOn = !musicOn; e.target.textContent = musicOn ? '♫' : '🔇'; if (musicOn && playing) startBed(); else stopBed(); } }, musicOn ? '♫' : '🔇'),
           el('button', { type: 'button', title: 'Next promo', onclick: () => playClip(idx + 1) }, '⏭'),
           el('button', { type: 'button', title: 'Stop', onclick: stop }, '✕')));
-      const t = setTimeout(() => { if (playing) playClip(idx + 1); }, Math.max(4000, ((audio.duration && isFinite(audio.duration)) ? audio.duration : 10) * 1000 + 500));
-      audio.onended = () => { clearTimeout(t); cap.classList.remove('on'); fab.classList.remove('playing'); playing = false; };
+      const t = setTimeout(() => { if (playing) playClip(idx + 1); }, Math.max(4000, ((audio.duration && isFinite(audio.duration)) ? audio.duration : 10) * 1000 + 600));
+      audio.onended = () => { clearTimeout(t); stopBed(); cap.classList.remove('on'); fab.classList.remove('playing'); playing = false; };
     }).catch(() => { toast('Tap again to allow sound', 'bad'); });
   };
-  fab.addEventListener('click', () => { if (playing) stop(); else playClip(idx); });
+  const romanticIndex = () => Math.max(0, clips.findIndex(c => /romantic/i.test(c.label)));
+  fab.addEventListener('click', () => { if (playing) stop(); else playClip(romanticIndex()); });
   const wrap = el('div', { class: 'voice-widget' }, cap, fab);
   document.body.append(wrap);
   // one subtle mention in the hero CTA row on the home page
   const watchHero = () => {
     const cta = document.querySelector('.home .herocta');
     if (!cta || cta.querySelector('.cta-voice')) return;
-    const b = el('button', { class: 'cta alt cta-voice', type: 'button', title: 'Play a Ntandomods promo', onclick: () => playClip(idx) }, '🔊 Hear Ntandomods');
+    const b = el('button', { class: 'cta alt cta-voice', type: 'button', title: 'Play a Ntandomods promo', onclick: () => playClip(romanticIndex()) }, '💗 Hear Ntandomods');
     cta.append(b);
   };
   watchHero();
