@@ -1,0 +1,110 @@
+/* ============================================================
+   Ladybug motion layer v1.0
+   Pure CSS + motion.js. Layered on top of style.css / cinematic.css,
+   touches no existing rule. Everything is disabled under
+   prefers-reduced-motion. Uses the individual `translate` / `opacity`
+   properties so it never fights the `transform` hover effects.
+   ============================================================ */
+
+:root{
+  --mo-ease:cubic-bezier(.2,.75,.2,1);
+  --mo-orb1:rgba(240,58,39,.34); --mo-orb2:rgba(255,181,71,.26); --mo-orb3:rgba(201,38,26,.22);
+}
+html[data-theme=light]{ --mo-orb1:rgba(240,58,39,.16); --mo-orb2:rgba(255,181,71,.2); --mo-orb3:rgba(255,122,92,.14) }
+
+/* ---------- aurora background ---------- */
+#lb-aurora{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;contain:strict}
+#lb-aurora i{position:absolute;border-radius:50%;filter:blur(90px);will-change:transform;opacity:.9}
+#lb-aurora i:nth-child(1){width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;background:radial-gradient(circle,var(--mo-orb1),transparent 68%);animation:mo-drift1 26s ease-in-out infinite alternate}
+#lb-aurora i:nth-child(2){width:40vmax;height:40vmax;right:-14vmax;top:18vh;background:radial-gradient(circle,var(--mo-orb2),transparent 68%);animation:mo-drift2 32s ease-in-out infinite alternate}
+#lb-aurora i:nth-child(3){width:36vmax;height:36vmax;left:22vw;bottom:-20vmax;background:radial-gradient(circle,var(--mo-orb3),transparent 68%);animation:mo-drift3 38s ease-in-out infinite alternate}
+@keyframes mo-drift1{to{transform:translate3d(16vw,12vh,0) scale(1.18)}}
+@keyframes mo-drift2{to{transform:translate3d(-18vw,-10vh,0) scale(.88)}}
+@keyframes mo-drift3{to{transform:translate3d(14vw,-14vh,0) scale(1.12)}}
+
+/* ---------- scroll progress ---------- */
+#lb-progress{position:fixed;left:0;top:0;height:3px;width:100%;z-index:60;pointer-events:none;
+  transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,#FFB547,#FF7A5C,#F03A27,#C9261A);
+  box-shadow:0 0 12px rgba(240,58,39,.65)}
+
+/* ---------- entrance on first paint ---------- */
+.mo-ready .top{animation:mo-drop .7s var(--mo-ease) both}
+.mo-ready #nav{animation:mo-slide-r .8s var(--mo-ease) .1s both}
+@keyframes mo-drop{from{opacity:0;translate:0 -18px}to{opacity:1;translate:0 0}}
+@keyframes mo-slide-r{from{opacity:0;translate:-22px 0}to{opacity:1;translate:0 0}}
+
+/* ---------- scroll reveal (class added by motion.js) ---------- */
+.mo:not(.mo-in){opacity:0}
+.mo.mo-in{animation:mo-up .7s var(--mo-ease) both;animation-delay:calc(var(--mo-i,0) * 55ms)}
+.mo.mo-in.mo-fast{animation-duration:.45s}
+@keyframes mo-up{from{opacity:0;translate:0 26px;scale:.985}to{opacity:1;translate:0 0;scale:1}}
+
+/* tool/page swap */
+#tool.mo-swap{animation:mo-swap .45s var(--mo-ease) both}
+@keyframes mo-swap{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+
+/* ---------- cursor spotlight inside tiles / cards ---------- */
+.mo-spot{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(240,58,39,.16),transparent 62%)}
+.tile:hover>.mo-spot,.card:hover>.mo-spot,.why-card:hover>.mo-spot,.task:hover>.mo-spot,.anime-card:hover>.mo-spot,.kd-card:hover>.mo-spot{opacity:1}
+
+/* ---------- buttons: sheen + press + ripple ---------- */
+.herocta .cta,.go,.freekey,button.ghost{position:relative;overflow:hidden;isolation:isolate}
+.herocta .cta::before,.go::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.34) 50%,transparent 70%);
+  translate:-120% 0;transition:translate .7s var(--mo-ease)}
+.herocta .cta:hover::before,.go:hover::before{translate:120% 0}
+button:not(:disabled):active,.cta:active,.go:active{scale:.97}
+button,.cta,.go{transition-property:background-color,color,border-color,box-shadow,transform,translate,scale,opacity}
+.mo-ripple{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.45);
+  width:12px;height:12px;margin:-6px 0 0 -6px;animation:mo-ripple .65s ease-out forwards}
+@keyframes mo-ripple{to{transform:scale(28);opacity:0}}
+
+/* ---------- brand, status, nav ---------- */
+.brand svg,.brand img{transition:rotate .5s var(--mo-ease),scale .5s var(--mo-ease)}
+.brand:hover svg,.brand:hover img{rotate:-8deg;scale:1.1}
+.status-pill .sp-dot{position:relative}
+.status-pill .sp-dot::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid currentColor;
+  opacity:.5;animation:mo-ping 2.2s ease-out infinite}
+@keyframes mo-ping{0%{transform:scale(.6);opacity:.6}80%,100%{transform:scale(2.1);opacity:0}}
+.navitem{transition:translate .25s var(--mo-ease),background-color .2s,color .2s}
+.navitem:hover{translate:4px 0}
+.kd-bar,.kd-ring{transition:width .9s var(--mo-ease),stroke-dashoffset .9s var(--mo-ease)}
+
+/* ---------- smooth theme switch ---------- */
+html.mo-theme,html.mo-theme *,html.mo-theme *::before,html.mo-theme *::after{
+  transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease,stroke .4s ease,box-shadow .4s ease!important}
+
+/* ---------- hero headline shimmer ---------- */
+.home h1 em{background-image:linear-gradient(100deg,#FFB547 0%,#FF7A5C 22%,#F03A27 45%,#C9261A 60%,#F03A27 75%,#FFB547 100%);
+  background-size:250% 100%;-webkit-background-clip:text;background-clip:text;animation:mo-shimmer 7s linear infinite}
+.home h1{animation:mo-up .9s var(--mo-ease) .15s both}
+.home .hero .lede{animation:mo-up .9s var(--mo-ease) .3s both}
+.home .hero .herocta{animation:mo-up .9s var(--mo-ease) .45s both}
+@keyframes mo-shimmer{from{background-position:0 0}to{background-position:-250% 0}}
+
+/* ---------- ladybug crawling along the bottom edge ---------- */
+#lb-bug{position:fixed;left:0;bottom:8px;width:30px;height:30px;z-index:30;pointer-events:none;
+  animation:mo-crawl 48s linear infinite;opacity:.95}
+#lb-bug svg{width:100%;height:100%;display:block;rotate:90deg;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));
+  animation:mo-walk .32s ease-in-out infinite alternate}
+@keyframes mo-crawl{
+  0%{translate:-60px 0;opacity:0}4%{opacity:1}
+  46%{translate:calc(100vw + 20px) 0;opacity:1}47%,100%{translate:calc(100vw + 20px) 0;opacity:0}}
+@keyframes mo-walk{from{transform:translateY(-1.5px) rotate(-4deg)}to{transform:translateY(1.5px) rotate(4deg)}}
+
+@media (max-width:700px){
+  #lb-bug{display:none}
+  #lb-aurora i{filter:blur(60px)}
+}
+@media (prefers-reduced-motion:reduce){
+  #lb-aurora i,#lb-bug,#lb-bug svg,.status-pill .sp-dot::after,.home h1,.home h1 em,.home .hero .lede,.home .hero .herocta{animation:none!important}
+  #lb-bug{display:none}
+  #lb-progress{display:none}
+  .mo:not(.mo-in){opacity:1}
+  .mo.mo-in,#tool.mo-swap,.mo-ready .top,.mo-ready #nav{animation:none!important}
+  .mo-ripple{display:none}
+}
+
+/* readability fix: the hero lede was near-invisible in light mode */
+html[data-theme=light] .home .hero .lede{color:var(--ink2)}
