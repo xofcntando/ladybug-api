@@ -1021,6 +1021,21 @@ function stepsBlock() {
     step('2', 'Pick what you want to do', 'Choose a task below, or type what you need in the search box.'),
     step('3', 'Fill in the box, press the button', 'Your result shows up right on the page, ready to play, copy or download.'));
 }
+function openTour() {
+  if ($('#cinTour')) return;
+  const video = el('video', { controls: 'controls', autoplay: 'autoplay', playsinline: 'playsinline', poster: '/ui/brand/promo-poster.png', preload: 'metadata' });
+  video.src = '/ui/brand/ladybug-api-promo.mp4';
+  const close = () => { try { video.pause(); } catch (e) {} m.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  const m = el('div', { class: 'cin-modal', id: 'cinTour', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ladybug API tour video', onclick: e => { if (e.target === m) close(); } },
+    el('div', { class: 'frame' },
+      el('button', { class: 'x', type: 'button', 'aria-label': 'Close video', onclick: close }, '✕'),
+      video,
+      el('div', { class: 'bar' }, el('b', {}, 'Ladybug API — 2-minute tour'), el('span', {}, '390+ endpoints · one key'))));
+  document.addEventListener('keydown', onKey);
+  document.body.append(m);
+  video.play().catch(() => {});
+}
 function home() {
   current = null;
   history.replaceState(null, '', '#home');
@@ -1061,12 +1076,19 @@ function home() {
       ),
     el('div', { class: 'herocta' },
       el('a', { class: 'cta', href: '/os' }, '🖥️ Open LadybugOS'),
+      el('button', { class: 'cta watch', type: 'button', onclick: openTour }, el('span', { class: 'play' }, '▶'), 'Watch the 2-min tour'),
       el('a', { class: 'cta alt', href: '/pricing' }, 'Pricing & API keys'),
       el('a', { class: 'cta alt', href: '/docs', target: '_blank', rel: 'noopener' }, 'API docs ↗')),
     el('span', { html: MARK(176, 'mark heromark') }));
-  
+  const strip = el('button', { class: 'cin-strip', type: 'button', 'aria-label': 'Watch the Ladybug API tour', onclick: openTour },
+    el('img', { src: '/ui/brand/promo-poster.png', alt: '', loading: 'lazy' }),
+    el('span', { class: 'copy' },
+      el('span', { class: 'kicker' }, 'Ladybug API · 2 min film'),
+      el('span', { class: 'title' }, 'Every tool you need. One key.'),
+      el('span', { class: 'sub' }, 'Media, music, AI, scraping, business and dev tools — see what the API does in two minutes.'),
+      el('span', { class: 'playrow' }, el('i', {}, '▶'), 'Play the tour')));
 
-  $('#tool').replaceChildren(el('div', { class: 'home' }, hero, stepsBlock(), body));
+  $('#tool').replaceChildren(el('div', { class: 'home' }, hero, strip, stepsBlock(), body));
 
   document.querySelectorAll('nav button').forEach(b => b.removeAttribute('aria-current'));
   if ($('#nav')._render) $('#nav')._render();
