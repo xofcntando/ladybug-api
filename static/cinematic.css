@@ -436,3 +436,45 @@ html[data-theme=light] .cin-foot b{color:var(--ink)}
 
 @media (max-width:1080px){.why-grid{grid-template-columns:repeat(2,1fr)}.anime-grid{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:720px){.why-grid,.anime-grid{grid-template-columns:1fr}.anime-section{padding:20px}.cin-foot-links{margin-left:0}}
+
+/* ---------- language selector ---------- */
+.langsel{
+  height:36px;padding:0 26px 0 10px;border-radius:var(--r);cursor:pointer;
+  background-color:transparent;border:1px solid var(--line2);color:var(--ink);
+  font:500 12.5px var(--body);appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23C3B6A6' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;
+  transition:border-color .15s,background-color .15s;
+}
+.langsel:hover{border-color:var(--ink3);background-color:var(--hover)}
+.langsel:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.langsel option{background:#151210;color:#F4EDE2}
+html[data-theme=light] .langsel option{background:#fff;color:#17120E}
+@media (max-width:760px){.langsel{padding:0 22px 0 8px;font-size:12px;height:34px}}
+
+/* ---------- recently used tools ---------- */
+.recent-block{margin:4px 0 34px}
+.recent-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.recent-head h2{margin:0;font:600 20px var(--display);letter-spacing:-.03em;color:var(--cin-text)}
+html[data-theme=light] .recent-head h2{color:var(--ink)}
+.recent-clear{background:transparent;border:1px solid var(--cin-line-2);color:var(--cin-text-3);border-radius:99px;padding:4px 11px;font-size:12px;cursor:pointer}
+.recent-clear:hover{color:var(--cin-text);border-color:rgba(255,122,92,.5)}
+.recent-row{display:flex;flex-wrap:wrap;gap:8px}
+.recent-chip{
+  display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 9px;border-radius:99px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015)),var(--cin-card);
+  border:1px solid var(--cin-line);color:var(--cin-text);font:600 13px var(--body);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  transition:transform .18s var(--cin-ease),border-color .18s,box-shadow .18s;
+}
+html[data-theme=light] .recent-chip{background:#fff;color:var(--ink);box-shadow:0 6px 18px -14px rgba(23,18,14,.35)}
+.recent-chip:hover{transform:translateY(-2px);border-color:rgba(255,122,92,.5);box-shadow:0 14px 28px -18px rgba(255,90,68,.7)}
+.recent-chip .ic{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:rgba(255,90,68,.14);color:var(--cin-coral)}
+.recent-chip .ic svg{width:14px;height:14px}
+
+/* keep the top bar tidy in longer languages */
+.top{gap:10px}
+.toplinks .docs{white-space:nowrap}
+.key label{white-space:nowrap}
+.langsel{max-width:118px;text-overflow:ellipsis}
+@media (max-width:1180px){.toplinks{gap:12px}.searchbtn{min-width:180px}.key input{width:140px}}
