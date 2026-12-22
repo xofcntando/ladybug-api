@@ -1107,6 +1107,7 @@ const TOUR_SCENES = [
   { k: '03 · BUSINESS', t: 'Built for real work.', s: 'Validate emails, check links, build invoices, or look up company data with clean JSON back every time.', chips: ['email-validate', 'links-check', 'invoice', 'company'] },
   { k: '04 · DEVELOPERS', t: 'One key. 390+ endpoints.', s: 'Scrape pages, extract products, resize and convert images, generate QR codes, check DNS — no scraping headaches.', chips: ['scrape/page', 'image/resize', 'qr', 'dns'] },
   { k: '05 · START FREE', t: 'Start building today.', s: 'Get a free key, test it in seconds, and scale when you are ready. Visit lbapi.ntando.bbroot.com.', chips: ['50 free requests', 'one API key', 'clean JSON'] },
+  { k: '06 · WITH LOVE', t: 'Built with love. Powered by Ntandomods.', s: 'I love Ntandomods. Ladybug APIs — where every request feels like a love letter.', chips: ['built with love', 'I love Ntandomods', 'Ntandomods'] },
 ];
 function openTour() {
   if ($('#cinTour')) return;
@@ -1123,7 +1124,7 @@ function openTour() {
   let voice = A && A.s1 ? new Audio() : null;
   if (voice) { voice.preload = 'auto'; }
   const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
-  const DUR = [32.4, 16.4, 13.3, 23.1, 27.3];
+  const DUR = [28.4, 14.7, 12.2, 23.1, 27.6, 13.9];
   const VOICE_TOTAL = DUR.reduce((a, b) => a + b, 0);
   const totalEstimate = 120;
   let holdStart = 0, holdRaf = null;
@@ -1330,7 +1331,7 @@ function home() {
   $('#tool').replaceChildren(el('div', { class: 'home' }, hero, recentBlock(), strip, stepsBlock(), whyBlock(), body, animeBlock(), el('footer', { class: 'cin-foot' },
     el('span', { class: 'cin-foot-mark', html: MARK(22) }),
     el('b', {}, tr('anime_credit')),
-    el('span', {}, tr('powered_by')),
+    el('span', {}, tr('powered_by') + ' · Built with love 🤍'),
     el('span', { class: 'cin-foot-links' }, el('a', { href: '/docs', target: '_blank', rel: 'noopener' }, tr('docs')), el('a', { href: '/pricing' }, tr('pricing')), el('a', { href: '/os' }, tr('os')), el('a', { href: '/status', target: '_blank', rel: 'noopener' }, 'Status')))));
 
   document.querySelectorAll('nav button').forEach(b => b.removeAttribute('aria-current'));
