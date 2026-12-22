@@ -160,6 +160,25 @@ const R = {
     d.sentences && d.sentences.length ? el('ol', { style: 'margin-top:12px;padding-left:20px' }, d.sentences.map(x => el('li', {}, x))) : ''),
   ascii: d => el('div', { class: 'card' }, copyBar('ASCII', d.ascii), el('pre', { class: 'json', style: 'line-height:1;font-size:8px' }, d.ascii)),
   audio: ({ blob, name }) => { const u = URL.createObjectURL(blob); return el('div', { class: 'card' }, el('audio', { src: u, controls: '', style: 'width:100%' }), el('div', { class: 'actions', style: 'margin-top:12px' }, el('button', { class: 'go', onclick: () => saveBlob(blob, name) }, 'Save MP3'))); },
+  imgintel: d => {
+    const rows = [];
+    const add = (k, v) => { if (v !== undefined && v !== null && v !== '') rows.push([k, v]); };
+    const q = d.quality && d.quality.score !== undefined ? d.quality : (d.score !== undefined ? d : null);
+    const sw = d.colors || d.dominantColors;
+    add('Format', d.image && `${d.image.format} · ${d.image.width}×${d.image.height}`);
+    const bl = d.blur || (d.isBlurry !== undefined ? d : null);
+    if (bl) { add('Sharpness', `${bl.sharpness}/100`); add('Blurry', bl.isBlurry ? 'yes' : 'no'); }
+    const ex = d.exposure && d.exposure.label ? d.exposure : null;
+    if (ex) { add('Exposure', ex.label); add('Brightness', d.brightness && `${d.brightness.mean} (${d.brightness.label})`); add('Contrast', d.contrast && `${d.contrast.stdDev} (${d.contrast.label})`); }
+    const sat = d.saturation && typeof d.saturation === 'object' ? d.saturation : (d.mean !== undefined && d.label ? d : null);
+    if (sat) add('Saturation', `${sat.mean} (${sat.label})`);
+    if (d.classification) { add('Verdict', d.classification === 'safe' ? 'Safe for work' : 'Not safe for work'); add('NSFW score', d.nsfwScore); }
+    return el('div', { class: 'card' },
+      q ? el('div', { class: 'score' }, el('div', { class: 'ring', style: `--p:${q.score};--c:${q.score >= 80 ? 'var(--ok)' : q.score >= 55 ? 'var(--warn)' : 'var(--red)'}` }, el('span', {}, q.score)), el('div', {}, el('b', {}, 'Quality score'), el('div', { class: 'meta' }, q.factors ? Object.entries(q.factors).map(([k, x]) => `${k} ${x}`).join(' · ') : ''))) : '',
+      rows.length ? el('ul', { class: 'list' }, rows.map(([k, x]) => el('li', {}, el('b', {}, k + ': '), String(x)))) : '',
+      Array.isArray(sw) && sw.length ? el('div', { class: 'swatches' }, sw.map(c => el('div', { class: 'sw' }, el('div', { style: `background:${c.hex}` }), el('div', {}, c.hex, el('br'), Math.round(c.fraction * 100) + '%')))) : '',
+      el('details', { style: 'margin-top:12px' }, el('summary', {}, 'Raw JSON'), el('pre', { class: 'json' }, JSON.stringify(d, null, 2))));
+  },
   colors: d => el('div', { class: 'card' }, el('div', { class: 'swatches' }, d.colors.map(c => el('div', { class: 'sw' }, el('div', { style: `background:${c.hex}` }), el('div', {}, c.hex, el('br'), c.percent + '%'))))),
   audit: d => {
     const c = d.score >= 80 ? 'var(--ok)' : d.score >= 55 ? 'var(--warn)' : 'var(--red)';
@@ -532,6 +551,17 @@ const TOOLS = [
     fields: [T('url', 'Image URL', { ph: 'https://…/photo.jpg' }), S('format', 'Output', [['png', 'PNG'], ['jpeg', 'JPEG (smallest for photos)'], ['webp', 'WebP']]),
       { k: 'max_width', label: 'Max width (px)', type: 'number', def: 2048 }, { k: 'quality', label: 'Quality', type: 'number', def: 85 }],
     submit: 'Download', run: post('/v1/image/fetch', v => ({ url: v.url, format: v.format, max_width: +v.max_width || null, quality: +v.quality || 85 }), 'filecard') },
+  { g: 'Images', id: 'img-intel', name: 'Image intelligence', desc: 'Check a photo before you publish it: quality score, blur, exposure, saturation, dominant colors, or a safe-for-work check. Upload a file or paste a direct image link.',
+    fields: [S('tool', 'What to check', [['analyze', 'Full report'], ['quality', 'Quality score'], ['blur', 'Blur / sharpness'], ['exposure', 'Exposure (too dark / bright)'], ['saturation', 'Saturation'], ['colors', 'Dominant colors'], ['moderate', 'Safe-for-work check']]),
+      { k: 'file', label: 'Photo (upload)', type: 'file' }, T('url', 'Or direct image link', { ph: 'https://example.com/photo.jpg' }),
+      { k: 'count', label: 'Colors', type: 'number', def: 5, show: v => v.tool === 'colors' }],
+    submit: 'Check image', run: async v => {
+      if (!v.file && !v.url) throw new Error('Upload a photo or paste a direct image link first.');
+      let d;
+      if (v.file) { const f = new FormData(); f.append('file', v.file); if (v.tool === 'colors' && v.count) f.append('colors', String(v.count)); d = await api('/v1/image/intel/' + v.tool + '/upload', { method: 'POST', form: f }); }
+      else d = await api('/v1/image/intel/' + v.tool, { method: 'POST', json: { url: v.url, ...(v.tool === 'colors' && v.count ? { colors: +v.count } : {}) } });
+      return { kind: 'imgintel', data: d };
+    } },
   { g: 'Images', id: 'img-batch', name: 'Download many images (ZIP)', desc: 'Up to 10 image URLs in one request, resized and returned as a single .zip.',
     fields: [{ k: 'urls', label: 'Image URLs (one per line)', type: 'textarea', ph: 'https://…/1.jpg\nhttps://…/2.jpg' },
       S('format', 'Output', [['png', 'PNG'], ['jpeg', 'JPEG'], ['webp', 'WebP']]), { k: 'max_width', label: 'Max width (px)', type: 'number', def: 2048 }],

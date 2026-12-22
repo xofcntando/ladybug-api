@@ -16,6 +16,7 @@ All under `/v1` need `X-API-Key`. Full interactive list at `/docs`.
 | Download | `POST /download/fetch`, `GET /download/proxy?url=`, `POST /export/csv` |
 | Scrape | `POST /scrape/page`, `/scrape/extract`, `/scrape/product`, `/scrape/ai-extract`, `GET /scrape/sitemap` |
 | Image | `POST /image/resize`, `/convert`, `/grayscale`, `/blur`, `/circle`, `/pixelate`, `/upscale`, `/meme`, `/ascii`, `/colors`; `GET /qr?data=` |
+| Image intelligence | `GET /image/intel/status`; `POST /image/intel/{tool}` with `{"url"\|"base64", "colors", "threshold"}`, `POST /image/intel/{tool}/upload` (multipart `file`), `GET /image/intel/{tool}?url=` where `tool` is `analyze`, `quality`, `blur`, `exposure`, `saturation`, `colors` or `moderate`. Backed by RapidAPI `image-intelligence.p.rapidapi.com`; needs `IMAGEINTEL_API_KEY` (falls back to `RAPIDAPI_KEY`). Results cached `IMAGEINTEL_CACHE_MINUTES` (30). |
 | SEO | `POST /seo/audit`, `POST /seo/links-check` |
 | Utils | `GET /utils/email-validate`, `/utils/dns`, `/utils/uuid`, `/utils/currency`; `POST /utils/slug`, `/utils/hash` |
 | Dev | `POST /dev/base64/encode`, `/dev/base64/decode`, `/dev/url/encode`, `/dev/url/decode`, `/dev/html/escape`, `/dev/html/unescape`, `/dev/json/format`, `/dev/json/validate`, `/dev/case`, `/dev/text-stats`, `/dev/diff`, `/dev/regex`, `/dev/timestamp/convert`; `GET /dev/lorem`, `/dev/password`, `/dev/random`, `/dev/timestamp`, `/dev/color`, `/dev/number-base`, `/dev/jwt/decode` |

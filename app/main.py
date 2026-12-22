@@ -28,6 +28,7 @@ from .ytstream import router as ytstream_router
 from .mp36 import router as mp36_router
 from .ytdl13 import router as ytdl13_router
 from .ytdl6 import router as ytdl6_router
+from .imageintel import router as imageintel_router
 from .ytrapid import router as ytrapid_router, internal_router as ytrapid_internal_router
 from .shazam import router as shazam_router
 from .bible import router as bible_router
@@ -145,6 +146,7 @@ auth = [Depends(require_key)]
 internal = [Depends(require_internal)]  # owner-only: the RapidAPI services we resell
 app.include_router(scrape_router, dependencies=auth)
 app.include_router(image_router, dependencies=auth)
+app.include_router(imageintel_router, dependencies=auth)  # Image Intelligence (RapidAPI): colors, quality, blur, exposure, NSFW check
 app.include_router(seo_router, dependencies=auth)
 app.include_router(utils_router, dependencies=auth)
 app.include_router(media_router, dependencies=auth)
