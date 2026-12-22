@@ -967,19 +967,47 @@ const TASKS = [
   ['i-weather', 'Check the weather', 'Current weather and forecast for any city.'],
 ];
 
-/* One-click free key (50 test requests). Shared by the header, home page and tool pages. */
+/* One-click free key (50 test requests). One key per user: the server remembers the browser and IP. */
+function lbFingerprint() {
+  try {
+    let fp = localStorage.getItem('lb_fp');
+    if (!fp) { fp = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('lb_fp', fp); }
+    return fp;
+  } catch { return ''; }
+}
+async function freeKeyStatus() {
+  try {
+    const r = await fetch('/v1/pricing/free-key/status', { headers: { 'X-LB-FP': lbFingerprint() } });
+    return r.ok ? await r.json() : { claimed: false };
+  } catch { return { claimed: false }; }
+}
 async function getFreeKey(btn) {
   const label = btn && btn.textContent;
   if (btn) { btn.disabled = true; btn.textContent = 'Creating your key…'; }
-  let key = '';
-  try { const r = await fetch('/v1/pricing/free-key', { method: 'POST' }); key = (await r.json()).key || ''; } catch { /* handled below */ }
+  let data = {}, ok = false, detail = '';
+  try {
+    const r = await fetch('/v1/pricing/free-key', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-LB-FP': lbFingerprint() }, body: JSON.stringify({ fingerprint: lbFingerprint() }) });
+    data = await r.json().catch(() => ({}));
+    ok = r.ok; detail = data.detail || '';
+  } catch { /* handled below */ }
   if (btn) { btn.disabled = false; btn.textContent = label; }
-  if (!key) { toast('Could not create a free key right now. Wait a few seconds and try again.', 'bad'); return; }
-  localStorage.setItem('ladybug_key', key);
-  $('#apikey').value = key;
-  try { await navigator.clipboard.writeText(key); } catch { /* clipboard is optional */ }
-  toast('Free key created and saved. You have 50 free requests.', 'ok');
+  if (!ok || !data.key) {
+    if (detail && /already/i.test(detail)) toast('You already claimed your one free test key. See plans for more requests.', 'bad');
+    else toast('Could not create a free key right now. Wait a few seconds and try again.', 'bad');
+    return;
+  }
+  localStorage.setItem('ladybug_key', data.key);
+  $('#apikey').value = data.key;
+  try { await navigator.clipboard.writeText(data.key); } catch { /* clipboard is optional */ }
+  toast(data.reused ? 'You already have your free key — loaded and copied it for you.' : 'Free key created and saved. You have 50 free requests. One free key per user.', 'ok');
   keyChanged();
+  if (location.hash === '#key') keyDashboard();
+}
+/* Refresh the free-key button so a claimed user is told up front instead of getting an error. */
+async function refreshFreeKeyButton() {
+  const fb = $('#freekeybtn'); if (!fb || getKey()) return;
+  const st = await freeKeyStatus();
+  if (st.claimed) { fb.textContent = 'Free key claimed'; fb.title = 'Only one free test key is allowed per user'; }
 }
 /* Everything that depends on "do we have a key?" listens here. */
 function keyChanged() {
@@ -1140,7 +1168,73 @@ async function refreshUsage() {
     box.classList.toggle('warn', u.used / u.limit > 0.8);
   } catch { box.hidden = true; }
 }
+async function keyDashboard() {
+  current = null;
+  history.replaceState(null, '', '#key');
+  document.querySelectorAll('nav button').forEach(b => b.removeAttribute('aria-current'));
+  if ($('#nav')._render) $('#nav')._render();
+  const root = el('div', { class: 'home keydash' });
+  const head = el('div', { class: 'toolhead' }, el('a', { class: 'back', href: '#home' }, '← All tasks'), el('span', { class: 'crumb' }, 'Account'), el('h1', {}, 'My key & usage'), el('p', {}, 'Your API key, today\'s quota, and the endpoints you call most.'));
+  root.append(head);
+  const body = el('div', {});
+  root.append(body);
+  $('#tool').replaceChildren(root);
+  const key = getKey();
+  if (!key) {
+    body.append(el('div', { class: 'card kd-empty' },
+      el('b', {}, 'You do not have a key yet'),
+      el('p', {}, 'Claim your one free test key (50 requests) or paste a key in the box at the top and press Save.'),
+      el('div', { class: 'erract' }, el('button', { class: 'go sm', type: 'button', onclick: e => getFreeKey(e.target) }, 'Claim my free test key'))));
+    return;
+  }
+  body.append(el('div', { class: 'loading' }, el('span', { class: 'crawl', html: MARK(22) }), 'Loading your key…'));
+  let d;
+  try { d = await api('/v1/account/overview'); }
+  catch (e) { body.replaceChildren(friendlyErrBox(e)); return; }
+  const u = d.usage || {};
+  const pct = u.enabled && u.limit ? Math.min(100, Math.round((u.used || 0) / u.limit * 100)) : 0;
+  const tierLabel = { free_test: 'Free test key', admin_unlimited: 'Admin unlimited', paid: 'Paid plan' }[d.tier] || d.tier;
+  const resetTxt = u.is_unlimited ? 'No limit' : (u.reset_in ? `resets in ${Math.floor(u.reset_in / 3600)}h ${Math.floor((u.reset_in % 3600) / 60)}m` : '—');
+  const copyKey = el('button', { class: 'sm', type: 'button', onclick: e => { navigator.clipboard.writeText(getKey()); e.target.textContent = 'Copied'; setTimeout(() => e.target.textContent = 'Copy key', 1400); } }, 'Copy key');
+  const cardKey = el('div', { class: 'kd-card kd-key' },
+    el('div', { class: 'kd-top' }, el('span', { class: 'kd-badge ' + (d.tier === 'admin_unlimited' ? 'admin' : d.tier === 'paid' ? 'paid' : 'free') }, tierLabel), el('span', { class: 'kd-mask mono' }, d.key_masked || '***'), copyKey),
+    el('div', { class: 'kd-usage' },
+      el('div', { class: 'kd-ring' + (pct > 80 ? ' warn' : ''), style: `--p:${pct}` }, el('b', {}, u.is_unlimited ? '∞' : String(u.remaining ?? '—')), el('span', {}, u.is_unlimited ? 'unlimited' : 'left')),
+      el('div', { class: 'kd-meterwrap' },
+        el('div', { class: 'kd-meterhead' }, el('b', {}, u.is_unlimited ? 'Unlimited requests' : `${(u.used || 0).toLocaleString()} of ${(u.limit || 0).toLocaleString()} used`), el('span', {}, resetTxt)),
+        el('div', { class: 'kd-bar' }, el('i', { style: `width:${pct}%` })),
+        el('div', { class: 'kd-meta' }, el('span', {}, `Window: rolling 24h`), el('span', {}, `Free test keys: 1 per user`), el('span', {}, d.created_at ? `Created ${new Date(d.created_at).toLocaleDateString()}` : '')))),
+    d.tier === 'free_test' ? el('div', { class: 'kd-actions' },
+      el('button', { class: 'sm', type: 'button', onclick: async e => {
+        e.target.disabled = true;
+        try {
+          const r = await fetch('/v1/account/rotate', { method: 'POST', headers: { 'X-API-Key': getKey(), 'Content-Type': 'application/json', 'X-LB-FP': lbFingerprint() }, body: JSON.stringify({ fingerprint: lbFingerprint() }) });
+          const j = await r.json();
+          if (!r.ok || !j.key) throw new Error(j.detail || 'Could not rotate the key');
+          localStorage.setItem('ladybug_key', j.key); $('#apikey').value = j.key;
+          try { await navigator.clipboard.writeText(j.key); } catch {}
+          toast('Key rotated and copied. Your old key no longer works.', 'ok'); keyChanged(); keyDashboard();
+        } catch (err) { toast(err.message || 'Could not rotate the key', 'bad'); e.target.disabled = false; }
+      } }, 'Rotate key'),
+      el('a', { class: 'sm', href: '/pricing' }, 'Need more requests? See plans →')) : '');
+  // 24h history chart
+  const hist = d.history || [];
+  const maxH = Math.max(1, ...hist.map(h => h.count));
+  const chart = el('div', { class: 'kd-card kd-chart' },
+    el('h3', {}, 'Last 24 hours'),
+    el('div', { class: 'kd-bars' }, hist.map(h => el('i', { title: `${h.count} request${h.count === 1 ? '' : 's'} at ${new Date(h.hour * 1000).getHours()}:00`, style: `height:${Math.max(3, Math.round(h.count / maxH * 100))}%` }))),
+    el('div', { class: 'kd-axis' }, el('span', {}, '24h ago'), el('span', {}, 'now')));
+  // endpoints table
+  const eps = d.endpoints || [];
+  const epCard = el('div', { class: 'kd-card kd-eps' },
+    el('h3', {}, 'Top endpoints today'),
+    eps.length ? el('div', { class: 'kd-eplist' }, eps.map(e => el('div', { class: 'kd-eprow' }, el('code', {}, e.endpoint), el('span', {}, `${e.count} call${e.count === 1 ? '' : 's'}`))))
+      : el('p', { class: 'kd-muted' }, 'No calls yet today. Open any tool and run it — your calls will show up here.'));
+  body.replaceChildren(el('div', { class: 'kd-grid' }, cardKey, chart, epCard));
+  refreshUsage();
+}
 function open(id, preset = {}) {
+  if (id === 'key') return keyDashboard();
   if (!id || id === 'home' || !TOOLS.some(t => t.id === id)) return home();
   current = TOOLS.find(t => t.id === id);
   COLLAPSED.delete(current.g);  // always show the group you are working in
@@ -1357,7 +1451,7 @@ async function loadRapidTools() {
   } catch (e) { /* the console still works without the catalog */ }
 }
 
-loadRapidTools().finally(() => { buildNav(); open(location.hash.slice(1)); checkKey(); refreshUsage(); });
+loadRapidTools().finally(() => { buildNav(); open(location.hash.slice(1)); checkKey(); refreshUsage(); refreshFreeKeyButton(); });
 window.addEventListener('hashchange', () => open(location.hash.slice(1)));
 
 /* ---------- live API status (real /health ping, no made-up numbers) ---------- */
