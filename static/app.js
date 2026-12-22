@@ -1110,10 +1110,37 @@ const TOUR_SCENES = [
 ];
 function openTour() {
   if ($('#cinTour')) return;
-  let i = 0, timer = null;
+  let i = 0, timer = null, raf = null, ended = false, muted = false;
+  const A = window.LB_TOUR_AUDIO || null;
   const scene = el('div', { class: 'cin-scene' });
   const dots = el('div', { class: 'cin-dots' });
   const bar = el('i', { class: 'cin-prog' });
+  const clock = el('span', { class: 'cin-clock' }, '0:00 / 2:00');
+  const btnPlay = el('button', { class: 'nav cin-pp', type: 'button', 'aria-label': 'Pause tour', title: 'Pause / play' }, '❚❚');
+  const btnMute = el('button', { class: 'nav cin-mm', type: 'button', 'aria-label': 'Mute sound', title: 'Mute / unmute sound' }, '🔊');
+  const music = A && A.music ? new Audio(A.music) : null;
+  if (music) { music.loop = true; music.volume = 0.22; music.preload = 'auto'; }
+  let voice = A && A.s1 ? new Audio() : null;
+  if (voice) { voice.preload = 'auto'; }
+  const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const DUR = [32.4, 16.4, 13.3, 23.1, 27.3];
+  const VOICE_TOTAL = DUR.reduce((a, b) => a + b, 0);
+  const totalEstimate = 120;
+  let holdStart = 0, holdRaf = null;
+
+  const stopRaf = () => { if (raf) { cancelAnimationFrame(raf); raf = null; } if (holdRaf) { cancelAnimationFrame(holdRaf); holdRaf = null; } if (music) music.volume = muted ? 0 : 0.22; };
+  const sceneBase = n => DUR.slice(0, n).reduce((a, b) => a + b, 0);
+  const tickProgress = () => {
+    if (!voice) return;
+    const base = sceneBase(i);
+    const dur = DUR[i] || 20;
+    const t = Math.min(voice.currentTime || 0, dur);
+    const elapsed = base + t;
+    bar.style.width = Math.min(100, (elapsed / VOICE_TOTAL) * 100) + '%';
+    clock.textContent = fmt(elapsed) + ' / 2:00';
+    if (!voice.paused && !voice.ended) raf = requestAnimationFrame(tickProgress);
+  };
+
   const paint = () => {
     const sc = TOUR_SCENES[i];
     scene.className = 'cin-scene';
@@ -1124,12 +1151,69 @@ function openTour() {
       el('div', { class: 'cin-chips' }, sc.chips.map(c => el('code', {}, c))));
     void scene.offsetWidth; scene.classList.add('in');
     dots.replaceChildren(...TOUR_SCENES.map((_, n) => el('b', { class: n === i ? 'on' : '' })));
-    bar.style.animation = 'none'; void bar.offsetWidth;
+    ended = false; btnPlay.textContent = '❚❚';
+    stopRaf(); bar.style.animation = 'none'; bar.style.width = '0%';
+    if (voice) {
+      try { voice.pause(); } catch (e) {}
+      voice.onended = null;
+      voice.src = A['s' + (i + 1)] || '';
+      voice.currentTime = 0;
+      voice.onended = () => { if (i < TOUR_SCENES.length - 1) go(i + 1); else holdEnd(); };
+      const p = voice.play();
+      if (p && p.catch) p.catch(() => { fallbackTimer(); });
+      raf = requestAnimationFrame(tickProgress);
+    } else {
+      fallbackTimer();
+    }
+  };
+  const holdEnd = () => {
+    // Hold the final frame while the music fades out, so the tour lands on 2:00.
+    stopRaf(); bar.style.width = '100%';
+    holdStart = performance.now();
+    const step = () => {
+      const t = VOICE_TOTAL + (performance.now() - holdStart) / 1000;
+      clock.textContent = fmt(Math.min(t, totalEstimate)) + ' / 2:00';
+      if (t < totalEstimate && !muted && music) { music.volume = Math.max(0.06, 0.22 * (1 - (t - VOICE_TOTAL) / (totalEstimate - VOICE_TOTAL))); }
+      if (t < totalEstimate) holdRaf = requestAnimationFrame(step); else finish();
+    };
+    holdRaf = requestAnimationFrame(step);
+  };
+  const fallbackTimer = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (i < TOUR_SCENES.length - 1) go(i + 1); else holdEnd(); }, 7000);
     bar.style.animation = 'cin-progress 7s linear forwards';
   };
-  const go = n => { i = (n + TOUR_SCENES.length) % TOUR_SCENES.length; paint(); };
-  const close = () => { clearInterval(timer); m.remove(); document.removeEventListener('keydown', onKey); };
-  const onKey = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1); };
+  const finish = () => {
+    ended = true; btnPlay.textContent = '↻'; stopRaf();
+    bar.style.width = '100%';
+    clock.textContent = '2:00 / 2:00';
+    if (music) { try { music.pause(); } catch (e) {} }
+  };
+  const go = n => { clearTimeout(timer); i = (n + TOUR_SCENES.length) % TOUR_SCENES.length; paint(); if (voice && music && music.paused && !muted) music.play().catch(() => {}); };
+  const togglePlay = () => {
+    if (!voice) return;
+    if (ended) { go(0); if (music) music.play().catch(() => {}); return; }
+    if (voice.paused) { voice.play().catch(() => {}); btnPlay.textContent = '❚❚'; raf = requestAnimationFrame(tickProgress); if (music && !muted) music.play().catch(() => {}); }
+    else { voice.pause(); btnPlay.textContent = '▶'; stopRaf(); if (music) music.pause(); }
+  };
+  const toggleMute = () => {
+    muted = !muted;
+    if (voice) voice.muted = muted;
+    if (music) music.muted = muted;
+    btnMute.textContent = muted ? '🔇' : '🔊';
+    btnMute.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+  };
+  const close = () => {
+    clearTimeout(timer); stopRaf();
+    try { if (voice) voice.pause(); if (music) music.pause(); } catch (e) {}
+    m.remove(); document.removeEventListener('keydown', onKey);
+  };
+  const onKey = e => {
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowRight') go(i + 1);
+    else if (e.key === 'ArrowLeft') go(i - 1);
+    else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+  };
   const m = el('div', { class: 'cin-modal', id: 'cinTour', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ladybug API tour', onclick: e => { if (e.target === m) close(); } },
     el('div', { class: 'frame cin-player' },
       el('button', { class: 'x', type: 'button', 'aria-label': 'Close tour', onclick: close }, '✕'),
@@ -1140,13 +1224,18 @@ function openTour() {
         el('div', { class: 'cin-progress' }, bar)),
       el('div', { class: 'bar' },
         el('button', { class: 'nav', type: 'button', 'aria-label': 'Previous scene', onclick: () => go(i - 1) }, '‹'),
+        btnPlay,
         el('b', {}, 'Ladybug API — the 2-minute tour'),
+        clock,
         dots,
+        btnMute,
         el('button', { class: 'nav', type: 'button', 'aria-label': 'Next scene', onclick: () => go(i + 1) }, '›'))));
+  btnPlay.addEventListener('click', togglePlay);
+  btnMute.addEventListener('click', toggleMute);
   document.addEventListener('keydown', onKey);
   document.body.append(m);
+  if (music) music.play().catch(() => {});
   paint();
-  timer = setInterval(() => go(i + 1), 7000);
 }
 
 function whyBlock() {
