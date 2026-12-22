@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <defs>
+    <radialGradient id="bg" cx="55%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#3A1510"/><stop offset=".45" stop-color="#1A0D0A"/><stop offset="1" stop-color="#070605"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#FF5A44" stop-opacity=".55"/><stop offset=".55" stop-color="#FF5A44" stop-opacity=".14"/><stop offset="1" stop-color="#FF5A44" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shell" x1="18%" y1="8%" x2="82%" y2="96%">
+      <stop offset="0" stop-color="#FF8A6B"/><stop offset=".5" stop-color="#F23B2A"/><stop offset="1" stop-color="#A81F16"/>
+    </linearGradient>
+    <linearGradient id="txt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF7EE"/><stop offset="1" stop-color="#E7D4C0"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="18"/></filter>
+    <pattern id="grid" width="52" height="52" patternUnits="userSpaceOnUse">
+      <path d="M52 0H0V52" fill="none" stroke="#FFD6BE" stroke-opacity=".06"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <rect width="1600" height="900" fill="url(#grid)"/>
+  <ellipse cx="800" cy="360" rx="520" ry="330" fill="url(#glow)"/>
+  <!-- code lines -->
+  <g font-family="'JetBrains Mono',monospace" font-size="15" fill="#FFD6BE" opacity=".5">
+    <g transform="translate(110,190)">
+      <text y="0" fill="#FFB547">GET /v1/data</text><text y="24" fill="#5CCB8A">200 OK</text>
+      <text y="52">{</text><text x="18" y="76">"data": {</text><text x="36" y="100">"items": [...],</text><text x="36" y="124">"count": 123</text><text x="18" y="148">}</text><text y="172">}</text>
+    </g>
+    <g transform="translate(1290,190)">
+      <text y="0" fill="#FFB547">GET /v1/metrics</text><text y="24" fill="#5CCB8A">200 OK</text>
+      <text y="52">{</text><text x="18" y="76">"metrics": {</text><text x="36" y="100">"requests": 8421,</text><text x="36" y="124">"average": 128,</text><text x="36" y="148">"uptime": 99.99</text><text x="18" y="172">}</text><text y="196">}</text>
+    </g>
+    <g transform="translate(150,620)">
+      <text y="0" fill="#FFB547">POST /v1/lookup</text><text y="24" fill="#5CCB8A">200 OK</text>
+      <text y="52">{</text><text x="18" y="76">"result": {</text><text x="36" y="100">"id": "abc123",</text><text x="36" y="124">"status": "success"</text><text x="18" y="148">}</text><text y="172">}</text>
+    </g>
+    <g transform="translate(1270,620)">
+      <text y="0" fill="#FFB547">GET /v1/endpoint</text><text y="24" fill="#5CCB8A">200 OK</text>
+      <text y="52">{</text><text x="18" y="76">"data": {</text><text x="36" y="100">"value": "ok",</text><text x="36" y="124">"id": 987</text><text x="18" y="148">}</text><text y="172">}</text>
+    </g>
+  </g>
+  <!-- network dots -->
+  <g fill="#FF8A6B">
+    <circle cx="420" cy="180" r="3"/><circle cx="520" cy="250" r="2"/><circle cx="330" cy="300" r="2"/><circle cx="600" cy="160" r="2"/>
+    <circle cx="1180" cy="180" r="3"/><circle cx="1080" cy="260" r="2"/><circle cx="1240" cy="320" r="2"/><circle cx="1010" cy="150" r="2"/>
+    <circle cx="440" cy="720" r="2"/><circle cx="560" cy="660" r="3"/><circle cx="1150" cy="700" r="2"/><circle cx="1060" cy="650" r="2"/>
+  </g>
+  <g fill="none" stroke="#FF8A6B" stroke-opacity=".22" stroke-width="1">
+    <path d="M420 180L520 250L600 160M330 300L420 180M1180 180L1080 260L1240 320M1010 150L1180 180M440 720L560 660L600 700M1150 700L1060 650"/>
+  </g>
+  <!-- ladybug -->
+  <circle cx="800" cy="330" r="230" fill="url(#glow)"/>
+  <g transform="translate(736,206) scale(2.05)">
+    <path d="M24.2 14.4C21.6 8.6 17.4 6.4 12.4 7.4M39.8 14.4C42.4 8.6 46.6 6.4 51.6 7.4" fill="none" stroke="#F4EDE2" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="12" cy="7.6" r="2.3" fill="#F4EDE2"/><circle cx="52" cy="7.6" r="2.3" fill="#F4EDE2"/>
+    <path d="M32 17C20 17 9.5 26 9.5 38.6 9.5 51 19.6 60 32 60S54.5 51 54.5 38.6C54.5 26 44 17 32 17Z" fill="url(#shell)"/>
+    <path d="M32 19V62" stroke="#14100D" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#14100D"><circle cx="20.6" cy="36" r="5"/><circle cx="23" cy="50" r="3.6"/><circle cx="43.4" cy="35" r="4.2"/><circle cx="41.2" cy="49.4" r="4.4"/></g>
+    <path d="M17.4 25.4C17.4 15.6 24 11 32 11s14.6 4.6 14.6 14.4C42.6 23 37.6 22 32 22S21.6 23 17.4 25.4Z" fill="#F4EDE2"/>
+    <circle cx="25.8" cy="17.2" r="2" fill="#14100D"/><circle cx="38.2" cy="17.2" r="2" fill="#14100D"/>
+  </g>
+  <!-- title -->
+  <text x="800" y="560" text-anchor="middle" font-family="'Space Grotesk','Inter Tight',sans-serif" font-weight="700" font-size="112" letter-spacing="-4" fill="url(#txt)">LADYBUG API</text>
+  <text x="800" y="620" text-anchor="middle" font-family="'Inter Tight',sans-serif" font-weight="500" font-size="34" fill="#C3B6A6">One key. 390+ endpoints.</text>
+</svg>
