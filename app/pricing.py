@@ -127,6 +127,12 @@ def _fail(ip: str) -> None:
 
 # --- Free test keys & Admin unlimited keys management ---
 _dynamic_keys: dict[str, dict] = {}
+# One free test key per user: keyed by "ip:<addr>" and "fp:<fingerprint hash>", pointing at the issued key.
+# Also mirrored to MongoDB (freekeys collection) so a redeploy does not hand out a second key to the same person.
+_free_claims: dict[str, str] = {}
+FREE_KEY_COOKIE = "lb_freekey"
+FREE_KEY_QUOTA = 50
+
 
 def is_valid_dynamic_key(k: str) -> bool:
     return k in _dynamic_keys or k.startswith('lb_test_') or k.startswith('lb_admin_unlimited_')
@@ -134,29 +140,133 @@ def is_valid_dynamic_key(k: str) -> bool:
 def has_dynamic_keys() -> bool:
     return bool(_dynamic_keys)
 
-def issue_free_test_key() -> dict:
-    try:
-        raw = os.urandom(8).hex()
-        k = f"lb_test_{raw}"
-        rec = {
-            "key": k,
-            "tier": "free_test",
-            "quota": 50,
-            "created_at": datetime.now(timezone.utc).isoformat(),
-            "unlimited": False,
-        }
-        _dynamic_keys[k] = rec
+
+def _client_ip(request: Request | None) -> str:
+    if request is None:
+        return "?"
+    xff = request.headers.get("x-forwarded-for", "")
+    real = request.headers.get("x-real-ip", "")
+    return (xff.split(",")[0].strip() or real.strip() or (request.client.host if request.client else "?"))
+
+
+def _fingerprint(request: Request | None, supplied: str = "") -> str:
+    """Stable per-browser identity: client-side fingerprint (if sent) + user agent + language + IP /24."""
+    if request is None:
+        return ""
+    ip = _client_ip(request)
+    if ":" in ip:  # IPv6: keep the /64 prefix
+        ip = ":".join(ip.split(":")[:4])
+    else:
+        ip = ".".join(ip.split(".")[:3])
+    raw = "|".join([
+        (supplied or request.headers.get("x-lb-fp", "") or "")[:200],
+        request.headers.get("user-agent", "")[:300],
+        request.headers.get("accept-language", "")[:60],
+        ip,
+    ])
+    return hashlib.sha256(raw.encode()).hexdigest()[:32]
+
+
+def _free_token(key: str) -> str:
+    return hmac.new(SECRET.encode(), ("free|" + key).encode(), hashlib.sha256).hexdigest()[:32]
+
+
+def _free_key_from_cookie(request: Request | None) -> str | None:
+    if request is None:
+        return None
+    tok = request.cookies.get(FREE_KEY_COOKIE) or ""
+    if not tok:
+        return None
+    for k in _dynamic_keys:
+        if hmac.compare_digest(_free_token(k), tok):
+            return k
+    return None
+
+
+async def _claim_lookup(identities: list[str]) -> str | None:
+    for ident in identities:
+        if ident in _free_claims:
+            return _free_claims[ident]
+    d = db.db()
+    if d is not None:
         try:
-            from . import config
-            if hasattr(config, "API_KEYS") and isinstance(config.API_KEYS, set):
-                config.API_KEYS.add(k)
-        except Exception:
+            doc = await d.freekeys.find_one({"ident": {"$in": identities}})
+            if doc and doc.get("key"):
+                for ident in identities:
+                    _free_claims[ident] = doc["key"]
+                return doc["key"]
+        except Exception:  # noqa: BLE001
             pass
-        return rec
+    return None
+
+
+async def _claim_store(identities: list[str], key: str) -> None:
+    for ident in identities:
+        _free_claims[ident] = key
+    d = db.db()
+    if d is not None:
+        try:
+            for ident in identities:
+                await d.freekeys.update_one(
+                    {"ident": ident},
+                    {"$set": {"ident": ident, "key": key, "created_at": datetime.now(timezone.utc)}},
+                    upsert=True,
+                )
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _new_free_record(identities: list[str], request: Request | None) -> dict:
+    k = f"lb_test_{os.urandom(8).hex()}"
+    rec = {
+        "key": k,
+        "tier": "free_test",
+        "quota": FREE_KEY_QUOTA,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "unlimited": False,
+        "identities": identities,
+    }
+    _dynamic_keys[k] = rec
+    try:
+        from . import config
+        if hasattr(config, "API_KEYS") and isinstance(config.API_KEYS, set):
+            config.API_KEYS.add(k)
     except Exception:
-        k = f"lb_test_{os.urandom(8).hex()}"
-        _dynamic_keys[k] = {"key": k, "tier": "free_test", "quota": 50}
-        return _dynamic_keys[k]
+        pass
+    return rec
+
+
+async def issue_free_test_key(request: Request | None = None, fingerprint: str = "") -> dict:
+    """Issue a free test key, strictly one per user.
+
+    A returning browser (valid signed cookie) gets the same key back with ``reused=True``.
+    Any other request from the same IP or browser fingerprint is refused with HTTP 429.
+    """
+    identities: list[str] = []
+    ip = _client_ip(request)
+    if ip and ip != "?":
+        identities.append("ip:" + ip)
+    fp = _fingerprint(request, fingerprint)
+    if fp:
+        identities.append("fp:" + fp)
+
+    # Same browser asking again: hand back its own key instead of a new one.
+    existing_from_cookie = _free_key_from_cookie(request)
+    if existing_from_cookie:
+        rec = dict(_dynamic_keys.get(existing_from_cookie) or {"key": existing_from_cookie, "tier": "free_test", "quota": FREE_KEY_QUOTA})
+        rec["reused"] = True
+        return rec
+
+    # Someone else (or the same person with cleared cookies) already claimed one.
+    existing = await _claim_lookup(identities)
+    if existing:
+        raise HTTPException(429, "You already requested your free test key. Only one free test key is allowed per user. "
+                                 "Upgrade to a paid plan for more requests.")
+
+    rec = _new_free_record(identities, request)
+    await _claim_store(identities, rec["key"])
+    rec["reused"] = False
+    return rec
 
 def issue_admin_key(name: str = "Admin Master") -> dict:
     try:
@@ -269,28 +379,70 @@ async def put_plans(req: PlansReq, request: Request):
     return {"saved": True, "plans": len(plans)}
 
 
+class FreeKeyReq(BaseModel):
+    fingerprint: str | None = Field(default=None, max_length=200)
+
+
+def set_free_key_cookie(response: Response, key: str) -> None:
+    response.set_cookie(FREE_KEY_COOKIE, _free_token(key), max_age=365 * 24 * 3600,
+                        httponly=True, secure=True, samesite="lax", path="/")
+
+
 @router.post("/free-key")
-async def post_free_test_key():
-    """Generates a free test API key with 50 test requests."""
-    rec = issue_free_test_key()
+async def post_free_test_key(request: Request, response: Response, body: FreeKeyReq | None = None):
+    """Issue a free test API key with 50 test requests. One key per user, ever."""
+    rec = await issue_free_test_key(request, (body.fingerprint if body else "") or request.headers.get("x-lb-fp", ""))
+    set_free_key_cookie(response, rec["key"])
     return {
         "ok": True,
         "key": rec["key"],
-        "quota": 50,
+        "quota": rec.get("quota", FREE_KEY_QUOTA),
         "tier": "free_test",
-        "message": "50 free test requests granted. Pass via X-API-Key or Authorization: Bearer <key>",
+        "reused": bool(rec.get("reused")),
+        "limit": 1,
+        "message": ("You already have your free test key — here it is again." if rec.get("reused")
+                    else "50 free test requests granted. One free test key per user. Pass via X-API-Key or Authorization: Bearer <key>"),
     }
 
+
 @router.get("/free-key")
-async def get_free_test_key():
-    """Generates a free test API key with 50 test requests."""
-    rec = issue_free_test_key()
+async def get_free_test_key(request: Request, response: Response):
+    """Kept for older clients; still enforces one free test key per user."""
+    rec = await issue_free_test_key(request, request.headers.get("x-lb-fp", ""))
+    set_free_key_cookie(response, rec["key"])
     return {
         "ok": True,
         "key": rec["key"],
-        "quota": 50,
+        "quota": rec.get("quota", FREE_KEY_QUOTA),
         "tier": "free_test",
-        "message": "50 free test requests granted. Pass via X-API-Key or Authorization: Bearer <key>",
+        "reused": bool(rec.get("reused")),
+        "limit": 1,
+        "message": "50 free test requests granted. One free test key per user.",
+    }
+
+
+@router.get("/free-key/status")
+async def free_key_status(request: Request):
+    """Has this browser already claimed its one free test key?"""
+    key = _free_key_from_cookie(request)
+    if not key:
+        identities: list[str] = []
+        ip = _client_ip(request)
+        if ip and ip != "?":
+            identities.append("ip:" + ip)
+        fp = _fingerprint(request, request.headers.get("x-lb-fp", ""))
+        if fp:
+            identities.append("fp:" + fp)
+        key = await _claim_lookup(identities)
+    if not key:
+        return {"claimed": False, "limit": 1, "quota": FREE_KEY_QUOTA}
+    rec = _dynamic_keys.get(key, {})
+    return {
+        "claimed": True,
+        "limit": 1,
+        "quota": rec.get("quota", FREE_KEY_QUOTA),
+        "key_masked": key[:8] + "…" + key[-4:],
+        "created_at": rec.get("created_at"),
     }
 
 class AdminKeyReq(BaseModel):
@@ -328,3 +480,35 @@ async def get_admin_key(request: Request, body: AdminKeyReq | None = None):
 async def list_admin_keys(request: Request):
     require_session(request)
     return {'keys': list(_dynamic_keys.values())}
+
+
+def key_record(key: str) -> dict | None:
+    """Metadata for an issued key (no secrets beyond what the caller already holds)."""
+    rec = _dynamic_keys.get(key)
+    if rec:
+        return rec
+    if key.startswith("lb_test_"):
+        return {"key": key, "tier": "free_test", "quota": FREE_KEY_QUOTA, "unlimited": False}
+    if key.startswith("lb_admin_unlimited_"):
+        return {"key": key, "tier": "admin_unlimited", "quota": "unlimited", "unlimited": True}
+    return None
+
+
+def rotate_free_key(old_key: str, request: Request | None = None, fingerprint: str = "") -> dict:
+    """Replace a free test key with a fresh one for the same user, keeping the same claim identity."""
+    if not old_key.startswith("lb_test_"):
+        raise HTTPException(400, "Only free test keys can be rotated here")
+    old = _dynamic_keys.pop(old_key, None) or {"key": old_key, "tier": "free_test", "quota": FREE_KEY_QUOTA}
+    identities = list(old.get("identities") or [])
+    if not identities:
+        ip = _client_ip(request)
+        if ip and ip != "?":
+            identities.append("ip:" + ip)
+        fp = _fingerprint(request, fingerprint)
+        if fp:
+            identities.append("fp:" + fp)
+    rec = _new_free_record(identities, request)
+    for ident, val in list(_free_claims.items()):
+        if val == old_key:
+            _free_claims[ident] = rec["key"]
+    return rec
