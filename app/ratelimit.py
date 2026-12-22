@@ -52,6 +52,53 @@ def _sweep(now: float) -> None:
 
 
 _pending: dict[tuple[str, int], int] = {}  # (key_id, minute) -> requests not yet saved to MongoDB
+# per-key endpoint hits: key -> { "METHOD /path": [timestamps...] } for the "top endpoints" panel (bounded)
+_endpoints: dict[str, dict[str, list[float]]] = {}
+_ENDPOINT_KEEP = 25
+
+
+def _note_endpoint(key: str, method: str, path: str, now: float) -> None:
+    """Remember which endpoints a key calls in the current window (bounded to 25 paths per key)."""
+    bucket = _endpoints.setdefault(key, {})
+    label = f"{method.upper()} {path}"
+    lst = bucket.get(label)
+    if lst is None:
+        if len(bucket) >= _ENDPOINT_KEEP:
+            # drop the least recently used path
+            oldest = min(bucket, key=lambda k: bucket[k][-1] if bucket[k] else 0)
+            bucket.pop(oldest, None)
+        lst = bucket[label] = []
+    while lst and now - lst[0] >= WINDOW:
+        lst.pop(0)
+    lst.append(now)
+
+
+def endpoint_stats(key: str) -> list[dict]:
+    """Top endpoints for one key in the current 24h window, busiest first."""
+    now = time.time()
+    bucket = _endpoints.get(key) or {}
+    rows = []
+    for label, lst in bucket.items():
+        while lst and now - lst[0] >= WINDOW:
+            lst.pop(0)
+        if lst:
+            rows.append({"endpoint": label, "count": len(lst), "last": int(lst[-1])})
+    rows.sort(key=lambda r: -r["count"])
+    return rows[:12]
+
+
+def hourly_history(key: str) -> list[dict]:
+    """Requests per hour over the last 24 hours, oldest first, for the usage chart."""
+    now = time.time()
+    bucket = list(_buckets.get(key) or deque())
+    _expire(deque(bucket), now)
+    start_hour = int(now // 3600) * 3600 - 23 * 3600
+    counts = [0] * 24
+    for ts in bucket:
+        idx = int((ts - start_hour) // 3600)
+        if 0 <= idx < 24:
+            counts[idx] += 1
+    return [{"hour": int(start_hour + i * 3600), "count": counts[i]} for i in range(24)]
 
 
 def _note(key: str, now: float) -> None:
@@ -183,7 +230,7 @@ class RateLimitMiddleware:
             return wrapped
 
         # The usage endpoint must stay reachable even when the key is throttled, so it is never counted.
-        if path.rstrip("/") == "/v1/account/usage":
+        if path.rstrip("/") in ("/v1/account/usage", "/v1/account/overview", "/v1/account/rotate"):
             return await self.app(scope, receive, with_headers(usage(key)))
 
         now = time.time()
@@ -206,6 +253,10 @@ class RateLimitMiddleware:
 
         bucket.append(now)
         _note(key, now)
+        try:
+            _note_endpoint(key, scope.get("method", "GET"), path, now)
+        except Exception:  # noqa: BLE001
+            pass
         info = {"remaining": max(0, limit - len(bucket)), "reset": int(bucket[0] + WINDOW)}
         await self.app(scope, receive, with_headers(info))
 
@@ -220,3 +271,54 @@ async def account_usage(request: Request):
     info = usage(key)
     info["key"] = (key[:4] + "…" + key[-4:]) if len(key) > 8 else "***"
     return info
+
+
+def _mask(key: str) -> str:
+    return (key[:8] + "…" + key[-4:]) if len(key) > 14 else (key[:4] + "…" + key[-4:]) if len(key) > 8 else "***"
+
+
+@router.get("/overview")
+async def account_overview(request: Request):
+    """Everything the "My key" dashboard needs: tier, quota, 24h history and top endpoints."""
+    from . import pricing
+    key = _key(request)
+    info = usage(key)
+    rec = pricing.key_record(key) or {}
+    tier = rec.get("tier") or ("admin_unlimited" if key.startswith("lb_admin_unlimited_") else "free_test" if key.startswith("lb_test_") else "paid")
+    if not info.get("is_unlimited"):
+        info["is_unlimited"] = tier == "admin_unlimited"
+    return {
+        "key_masked": _mask(key),
+        "tier": tier,
+        "created_at": rec.get("created_at"),
+        "quota": rec.get("quota", info.get("limit")),
+        "usage": info,
+        "history": hourly_history(key),
+        "endpoints": endpoint_stats(key),
+        "limit": {"free_test_keys": 1, "daily_requests": config.DAILY_REQUEST_LIMIT},
+    }
+
+
+@router.post("/rotate")
+async def account_rotate(request: Request, body: dict | None = None):
+    """Rotate a free test key: the old key stops working, a fresh one is issued to the same user."""
+    from . import pricing
+    key = _key(request)
+    fp = str((body or {}).get("fingerprint") or request.headers.get("x-lb-fp", ""))
+    rec = pricing.rotate_free_key(key, request, fp)
+    # carry the usage window over so rotating cannot be used to reset the quota
+    old_bucket = _buckets.pop(key, None)
+    if old_bucket:
+        _buckets[rec["key"]] = old_bucket
+    old_eps = _endpoints.pop(key, None)
+    if old_eps:
+        _endpoints[rec["key"]] = old_eps
+    resp = JSONResponse({
+        "ok": True,
+        "key": rec["key"],
+        "tier": "free_test",
+        "quota": rec.get("quota", 50),
+        "message": "Your free test key was rotated. The old key no longer works.",
+    })
+    pricing.set_free_key_cookie(resp, rec["key"])
+    return resp
