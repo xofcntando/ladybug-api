@@ -478,3 +478,12 @@ html[data-theme=light] .recent-chip{background:#fff;color:var(--ink);box-shadow:
 .key label{white-space:nowrap}
 .langsel{max-width:118px;text-overflow:ellipsis}
 @media (max-width:1180px){.toplinks{gap:12px}.searchbtn{min-width:180px}.key input{width:140px}}
+
+/* ---------- tour audio controls ---------- */
+.cin-player .bar{flex-wrap:wrap;row-gap:8px}
+.cin-clock{font:600 12px var(--mono);color:var(--cin-text-3);letter-spacing:.02em;white-space:nowrap}
+.cin-player .cin-pp,.cin-player .cin-mm{width:36px;height:36px;font-size:13px;display:inline-grid;place-items:center;padding:0}
+.cin-player .cin-pp{background:var(--cin-grad);color:#1A120A;border-color:transparent;box-shadow:0 8px 20px -10px rgba(255,90,68,.9)}
+.cin-player .cin-pp:hover{filter:brightness(1.06);color:#1A120A}
+.cin-progress i{width:0;animation:none;transition:width .12s linear}
+@media (max-width:640px){.cin-clock{display:none}.cin-player .bar b{display:none}}
