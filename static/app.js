@@ -1021,20 +1021,52 @@ function stepsBlock() {
     step('2', 'Pick what you want to do', 'Choose a task below, or type what you need in the search box.'),
     step('3', 'Fill in the box, press the button', 'Your result shows up right on the page, ready to play, copy or download.'));
 }
+const TOUR_SCENES = [
+  { k: '01 · MEDIA', t: 'Every idea starts with a question.', s: 'YouTube audio and video, music, shorts, playlists and transcripts — send a link and Ladybug finds the media.', chips: ['ytmp3', 'ytmp4', 'playlist', 'transcript', 'music'] },
+  { k: '02 · AI', t: 'Need AI? Just ask.', s: 'Chat with models, generate images, turn text into speech, or summarize a whole page in one call.', chips: ['ai/ask', 'ai/image', 'ai/tts', 'summarize'] },
+  { k: '03 · BUSINESS', t: 'Built for real work.', s: 'Validate emails, check links, build invoices, or look up company data with clean JSON back every time.', chips: ['email-validate', 'links-check', 'invoice', 'company'] },
+  { k: '04 · DEVELOPERS', t: 'One key. 390+ endpoints.', s: 'Scrape pages, extract products, resize and convert images, generate QR codes, check DNS — no scraping headaches.', chips: ['scrape/page', 'image/resize', 'qr', 'dns'] },
+  { k: '05 · START FREE', t: 'Start building today.', s: 'Get a free key, test it in seconds, and scale when you are ready. Visit lbapi.ntando.bbroot.com.', chips: ['50 free requests', 'one API key', 'clean JSON'] },
+];
 function openTour() {
   if ($('#cinTour')) return;
-  const video = el('video', { controls: 'controls', autoplay: 'autoplay', playsinline: 'playsinline', poster: '/ui/brand/promo-poster.png', preload: 'metadata' });
-  video.src = '/ui/brand/ladybug-api-promo.mp4';
-  const close = () => { try { video.pause(); } catch (e) {} m.remove(); document.removeEventListener('keydown', onKey); };
-  const onKey = e => { if (e.key === 'Escape') close(); };
-  const m = el('div', { class: 'cin-modal', id: 'cinTour', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ladybug API tour video', onclick: e => { if (e.target === m) close(); } },
-    el('div', { class: 'frame' },
-      el('button', { class: 'x', type: 'button', 'aria-label': 'Close video', onclick: close }, '✕'),
-      video,
-      el('div', { class: 'bar' }, el('b', {}, 'Ladybug API — 2-minute tour'), el('span', {}, '390+ endpoints · one key'))));
+  let i = 0, timer = null;
+  const scene = el('div', { class: 'cin-scene' });
+  const dots = el('div', { class: 'cin-dots' });
+  const bar = el('i', { class: 'cin-prog' });
+  const paint = () => {
+    const sc = TOUR_SCENES[i];
+    scene.className = 'cin-scene';
+    scene.replaceChildren(
+      el('span', { class: 'k' }, sc.k),
+      el('h3', {}, sc.t),
+      el('p', {}, sc.s),
+      el('div', { class: 'cin-chips' }, sc.chips.map(c => el('code', {}, c))));
+    void scene.offsetWidth; scene.classList.add('in');
+    dots.replaceChildren(...TOUR_SCENES.map((_, n) => el('b', { class: n === i ? 'on' : '' })));
+    bar.style.animation = 'none'; void bar.offsetWidth;
+    bar.style.animation = 'cin-progress 7s linear forwards';
+  };
+  const go = n => { i = (n + TOUR_SCENES.length) % TOUR_SCENES.length; paint(); };
+  const close = () => { clearInterval(timer); m.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1); };
+  const m = el('div', { class: 'cin-modal', id: 'cinTour', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Ladybug API tour', onclick: e => { if (e.target === m) close(); } },
+    el('div', { class: 'frame cin-player' },
+      el('button', { class: 'x', type: 'button', 'aria-label': 'Close tour', onclick: close }, '✕'),
+      el('div', { class: 'cin-stage' },
+        el('div', { class: 'cin-orb' }),
+        el('span', { class: 'cin-mark', html: '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="tgS" x1="18%" y1="8%" x2="82%" y2="96%"><stop offset="0" stop-color="#FF8A6B"/><stop offset=".5" stop-color="#F23B2A"/><stop offset="1" stop-color="#A81F16"/></linearGradient></defs><path d="M24.2 14.4C21.6 8.6 17.4 6.4 12.4 7.4M39.8 14.4C42.4 8.6 46.6 6.4 51.6 7.4" fill="none" stroke="#F4EDE2" stroke-width="2.8" stroke-linecap="round"/><circle cx="12" cy="7.6" r="2.3" fill="#F4EDE2"/><circle cx="52" cy="7.6" r="2.3" fill="#F4EDE2"/><path d="M32 17C20 17 9.5 26 9.5 38.6 9.5 51 19.6 60 32 60S54.5 51 54.5 38.6C54.5 26 44 17 32 17Z" fill="url(#tgS)"/><path d="M32 19V62" stroke="#14100D" stroke-width="3" stroke-linecap="round"/><g fill="#14100D"><circle cx="20.6" cy="36" r="5"/><circle cx="23" cy="50" r="3.6"/><circle cx="43.4" cy="35" r="4.2"/><circle cx="41.2" cy="49.4" r="4.4"/></g><path d="M17.4 25.4C17.4 15.6 24 11 32 11s14.6 4.6 14.6 14.4C42.6 23 37.6 22 32 22S21.6 23 17.4 25.4Z" fill="#F4EDE2"/><circle cx="25.8" cy="17.2" r="2" fill="#14100D"/><circle cx="38.2" cy="17.2" r="2" fill="#14100D"/></svg>' }),
+        scene,
+        el('div', { class: 'cin-progress' }, bar)),
+      el('div', { class: 'bar' },
+        el('button', { class: 'nav', type: 'button', 'aria-label': 'Previous scene', onclick: () => go(i - 1) }, '‹'),
+        el('b', {}, 'Ladybug API — the 2-minute tour'),
+        dots,
+        el('button', { class: 'nav', type: 'button', 'aria-label': 'Next scene', onclick: () => go(i + 1) }, '›'))));
   document.addEventListener('keydown', onKey);
   document.body.append(m);
-  video.play().catch(() => {});
+  paint();
+  timer = setInterval(() => go(i + 1), 7000);
 }
 function home() {
   current = null;
@@ -1081,7 +1113,7 @@ function home() {
       el('a', { class: 'cta alt', href: '/docs', target: '_blank', rel: 'noopener' }, 'API docs ↗')),
     el('span', { html: MARK(176, 'mark heromark') }));
   const strip = el('button', { class: 'cin-strip', type: 'button', 'aria-label': 'Watch the Ladybug API tour', onclick: openTour },
-    el('img', { src: '/ui/brand/promo-poster.png', alt: '', loading: 'lazy' }),
+    el('img', { src: '/ui/brand/promo-poster.svg', alt: '', loading: 'lazy' }),
     el('span', { class: 'copy' },
       el('span', { class: 'kicker' }, 'Ladybug API · 2 min film'),
       el('span', { class: 'title' }, 'Every tool you need. One key.'),
