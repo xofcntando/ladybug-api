@@ -29,6 +29,10 @@ from .mp36 import router as mp36_router
 from .ytdl13 import router as ytdl13_router
 from .ytdl6 import router as ytdl6_router
 from .imageintel import router as imageintel_router
+from .robomatic import router as robomatic_router
+from .soundcloud import router as soundcloud_router
+from .applemusic import router as applemusic_router
+from .splitbeat import router as splitbeat_router
 from .ytrapid import router as ytrapid_router, internal_router as ytrapid_internal_router
 from .shazam import router as shazam_router
 from .bible import router as bible_router
@@ -147,6 +151,10 @@ internal = [Depends(require_internal)]  # owner-only: the RapidAPI services we r
 app.include_router(scrape_router, dependencies=auth)
 app.include_router(image_router, dependencies=auth)
 app.include_router(imageintel_router, dependencies=auth)  # Image Intelligence (RapidAPI): colors, quality, blur, exposure, NSFW check
+app.include_router(robomatic_router, dependencies=auth)  # RoboMatic.AI (RapidAPI): chatbot, /v1/robomatic/chat
+app.include_router(soundcloud_router, dependencies=auth)  # SoundCloud Scraper (RapidAPI): search, users, tracks, playlists
+app.include_router(applemusic_router, dependencies=internal)  # Apple Music Track Downloader (RapidAPI): internal supply
+app.include_router(splitbeat_router, dependencies=auth)  # SplitBeat (RapidAPI): vocal remover / stem splitter
 app.include_router(seo_router, dependencies=auth)
 app.include_router(utils_router, dependencies=auth)
 app.include_router(media_router, dependencies=auth)
