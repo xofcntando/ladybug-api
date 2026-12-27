@@ -9,13 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/ui/simple.css?v=0.1.0">
+<link rel="stylesheet" href="/ui/simple.css?v=0.2.0">
 </head>
 <body>
 <header class="top">
   <a class="brand" href="/simple" aria-label="Ladybug Simple">
     <img src="/ui/brand/mark.svg" alt="" width="30" height="30"><b>ladybug</b>
-    <span class="beta" title="This version is new and still changing">BETA</span><span class="ver">v0.1</span>
+    <span class="beta" title="This version is new and still changing">BETA</span><span class="ver">v0.2</span>
   </a>
   <div class="keybox">
     <input id="key" type="password" placeholder="Paste your API key" autocomplete="off" spellcheck="false" aria-label="API key">
@@ -44,17 +44,18 @@
 <aside class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="st">
   <div class="sheet-head">
     <div><span class="tag" id="stag"></span><h2 id="st"></h2><p id="sd"></p></div>
-    <button class="x" id="close" type="button" aria-label="Close">&times;</button>
+    <div class="hbtns"><button class="x sharebtn" id="share" type="button" title="Copy link to this tool" aria-label="Copy link to this tool">&#128279;</button><button class="x" id="close" type="button" aria-label="Close">&times;</button></div>
   </div>
   <form id="form" autocomplete="off"></form>
+  <section class="apibox" aria-label="API address"><h3>API address</h3><div id="apiurl"></div></section>
   <div id="out" class="out" aria-live="polite"></div>
 </aside>
 
 <footer class="foot">
-  <span>Ladybug Simple <b>Beta v0.1</b></span>
+  <span>Ladybug Simple <b>Beta v0.2</b></span>
   <nav><a href="/">Full console</a><a href="/os">LadybugOS</a><a href="/docs" target="_blank" rel="noopener">API docs</a><a href="/pricing">Pricing</a></nav>
 </footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="/ui/simple.js?v=0.1.0"></script>
+<script src="/ui/simple.js?v=0.2.0"></script>
 </body>
 </html>

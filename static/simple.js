@@ -94,11 +94,13 @@
     }).join('') + `<button class="btn" id="run" type="submit">${cur.cta}</button>`;
     $('#out').innerHTML = '';
     $('#sheet').hidden = $('#bg').hidden = false;
-    if (push) history.replaceState(null, '', '#' + id);
+    if (push) history.pushState(null, '', '#' + id);
+    drawApi();
     const first = $('#form input,#form textarea'); if (first) first.focus();
   }
-  function closeTool() { $('#sheet').hidden = $('#bg').hidden = true; history.replaceState(null, '', location.pathname); cur = null; }
-  $('#close').onclick = $('#bg').onclick = closeTool;
+  function closeTool(fromNav) { $('#sheet').hidden = $('#bg').hidden = true; if (!fromNav && location.hash) history.pushState(null, '', location.pathname); cur = null; }
+  addEventListener('popstate', () => { const h = location.hash.slice(1); if (h) openTool(h, false); else closeTool(true); });
+  $('#close').onclick = $('#bg').onclick = () => closeTool();
   addEventListener('keydown', e => { if (e.key === 'Escape' && cur) closeTool(); });
   $('#form').addEventListener('submit', async e => {
     e.preventDefault(); if (!cur) return;
@@ -110,6 +112,42 @@
     catch (err) { if (!cur.chat) out.innerHTML = ''; out.insertAdjacentHTML('beforeend', `<div class="err">${esc(err.message)}</div>`); }
     finally { btn.disabled = false; btn.textContent = label; }
   });
+
+
+  /* ---------- API address of each tool (shown under the form, updates as you type) ---------- */
+  const ORIGIN = location.origin;
+  const APIS = {
+    qr: v => ({ m: 'GET', path: '/v1/tta/qr', q: { content: v.content || 'https://yourshop.com', width: v.width } }),
+    barcode: v => ({ m: 'GET', path: '/v1/tta/barcode', q: { content: v.content || '123456789012', type: v.type, includeText: 'true' } }),
+    pdf: v => ({ m: 'POST', path: '/v1/tta/pdf', json: { html: v.html || '<h1>Hello</h1>', format: v.format, margin: 24 } }),
+    ocr: v => ({ m: 'POST', path: '/v1/tta/ocr', form: { image: '@photo.png', language: v.language || 'eng', mode: 'text' } }),
+    shot: v => ({ m: 'GET', path: '/v1/screenshot', q: { url: v.url || 'https://yourshop.com', full_page: v.full_page } }),
+    sc: v => ({ m: 'GET', path: '/v1/soundcloud/' + (v.tool || 'search_tracks'), q: { term: v.term || 'lofi beats', limit: 8 } }),
+    split: () => ({ m: 'POST', path: '/v1/splitbeat/split', form: { file: '@song.mp3' } }),
+    bot: v => ({ m: 'POST', path: '/v1/robomatic/chat', json: { message: v.message || 'Hello', session_id: null } }),
+  };
+  function apiInfo(tool, v) {
+    const a = APIS[tool.id](v), q = a.q ? '?' + qs(a.q) : '', url = ORIGIN + a.path + q;
+    let curl = `curl ${a.m === 'POST' ? '-X POST ' : ''}"${url}" \\\n  -H "X-API-Key: YOUR_API_KEY"`;
+    if (a.json) curl += ` \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify(a.json)}'`;
+    if (a.form) curl += Object.entries(a.form).map(([k, x]) => ` \\\n  -F "${k}=${x}"`).join('');
+    if (a.m === 'GET') curl += ' \\\n  -o result';
+    return { method: a.m, url, curl };
+  }
+  function formValues() { const v = {}; if (!cur) return v; cur.fields.forEach(f => { const el = $('#f_' + f.k); if (el && f.type !== 'file') v[f.k] = el.value.trim(); }); return v; }
+  function drawApi() {
+    if (!cur) return; const i = apiInfo(cur, formValues());
+    $('#apiurl').innerHTML = `<div class="apirow"><span class="verb">${i.method}</span><code id="apiu">${esc(i.url)}</code><button class="btn ghost sm" type="button" data-copy="url">Copy URL</button></div>
+      <details><summary>Show curl example</summary><pre id="apic">${esc(i.curl)}</pre><button class="btn ghost sm" type="button" data-copy="curl">Copy curl</button></details>
+      <small>Send your key in the <b>X-API-Key</b> header. Same address works from any code or no-code tool.</small>`;
+    $('#apiurl').dataset.url = i.url; $('#apiurl').dataset.curl = i.curl;
+  }
+  $('#apiurl').addEventListener('click', async e => {
+    const b = e.target.closest('[data-copy]'); if (!b) return;
+    try { await navigator.clipboard.writeText($('#apiurl').dataset[b.dataset.copy]); toast('Copied'); } catch { toast('Select the text and copy it by hand'); }
+  });
+  $('#form').addEventListener('input', drawApi);
+  $('#share').addEventListener('click', async () => { try { await navigator.clipboard.writeText(location.href); toast('Page link copied'); } catch { toast(location.href); } });
 
   /* ---------- key ---------- */
   const keyIn = $('#key'); keyIn.value = getKey();
