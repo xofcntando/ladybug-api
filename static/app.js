@@ -174,6 +174,8 @@ const R = {
     return el('div', {}, list.length ? list.map(one) : el('div', { class: 'card' }, 'Nothing found.'),
       el('details', { style: 'margin-top:12px' }, el('summary', {}, 'Raw JSON'), el('pre', { class: 'json' }, JSON.stringify(d, null, 2))));
   },
+  ttaimg: ({ blob, name }) => { const u = URL.createObjectURL(blob); return el('div', { class: 'card' }, el('img', { src: u, alt: name, style: 'max-width:100%;background:#fff;padding:8px;border-radius:8px' }), el('div', { class: 'actions', style: 'margin-top:12px' }, el('button', { class: 'go', onclick: () => saveBlob(blob, name) }, 'Save PNG'))); },
+  ttapdf: ({ blob, name }) => { const u = URL.createObjectURL(blob); return el('div', { class: 'card' }, el('iframe', { src: u, style: 'width:100%;height:520px;border:0;border-radius:8px;background:#fff' }), el('div', { class: 'actions', style: 'margin-top:12px' }, el('button', { class: 'go', onclick: () => saveBlob(blob, name) }, 'Save PDF'))); },
   stems: d => {
     const rows = [['vocals_url', 'Vocals'], ['drums_url', 'Drums'], ['bass_url', 'Bass'], ['other_url', 'Other (instruments)']].filter(([k]) => d[k]);
     return el('div', { class: 'card' }, el('h2', {}, 'Your stems'), el('div', { class: 'meta' }, 'The provider hosts these files, so open or save them soon. Some browsers block playing plain http audio here: use Open if a player stays empty.'),
@@ -707,6 +709,15 @@ const TOOLS = [
   { g: 'Apple Music', id: 'am-download', name: 'Apple Music track (owner only)', desc: 'Get download details for one Apple Music track link.', fields: [T('url', 'Track link', { ph: 'https://music.apple.com/us/song/...' })], submit: 'Get track', run: get('/v1/applemusic/download') },
   { g: 'Apple Music', id: 'am-batch', name: 'Apple Music batch (owner only)', desc: 'Up to 10 track links, one per line.', fields: [{ k: 'urls', label: 'Track links (one per line)', type: 'textarea', ph: 'https://music.apple.com/us/song/...' }], submit: 'Get tracks', run: post('/v1/applemusic/batch', v => ({ urls: String(v.urls || '').split(/\s+/).filter(Boolean).slice(0, 10) })) },
   { g: 'Apple Music', id: 'am-status', name: 'Apple Music status', desc: 'Key pool state. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/applemusic/status') },
+  { g: 'Text to anything', id: 'tta-qr', name: 'QR code', desc: 'Make a QR code image for any link or text.', fields: [T('content', 'Link or text', { ph: 'https://ladybug-api-7knw.onrender.com' }), { k: 'width', label: 'Size (px)', type: 'number', def: 300 }, T('darkColor', 'Dark colour (optional)', { ph: '#000000' }), T('lightColor', 'Light colour (optional)', { ph: '#ffffff' })],
+    submit: 'Create QR', run: async v => { const { blob } = await api('/v1/tta/qr?' + qs({ content: v.content, width: v.width, darkColor: v.darkColor, lightColor: v.lightColor }), { blob: true }); return { kind: 'ttaimg', data: { blob, name: 'qr.png' } }; } },
+  { g: 'Text to anything', id: 'tta-barcode', name: 'Barcode', desc: 'Make a barcode image (Code 128, EAN-13, UPC-A and more).', fields: [T('content', 'Number or text', { def: '123456789012' }), S('type', 'Type', ['code128', 'ean13', 'ean8', 'upca', 'code39', 'itf14', 'datamatrix', 'pdf417'].map(x => [x, x])), S('includeText', 'Print the number under it', [['true', 'Yes'], ['false', 'No']])],
+    submit: 'Create barcode', run: async v => { const { blob } = await api('/v1/tta/barcode?' + qs({ content: v.content, type: v.type, includeText: v.includeText }), { blob: true }); return { kind: 'ttaimg', data: { blob, name: 'barcode.png' } }; } },
+  { g: 'Text to anything', id: 'tta-pdf', name: 'HTML to PDF', desc: 'Turn HTML into a PDF (invoice, label, certificate). The free plan adds a small "preview" stamp.', fields: [{ k: 'html', label: 'HTML', type: 'textarea', def: '<h1>Invoice #1001</h1><p>Thank you for your order.</p>' }, S('format', 'Paper', ['A4', 'A5', 'A3', 'Letter', 'Legal'].map(x => [x, x])), S('landscape', 'Orientation', [['false', 'Portrait'], ['true', 'Landscape']])],
+    submit: 'Make PDF', run: async v => { const { blob } = await api('/v1/tta/pdf', { method: 'POST', json: { html: v.html, format: v.format, landscape: v.landscape === 'true', margin: 24 }, blob: true }); return { kind: 'ttapdf', data: { blob, name: 'document.pdf' } }; } },
+  { g: 'Text to anything', id: 'tta-ocr', name: 'Read text from an image (OCR)', desc: 'Upload a photo or scan and get the text in it.', fields: [{ k: 'file', label: 'Image or PDF', type: 'file' }, T('language', 'Language code', { def: 'eng', ph: 'eng, deu, hun, fra, spa' })],
+    submit: 'Read text', run: async v => { if (!v.file) throw new Error('Choose an image first.'); const f = new FormData(); f.append('image', v.file); f.append('language', v.language || 'eng'); f.append('mode', 'text'); const d = await api('/v1/tta/ocr', { method: 'POST', form: f }); return { kind: 'text', data: { text: d.text || d.result || JSON.stringify(d, null, 2), provider: 'OCR', model: v.language || 'eng' } }; } },
+  { g: 'Text to anything', id: 'tta-status', name: 'Text to anything status', desc: 'Key pool and PDF mode. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/tta/status') },
   { g: 'AI', id: 'chat', name: 'Ask AI', desc: 'Send any prompt.', fields: [{ k: 'prompt', label: 'Prompt', type: 'textarea' }, T('system', 'Instructions (optional)', { ph: 'You are a helpful shop assistant' })], submit: 'Ask', run: post('/v1/ai/chat', v => v, 'text') },
   { g: 'AI', id: 'ask', name: 'Quick question', desc: 'Short one-shot question (800 characters max). Handy for bots.', fields: [T('q', 'Question'), T('system', 'Instructions (optional)')], submit: 'Ask', run: get('/v1/ai/ask', 'text') },
   { g: 'AI', id: 'aiimg', name: 'AI image', desc: 'Generate an image from a description.', fields: [{ k: 'prompt', label: 'Describe the image', type: 'textarea', ph: 'A ceramic mug on a sunlit wooden table, product photo' }, S('size', 'Shape', [['1024x1024', 'Square'], ['1536x1024', 'Landscape'], ['1024x1536', 'Portrait']])], submit: 'Generate',
@@ -1067,6 +1078,7 @@ const ICON_PATHS = {
   'Free media': '<path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/>',
   Images: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3L16 12l4 4"/>',
   AI: '<path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7L4.5 10.9 10.1 9z"/><path d="M19 3.5v3M17.5 5h3"/>',
+  'Text to anything': '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8h3v3H8zM14 8h2M14 11h2M8 15h8"/>',
   RoboMatic: '<rect x="5" y="8" width="14" height="10.5" rx="3"/><path d="M12 4.5V8M9 12.5v1M15 12.5v1M9.5 16h5"/><circle cx="12" cy="4" r="1"/>',
   SoundCloud: '<path d="M7 18.5h9.5a3.5 3.5 0 0 0 .6-6.95A5 5 0 0 0 7.6 10.3 4 4 0 0 0 7 18.5z"/>',
   'Stem splitter': '<path d="M4 9v6M8 6v12M12 10v4M16 5v14M20 9v6"/>',
@@ -1107,6 +1119,7 @@ const GROUP_INFO = {
   'Study Bible': 'KJV passages, search, Strong’s lexicon, places and the daily passage (owner only)',
   Movies: 'Where to watch, search, discover, top 10 and new arrivals on every streaming service (owner only)', IMDb: 'Search, ratings, cast, reviews, charts and news from IMDb (owner only)', DeepSeek: 'DeepSeek V3 chat (owner only)', 'Ladybug AI': 'Chat, translate, summarize, code, images and voice. Built in Zimbabwe by Ntandomods (owner only)',
   'Owner only': 'Shazam song recognition, YTStream and YouTube MP3 (owner key required)',
+  'Text to anything': 'QR codes, barcodes, HTML to PDF and reading text from images',
   RoboMatic: 'Chat with a RoboMatic.AI bot, with sessions that remember the conversation',
   SoundCloud: 'Search tracks, playlists, albums and artists, and browse profiles and trending',
   'Stem splitter': 'Upload a song and get vocals, drums, bass and the rest as separate tracks',
@@ -1114,7 +1127,7 @@ const GROUP_INFO = {
   'AI detector': 'How much of a text reads as ChatGPT, GPT-4 or Gemini (owner only)',
   'Music info': 'Deezer + iTunes metadata, covers and 30-second previews',
 };
-const FEATURED = new Set(['SoundCloud', 'Stem splitter', 'RoboMatic', 'Media', 'YouTube', 'YouTube Scraper API', 'YT-API', 'Free media', 'AI', 'Music info', 'Business', 'Anime']);
+const FEATURED = new Set(['Text to anything', 'SoundCloud', 'Stem splitter', 'RoboMatic', 'Media', 'YouTube', 'YouTube Scraper API', 'YT-API', 'Free media', 'AI', 'Music info', 'Business', 'Anime']);
 /* Plain-language starting points for new users: [tool id, title, one-line promise] */
 const TASKS = [
   ['dl', 'Save a video or song', 'Paste a YouTube, TikTok or Instagram link and get an MP3 or MP4.'],

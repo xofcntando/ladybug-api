@@ -111,6 +111,10 @@ services:
         sync: false
       - key: SPLITBEAT_API_KEY   # RapidAPI "SplitBeat": /v1/splitbeat/split. Falls back to RAPIDAPI_KEY
         sync: false
+      - key: TTA_API_KEY   # RapidAPI "Text to anything": /v1/tta/qr, barcode, pdf, ocr. Falls back to RAPIDAPI_KEY
+        sync: false
+      - key: TTA_PDF_FULL  # 1 = full PDFs (needs a paid RapidAPI plan); 0 = free watermarked preview
+        value: "0"
       - key: MOVIES_API_KEY      # RapidAPI "Streaming Availability": /v1/movies/* (search, where-to-watch, discover, top, changes). Several keys: comma separated
         sync: false
       - key: MOVIES_PUBLIC       # 1 = every API key may call /v1/movies/* (default: owner only)

@@ -25,7 +25,8 @@ class Hub:
     def status(self, **extra) -> dict:
         return {"configured": self.pool.configured(), "enabled": self.pool.enabled(), "host": self.host, **extra, **self.pool.status()}
 
-    async def call(self, method: str, path: str, *, params=None, data=None, files=None, json=None):
+    async def call(self, method: str, path: str, *, params=None, data=None, files=None, json=None, raw: bool = False):
+        """JSON by default. With `raw=True` a successful answer is returned as `(bytes, content_type)` (images, PDFs)."""
         keys = self.pool.ordered(1)
         if not keys:
             raise HTTPException(503, f"{self.label} is not configured ({self.prefix}_API_KEY)")
@@ -41,14 +42,19 @@ class Hub:
         if r.status_code in (401, 403):
             self.pool.mark_cool(keys[0], 3600, f"key rejected ({r.status_code})")
             raise HTTPException(502, f"{self.label} rejected the key ({r.status_code}): check {self.prefix}_API_KEY and the RapidAPI subscription")
+        ctype = r.headers.get("content-type", "").split(";")[0].strip().lower()
+        if raw and r.status_code < 400 and ctype and ctype != "application/json":
+            return r.content, ctype
         try:
             body = r.json()
         except ValueError:
+            if not raw and r.status_code < 400 and ctype.startswith("text/"):
+                return {"text": r.text}
             raise HTTPException(502, f"{self.label} sent non-JSON (HTTP {r.status_code})") from None
         msg = None
         if isinstance(body, dict):
             if body.get("success") is False or body.get("status") is False or body.get("err") or body.get("error"):
-                msg = body.get("message") or body.get("err") or body.get("error") or body.get("errorId")
+                msg = body.get("message") or body.get("err") or body.get("error") or body.get("errorId") or "failed"
             elif "message" in body and len(body) == 1:  # RapidAPI gateway errors: {"message": "..."}
                 msg = body["message"]
         if msg or r.status_code >= 400:

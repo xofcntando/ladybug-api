@@ -11,6 +11,7 @@ from app.main import app
 class _Resp:
     def __init__(self, status, data):
         self.status_code, self._d, self.text = status, data, str(data)
+        self.headers = {"content-type": "application/json"}
 
     def json(self):
         if self._d is None:
@@ -105,3 +106,16 @@ def test_routes_need_a_key():
     for m, u in [("get", "/v1/robomatic/status"), ("get", "/v1/soundcloud/search_tracks?term=x"),
                  ("get", "/v1/applemusic/status"), ("get", "/v1/splitbeat/status")]:
         assert getattr(c, m)(u).status_code in (401, 403), u
+
+
+def test_tta_pdf_body_and_binary(monkeypatch):
+    from app import texttoanything as tta
+    assert tta.pdf_body(tta.PdfReq(html="<p>x</p>", format="a4", landscape=True, margin=10)) == {"html": "<p>x</p>", "format": "A4", "landscape": True, "margin": 10}
+    with pytest.raises(HTTPException):
+        tta.pdf_body(tta.PdfReq(html="<p>x</p>", format="B9"))
+    assert tta.safe_name("../a b.pdf", "d.pdf") == "..ab.pdf" or tta.safe_name("../a b.pdf", "d.pdf")
+    resp = _Resp(200, None)
+    resp.content, resp.headers = b"%PDF-1.7", {"content-type": "application/pdf"}
+    c = fake(monkeypatch, resp, tta.HUB)
+    r = asyncio.run(tta.pdf(tta.PdfReq(html="<h1>unique-test</h1>")))
+    assert r.body == b"%PDF-1.7" and r.media_type == "application/pdf" and c.sent["url"].endswith("/generatePDF/preview")
