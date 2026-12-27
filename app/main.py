@@ -234,6 +234,12 @@ async def root():
     return FileResponse(STATIC / "index.html")
 
 
+@app.get("/simple", include_in_schema=False)
+async def simple_page():
+    """Ladybug Simple (beta): a small, one-card-per-task front end."""
+    return FileResponse(STATIC / "simple.html")
+
+
 @app.get("/os", include_in_schema=False)
 async def os_page():
     return FileResponse(STATIC / "os.html")

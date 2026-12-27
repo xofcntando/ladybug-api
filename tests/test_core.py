@@ -151,3 +151,12 @@ def test_upload_roundtrip_and_atomic_files(client):
     assert client.get(f"/v1/files/{fid}/download").content == b"hello"
     assert not list(config.STORAGE_DIR.glob("*.tmp"))
     assert client.delete(f"/v1/files/{fid}", headers=H).status_code == 200
+
+
+def test_simple_page_is_served():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    c = TestClient(app)
+    r = c.get("/simple")
+    assert r.status_code == 200 and "Ladybug Simple" in r.text and "BETA" in r.text
+    assert c.get("/ui/simple.js").status_code == 200 and c.get("/ui/simple.css").status_code == 200

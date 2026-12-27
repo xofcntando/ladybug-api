@@ -1440,6 +1440,7 @@ function home() {
       el('div', { class: 'bigsearch', html: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' }, input, el('span', { class: 'kbd' }, '/')),
       ),
     el('div', { class: 'herocta' },
+      el('a', { class: 'cta', href: '/simple' }, '✨ Simple mode (beta)'),
       el('a', { class: 'cta', href: '/os' }, tr('cta_os')),
       el('button', { class: 'cta watch', type: 'button', onclick: openTour }, el('span', { class: 'play' }, '▶'), tr('cta_tour')),
       el('a', { class: 'cta alt', href: '/pricing' }, tr('cta_pricing')),
