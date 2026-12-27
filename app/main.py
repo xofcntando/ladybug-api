@@ -34,6 +34,7 @@ from .soundcloud import router as soundcloud_router
 from .applemusic import router as applemusic_router
 from .splitbeat import router as splitbeat_router
 from .texttoanything import router as tta_router
+from .screenshot3 import router as shot3_router
 from .ytrapid import router as ytrapid_router, internal_router as ytrapid_internal_router
 from .shazam import router as shazam_router
 from .bible import router as bible_router
@@ -157,6 +158,7 @@ app.include_router(soundcloud_router, dependencies=auth)  # SoundCloud Scraper (
 app.include_router(applemusic_router, dependencies=internal)  # Apple Music Track Downloader (RapidAPI): internal supply
 app.include_router(splitbeat_router, dependencies=auth)  # SplitBeat (RapidAPI): vocal remover / stem splitter
 app.include_router(tta_router, dependencies=auth)  # Text to anything (RapidAPI): QR, barcode, HTML to PDF, OCR
+app.include_router(shot3_router, dependencies=auth)  # Website Screenshot (RapidAPI): /v1/screenshot/pro
 app.include_router(seo_router, dependencies=auth)
 app.include_router(utils_router, dependencies=auth)
 app.include_router(media_router, dependencies=auth)

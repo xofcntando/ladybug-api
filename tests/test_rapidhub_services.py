@@ -119,3 +119,27 @@ def test_tta_pdf_body_and_binary(monkeypatch):
     c = fake(monkeypatch, resp, tta.HUB)
     r = asyncio.run(tta.pdf(tta.PdfReq(html="<h1>unique-test</h1>")))
     assert r.body == b"%PDF-1.7" and r.media_type == "application/pdf" and c.sent["url"].endswith("/generatePDF/preview")
+
+
+def test_screenshot3(monkeypatch):
+    from app import screenshot3 as s3
+    p = s3.build_params("https://example.com", 800, 600, "PNG", True, False, False, 0, 80, False)
+    assert p["imageOutputFormat"] == "png" and p["fullPage"] == "true" and p["quality"] == 80
+    for url, fmt in [("ftp://x", "png"), ("https://x.com", "gif")]:
+        with pytest.raises(HTTPException):
+            s3.build_params(url, 800, 600, fmt, False, False, False, 0, None, False)
+    resp = _Resp(200, None)
+    resp.content, resp.headers = b"\xff\xd8jpg", {"content-type": "image/jpeg"}
+    fake(monkeypatch, resp, s3.HUB)
+
+    async def ok(u):
+        return None
+    monkeypatch.setattr(s3, "assert_public_url", ok)
+    r = asyncio.run(s3.shot(url="https://example.com", width=800, height=600, format="jpeg", full_page=False, mobile=False,
+                            retina=False, delay=0, quality=None, landscape=False))
+    assert r.body == b"\xff\xd8jpg" and r.media_type == "image/jpeg"
+    fake(monkeypatch, _Resp(403, {"code": 403, "messages": "Access restricted."}), s3.HUB)
+    with pytest.raises(HTTPException) as e:
+        asyncio.run(s3.shot(url="https://example.com", width=800, height=600, format="jpeg", full_page=False, mobile=False,
+                            retina=False, delay=0, quality=None, landscape=False))
+    assert e.value.status_code == 502

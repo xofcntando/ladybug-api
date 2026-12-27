@@ -115,6 +115,8 @@ services:
         sync: false
       - key: TTA_PDF_FULL  # 1 = full PDFs (needs a paid RapidAPI plan); 0 = free watermarked preview
         value: "0"
+      - key: SHOT3_API_KEY   # RapidAPI "Website Screenshot": /v1/screenshot/pro. Falls back to RAPIDAPI_KEY
+        sync: false
       - key: MOVIES_API_KEY      # RapidAPI "Streaming Availability": /v1/movies/* (search, where-to-watch, discover, top, changes). Several keys: comma separated
         sync: false
       - key: MOVIES_PUBLIC       # 1 = every API key may call /v1/movies/* (default: owner only)
