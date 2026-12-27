@@ -160,6 +160,27 @@ const R = {
     d.sentences && d.sentences.length ? el('ol', { style: 'margin-top:12px;padding-left:20px' }, d.sentences.map(x => el('li', {}, x))) : ''),
   ascii: d => el('div', { class: 'card' }, copyBar('ASCII', d.ascii), el('pre', { class: 'json', style: 'line-height:1;font-size:8px' }, d.ascii)),
   audio: ({ blob, name }) => { const u = URL.createObjectURL(blob); return el('div', { class: 'card' }, el('audio', { src: u, controls: '', style: 'width:100%' }), el('div', { class: 'actions', style: 'margin-top:12px' }, el('button', { class: 'go', onclick: () => saveBlob(blob, name) }, 'Save MP3'))); },
+  sc: d => {
+    const list = (d.tracks && d.tracks.items) || (d.playlists && d.playlists.items) || (d.albums && d.albums.items) || (d.users && d.users.items) || d.items || (Array.isArray(d.results) ? d.results : null) || (d.title || d.name ? [d] : []);
+    const num = n => n == null ? '' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'K' : String(n);
+    const one = m => {
+      const link = m.permalink || m.permalinkUrl || m.url;
+      const who = m.user && (m.user.name || m.user.username);
+      const meta = [who, m.durationText, m.genre, m.trackCount != null && m.type !== 'track' && m.type !== 'user' ? m.trackCount + ' tracks' : '', m.followerCount != null ? num(m.followerCount) + ' followers' : '', m.playCount != null ? '▶ ' + num(m.playCount) : '', (m.likeCount ?? m.likesCount) != null ? '♥ ' + num(m.likeCount ?? m.likesCount) : ''].filter(Boolean).join('  ·  ');
+      return el('div', { class: 'card media' }, (m.artworkUrl || m.avatarUrl) ? el('img', { src: m.artworkUrl || m.avatarUrl, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : el('div'),
+        el('div', {}, el('h2', {}, m.title || m.name || 'Untitled'), el('div', { class: 'meta' }, meta),
+          link ? el('div', { class: 'actions', style: 'margin-top:8px' }, el('a', { class: 'sm', href: link, target: '_blank', rel: 'noopener' }, 'Open on SoundCloud')) : ''));
+    };
+    return el('div', {}, list.length ? list.map(one) : el('div', { class: 'card' }, 'Nothing found.'),
+      el('details', { style: 'margin-top:12px' }, el('summary', {}, 'Raw JSON'), el('pre', { class: 'json' }, JSON.stringify(d, null, 2))));
+  },
+  stems: d => {
+    const rows = [['vocals_url', 'Vocals'], ['drums_url', 'Drums'], ['bass_url', 'Bass'], ['other_url', 'Other (instruments)']].filter(([k]) => d[k]);
+    return el('div', { class: 'card' }, el('h2', {}, 'Your stems'), el('div', { class: 'meta' }, 'The provider hosts these files, so open or save them soon. Some browsers block playing plain http audio here: use Open if a player stays empty.'),
+      rows.map(([k, label]) => el('div', { style: 'margin:14px 0' }, el('b', {}, label), el('audio', { src: d[k], controls: '', preload: 'none', style: 'width:100%;margin-top:6px' }),
+        el('div', { class: 'actions', style: 'margin-top:6px' }, el('a', { class: 'sm', href: d[k], target: '_blank', rel: 'noopener' }, 'Open / save')))),
+      el('details', {}, el('summary', {}, 'Raw JSON'), el('pre', { class: 'json' }, JSON.stringify(d, null, 2))));
+  },
   imgintel: d => {
     const rows = [];
     const add = (k, v) => { if (v !== undefined && v !== null && v !== '') rows.push([k, v]); };
@@ -663,12 +684,29 @@ const TOOLS = [
 
   { g: 'AI', id: 'ladybug', name: 'Ladybug (our model)', desc: 'Ladybug 1, our own assistant. Same persona everywhere, backed by OpenRouter.', fields: [{ k: 'message', label: 'Message', type: 'textarea', ph: 'Explain what this API does in two lines' }, T('system', 'Instructions (optional)')], submit: 'Ask Ladybug', run: post('/v1/ai/ladybug', v => ({ message: v.message, system: v.system || '' }), 'text') },
   { g: 'AI', id: 'ladybug-info', name: 'Ladybug model info', desc: 'Which brain backs ladybug-1 right now, and whether a key is configured.', fields: [], submit: 'Show', run: get('/v1/ai/ladybug/info') },
-  { g: 'AI', id: 'robomatic', name: 'RoboMatic chatbot', desc: 'Chat with a RoboMatic.AI bot. Keep the same session id to continue a conversation.',
-    fields: [{ k: 'message', label: 'Message', type: 'textarea', ph: "What's 2 plus 5?" }, T('session_id', 'Session id (optional)', { ph: 'leave empty to start a new chat' })],
-    submit: 'Send', run: async v => { const d = await api('/v1/robomatic/chat', { method: 'POST', json: { message: v.message, session_id: v.session_id || null } }); return { kind: 'text', data: { text: d.text + `\n\n(session: ${d.session_id})`, provider: 'RoboMatic', model: d.who || '' } }; } },
-  { g: 'AI', id: 'sc-search', name: 'SoundCloud search', desc: 'Search SoundCloud for tracks, playlists, albums or users.',
-    fields: [S('tool', 'Search for', [['search_tracks', 'Tracks'], ['search_playlists', 'Playlists'], ['search_albums', 'Albums'], ['search_users', 'Users']]), T('term', 'Search term'), { k: 'limit', label: 'Results', type: 'number', def: 10 }],
-    submit: 'Search', run: async v => ({ kind: 'json', data: await api('/v1/soundcloud/' + v.tool + '?' + qs({ term: v.term, limit: v.limit })) }) },
+  { g: 'RoboMatic', id: 'robomatic', name: 'RoboMatic chatbot', desc: 'Chat with a RoboMatic.AI bot. Keep the same session id to continue a conversation.',
+    fields: [{ k: 'message', label: 'Message', type: 'textarea', ph: "What's 2 plus 5?" }, T('session_id', 'Session id (optional)', { ph: 'leave empty to start a new chat' }), T('timezone', 'Timezone (optional)', { ph: 'Africa/Harare' })],
+    submit: 'Send', run: async v => { const d = await api('/v1/robomatic/chat', { method: 'POST', json: { message: v.message, session_id: v.session_id || null, timezone: v.timezone || null } }); return { kind: 'text', data: { text: d.text + `\n\n(session: ${d.session_id})`, provider: 'RoboMatic', model: d.who || '' } }; } },
+  { g: 'RoboMatic', id: 'robomatic-status', name: 'RoboMatic status', desc: 'Is the chatbot connected, which bot id is used. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/robomatic/status') },
+  { g: 'SoundCloud', id: 'sc-search', name: 'Search SoundCloud', desc: 'Find tracks, playlists, albums or users.',
+    fields: [S('tool', 'Search for', [['search_tracks', 'Tracks'], ['search_playlists', 'Playlists'], ['search_albums', 'Albums'], ['search_users', 'Users']]), T('term', 'Search term', { ph: 'lofi beats' }), { k: 'limit', label: 'Results', type: 'number', def: 10 }],
+    submit: 'Search', run: async v => ({ kind: 'sc', data: await api('/v1/soundcloud/' + v.tool + '?' + qs({ term: v.term, limit: v.limit })) }) },
+  { g: 'SoundCloud', id: 'sc-suggest', name: 'Search suggestions', desc: 'Autocomplete ideas for a search term.', fields: [T('term', 'Start typing', { ph: 'lo' })], submit: 'Suggest', run: get('/v1/soundcloud/autocomplete') },
+  { g: 'SoundCloud', id: 'sc-home', name: 'SoundCloud trending', desc: 'What visitors see on the SoundCloud home page right now.', fields: [], submit: 'Show', run: async () => ({ kind: 'sc', data: await api('/v1/soundcloud/home') }) },
+  { g: 'SoundCloud', id: 'sc-user', name: 'Artist profile', desc: 'Profile of a SoundCloud user. Paste the profile link or the username.', fields: [T('user', 'User link or name', { ph: 'https://soundcloud.com/lofi_chill' })], submit: 'Look up', run: async v => ({ kind: 'sc', data: await api('/v1/soundcloud/user_profile?' + qs({ user: v.user })) }) },
+  { g: 'SoundCloud', id: 'sc-user-tracks', name: 'Artist tracks', desc: 'Tracks uploaded by a user, or their most popular ones.',
+    fields: [T('user', 'User link or name', { ph: 'https://soundcloud.com/lofi_chill' }), S('tool', 'Show', [['user_tracks', 'Latest tracks'], ['user_popular_tracks', 'Most popular'], ['user_albums', 'Albums'], ['user_playlists', 'Playlists']]), { k: 'limit', label: 'Results', type: 'number', def: 10 }],
+    submit: 'Show', run: async v => ({ kind: 'sc', data: await api('/v1/soundcloud/' + v.tool + '?' + qs({ user: v.user, limit: v.limit })) }) },
+  { g: 'SoundCloud', id: 'sc-playlist', name: 'Playlist or album tracks', desc: 'All tracks in a playlist or album.', fields: [T('playlist', 'Playlist link', { ph: 'https://soundcloud.com/user/sets/name' }), { k: 'limit', label: 'Results', type: 'number', def: 20 }], submit: 'Show tracks', run: async v => ({ kind: 'sc', data: await api('/v1/soundcloud/playlist_tracks?' + qs({ playlist: v.playlist, limit: v.limit })) }) },
+  { g: 'SoundCloud', id: 'sc-track', name: 'Track details', desc: 'Full details of one track, plus its comments.', fields: [T('track', 'Track link', { ph: 'https://soundcloud.com/artist/track' }), S('tool', 'Show', [['track_metadata', 'Details'], ['track_comments', 'Comments']])], submit: 'Show', run: async v => ({ kind: v.tool === 'track_metadata' ? 'sc' : 'json', data: await api('/v1/soundcloud/' + v.tool + '?' + qs({ track: v.track })) }) },
+  { g: 'SoundCloud', id: 'sc-status', name: 'SoundCloud status', desc: 'Key pool and the list of tools. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/soundcloud/status') },
+  { g: 'Stem splitter', id: 'sb-split', name: 'Vocal remover and stem splitter', desc: 'Upload a song and get vocals, drums, bass and the rest as separate tracks. It can take a minute or two.',
+    fields: [{ k: 'file', label: 'Song (mp3, wav...)', type: 'file' }],
+    submit: 'Split song', run: async v => { if (!v.file) throw new Error('Choose an audio file first.'); const f = new FormData(); f.append('file', v.file); return { kind: 'stems', data: await api('/v1/splitbeat/split', { method: 'POST', form: f }) }; } },
+  { g: 'Stem splitter', id: 'sb-status', name: 'Stem splitter status', desc: 'Key pool and upload limit. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/splitbeat/status') },
+  { g: 'Apple Music', id: 'am-download', name: 'Apple Music track (owner only)', desc: 'Get download details for one Apple Music track link.', fields: [T('url', 'Track link', { ph: 'https://music.apple.com/us/song/...' })], submit: 'Get track', run: get('/v1/applemusic/download') },
+  { g: 'Apple Music', id: 'am-batch', name: 'Apple Music batch (owner only)', desc: 'Up to 10 track links, one per line.', fields: [{ k: 'urls', label: 'Track links (one per line)', type: 'textarea', ph: 'https://music.apple.com/us/song/...' }], submit: 'Get tracks', run: post('/v1/applemusic/batch', v => ({ urls: String(v.urls || '').split(/\s+/).filter(Boolean).slice(0, 10) })) },
+  { g: 'Apple Music', id: 'am-status', name: 'Apple Music status', desc: 'Key pool state. Never shows a key.', fields: [], submit: 'Check', run: get('/v1/applemusic/status') },
   { g: 'AI', id: 'chat', name: 'Ask AI', desc: 'Send any prompt.', fields: [{ k: 'prompt', label: 'Prompt', type: 'textarea' }, T('system', 'Instructions (optional)', { ph: 'You are a helpful shop assistant' })], submit: 'Ask', run: post('/v1/ai/chat', v => v, 'text') },
   { g: 'AI', id: 'ask', name: 'Quick question', desc: 'Short one-shot question (800 characters max). Handy for bots.', fields: [T('q', 'Question'), T('system', 'Instructions (optional)')], submit: 'Ask', run: get('/v1/ai/ask', 'text') },
   { g: 'AI', id: 'aiimg', name: 'AI image', desc: 'Generate an image from a description.', fields: [{ k: 'prompt', label: 'Describe the image', type: 'textarea', ph: 'A ceramic mug on a sunlit wooden table, product photo' }, S('size', 'Shape', [['1024x1024', 'Square'], ['1536x1024', 'Landscape'], ['1024x1536', 'Portrait']])], submit: 'Generate',
@@ -1029,6 +1067,10 @@ const ICON_PATHS = {
   'Free media': '<path d="M12 3v12m0 0-4-4m4 4 4-4M4 19h16"/>',
   Images: '<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 3.5 3L16 12l4 4"/>',
   AI: '<path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7L4.5 10.9 10.1 9z"/><path d="M19 3.5v3M17.5 5h3"/>',
+  RoboMatic: '<rect x="5" y="8" width="14" height="10.5" rx="3"/><path d="M12 4.5V8M9 12.5v1M15 12.5v1M9.5 16h5"/><circle cx="12" cy="4" r="1"/>',
+  SoundCloud: '<path d="M7 18.5h9.5a3.5 3.5 0 0 0 .6-6.95A5 5 0 0 0 7.6 10.3 4 4 0 0 0 7 18.5z"/>',
+  'Stem splitter': '<path d="M4 9v6M8 6v12M12 10v4M16 5v14M20 9v6"/>',
+  'Apple Music': '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
   'Ladybug AI': '<path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7L4.5 10.9 10.1 9z"/>',
   Anime: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 10.5h.01M15.5 10.5h.01M8.8 14.5c1.9 2 4.5 2 6.4 0"/>',
   Business: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5v-2a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2M3.5 12.5h17"/>',
@@ -1065,10 +1107,14 @@ const GROUP_INFO = {
   'Study Bible': 'KJV passages, search, Strong’s lexicon, places and the daily passage (owner only)',
   Movies: 'Where to watch, search, discover, top 10 and new arrivals on every streaming service (owner only)', IMDb: 'Search, ratings, cast, reviews, charts and news from IMDb (owner only)', DeepSeek: 'DeepSeek V3 chat (owner only)', 'Ladybug AI': 'Chat, translate, summarize, code, images and voice. Built in Zimbabwe by Ntandomods (owner only)',
   'Owner only': 'Shazam song recognition, YTStream and YouTube MP3 (owner key required)',
+  RoboMatic: 'Chat with a RoboMatic.AI bot, with sessions that remember the conversation',
+  SoundCloud: 'Search tracks, playlists, albums and artists, and browse profiles and trending',
+  'Stem splitter': 'Upload a song and get vocals, drums, bass and the rest as separate tracks',
+  'Apple Music': 'Track download details and batches (owner only)',
   'AI detector': 'How much of a text reads as ChatGPT, GPT-4 or Gemini (owner only)',
   'Music info': 'Deezer + iTunes metadata, covers and 30-second previews',
 };
-const FEATURED = new Set(['Media', 'YouTube', 'YouTube Scraper API', 'YT-API', 'Free media', 'AI', 'Music info', 'Business', 'Anime']);
+const FEATURED = new Set(['SoundCloud', 'Stem splitter', 'RoboMatic', 'Media', 'YouTube', 'YouTube Scraper API', 'YT-API', 'Free media', 'AI', 'Music info', 'Business', 'Anime']);
 /* Plain-language starting points for new users: [tool id, title, one-line promise] */
 const TASKS = [
   ['dl', 'Save a video or song', 'Paste a YouTube, TikTok or Instagram link and get an MP3 or MP4.'],
